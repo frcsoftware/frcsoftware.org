@@ -29,6 +29,7 @@ The most common feedback controller in FRC, and the one you will be learning abo
 All feedback controllers have an output and a setpoint.
 The mechanism’s current state is called the **output**.
 The target state that we want it to reach is called the **setpoint**.
+How far the output is from the setpoint is called the **error**.
 
 For this stage, the kitbot’s auto align will drive a certain distance, then turn.
 Let’s look at the driving part.
@@ -50,21 +51,25 @@ PID is an acronym that stands for **P**roportional, **I**ntegral, and **D**eriva
 These are the three terms that the controller sums together to calculate the power to the motor.
 A gain is a multiplier that is set in code which affects how the term reacts.
 Together, the three terms are P, I, and D, which is how PID gets its name.
-
+In code, the three terms are commonly noted as `kP`, `kI`, and `kD`.
+k is a common prefix for constants and coefficients.
 PID works by constantly comparing the current output to the setpoint and changing the control effort, or in our case, the voltage, commanded to the motor.
-The difference between the output to the setpoint is called the error.
+This is because the consistency of voltage control is preferred over throttle-based control.
+Throttle ranges from 0 (stopped) to 1 (max speed), but max speed drops as the battery runs out of juice.
+So, setting a motor's throttle to 0.5 will cause it to spin slower as the battery runs out of juice, since "50% of max speed" changes over time.
+When you set an FRC motor's voltage, you give it a value from 0 to 12, with 12 being max speed on a fully charged battery.
+So a given voltage spins the motor at the same speed every time, as long as the battery can supply it.
 
-- The Proportional (P) gain makes an output that is based on how far the current value is from the target, the error.
-  The further a mechanism is away from the setpoint, the stronger the proportional gain.
-  If the mechanism is farther from the setpoint, more power is applied.
-  The closer it the mechanism is to the set point, less power is applied.
+The Proportional (P) gain's output is based on the error or kP * error. 
+The error, difference in between the output to the setpoint, affects how strong the proportional gain is. 
+If the error is large, more power is applied.
+If the error is small, less power is applied.
 
-- The Integral (I) gain scales with the sum of the error over time.
-  The longer the mechanism spends away from the setpoint, the stronger the integral output becomes.
-  This means that as time goes on, more power will be added to close the gap between the output and the setpoint.
-  However, the longer the error persists, the larger the accumulated error grows.
-  If the integral gain is too big, the accumulated output can cause overshoot.
-  This is called integral windup.
+- The Integral (I) gain is the sum of all the errors over time. 
+The longer the mechanism is away from the setpoint, the integral's output will increase in an attempt to decrease the error.
+However, the longer the error persists, the larger the accumulated error grows.
+If the integral gain is too big, the accumulated output can cause the output to over shoot.
+This is called **integral windup**.
 
 <Aside type="note">
     Integral windup is a main reason that I is **not** recommended in FRC.
@@ -73,11 +78,9 @@ The difference between the output to the setpoint is called the error.
     explained here for the purpose of understanding PID.
 </Aside>
 
-- The Derivative (D) gain scales with the rate of change of the error.
-  The faster your mechanism approaches the setpoint, the stronger the derivative term, and the more it tries to slow it down.
+- The Derivative (D) gain's is the slope of the error to the current output.
+  The faster your mechanism approaches the setpoint, the stronger the derivative term, and the more it tries to slow it down. This can be thought of has having a dampening affect on the output. 
 
-In code, the three terms are commonly noted as `kP`, `kI`, and `kD`.
-k is a common prefix for constants and coefficients.
 
 <Aside type="note">
     The equation for PID is: `kP * error + kI * \integral(error dt) + kD *
@@ -85,14 +88,6 @@ k is a common prefix for constants and coefficients.
     and what the gains do, understanding the equation isn't required.
 </Aside>
 
-**Voltage vs. Throttle**
-
-Earlier, it was stated that PID changes the voltage that is commanded to the motor.
-This is because the precision of voltage control is preferred over throttle-based control.
-Throttle ranges from 0 (stopped) to 1 (max speed), but max speed drops as the battery runs out of juice.
-So, setting a motor's throttle to 0.5 will cause it to spin slower as the battery runs out of juice, since "50% of max speed" changes over time.
-When you set an FRC motor's voltage, you give it a value from 0 to 12, with 12 being max speed on a fully charged battery.
-So a given voltage spins the motor at the same speed every time, as long as the battery can supply it.
 
 ### How do P, I, and D work together?
 

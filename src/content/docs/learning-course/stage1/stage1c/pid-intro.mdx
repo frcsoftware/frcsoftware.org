@@ -11,7 +11,13 @@ Robots align themselves by measuring their current angle with a target angle, an
 Scoring with auto alignment is faster and more efficient than your driver lining up with the goal by hand.
 
 In this section, we will cover the basics of using measurements from sensors on the robot to help position mechanisms precisely.
+## Open Loop Control
 
+The simplest method of controlling a motor in FRC is to directly command an output, such as throttle (duty cycle) or voltage. This can work for mechanisms that run continuously such as flywheel or intake rollers, but does not work for mechanisms which need positioning, such as arms or elevators.
+
+This style of control, which commands an output but doesn't rely on measurements of the motor such as position or speed, is called _open loop control_.
+
+For mechanisms that need precision, it is better to command a setpoint, and let a _controller_ determine the output based on the setpoint and the current state of the mechanisms. This style of controller is called _closed loop control_, and a feedback controller is used to perform the output calculation.
 ## Feedback Controller
 
 A **feedback controller** is a type of control that incorporates feedback from sensors into the movement of the mechanisms.

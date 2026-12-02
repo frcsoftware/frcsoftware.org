@@ -11,13 +11,16 @@ Robots align themselves by measuring their current angle with a target angle, an
 Scoring with auto alignment is faster and more efficient than your driver lining up with the goal by hand.
 
 In this section, we will cover the basics of using measurements from sensors on the robot to help position mechanisms precisely.
+
 ## Open Loop Control
 
-The simplest method of controlling a motor in FRC is to directly command an output, such as throttle (duty cycle) or voltage. This can work for mechanisms that run continuously such as flywheel or intake rollers, but does not work for mechanisms which need positioning, such as arms or elevators.
+The simplest method of controlling a motor in FRC is to directly command an output, such as throttle (duty cycle) or voltage.
+This can work for mechanisms that run continuously such as flywheel or intake rollers, but does not work for mechanisms which need positioning, such as a drivetrain, arms, or elevators.
+This style of control, which commands an output but doesn't rely on measurements of the motor such as position or speed, is called **open loop control**.
 
-This style of control, which commands an output but doesn't rely on measurements of the motor such as position or speed, is called _open loop control_.
+For mechanisms that need precision, it is better to command a setpoint, and let a controller determine the output based on the setpoint and the current state of the mechanisms.
+This style of controller is called **closed loop control**, and a feedback controller is used to perform the output calculation.
 
-For mechanisms that need precision, it is better to command a setpoint, and let a _controller_ determine the output based on the setpoint and the current state of the mechanisms. This style of controller is called _closed loop control_, and a feedback controller is used to perform the output calculation.
 ## Feedback Controller
 
 A **feedback controller** is a type of control that incorporates feedback from sensors into the movement of the mechanisms.
@@ -44,18 +47,32 @@ This stage will use PID to help the kitbot auto align and drive towards the goal
 ## PID
 
 PID is an acronym that stands for **P**roportional, **I**ntegral, and **D**erivative.
-These are the three gains that the controller sums together to calculate the power to the motor.
+These are the three terms that the controller sums together to calculate the power to the motor.
+A gain is a multiplier that is set in code which affects how the term reacts.
 Together, the three terms are P, I, and D, which is how PID gets its name.
 
 PID works by constantly comparing the current output to the setpoint and changing the control effort, or in our case, the voltage, commanded to the motor.
 The difference between the output to the setpoint is called the error.
 
-- The Proportional (P) gain scales the output linearly with the error.
-  The further away from the setpoint, the stronger the effect of the proportional gain.
-  It is similar to a spring.
+- The Proportional (P) gain makes an output that is based on how far the current value is from the target, the error.
+  The further a mechanism is away from the setpoint, the stronger the proportional gain.
+  If the mechanism is farther from the setpoint, more power is applied.
+  The closer it the mechanism is to the set point, less power is applied.
+
 - The Integral (I) gain scales with the sum of the error over time.
-  The longer the mechanism spends not at the setpoint, the stronger the effect of the integral gain.
-  It is often unused in FRC due to a side effect called integral windup.
+  The longer the mechanism spends away from the setpoint, the stronger the integral output becomes.
+  This means that as time goes on, more power will be added to close the gap between the output and the setpoint.
+  However, the longer the error persists, the larger the accumulated error grows.
+  If the integral gain is too big, the accumulated output can cause overshoot.
+  This is called integral windup.
+
+<Aside type="note">
+    Integral windup is a main reason that I is **not** recommended in FRC.
+    Instead, it's recommended to use another controller type called feedforward
+    control. This will be covered in Stage 2 and is not needed for 1C. I is
+    explained here for the purpose of understanding PID.
+</Aside>
+
 - The Derivative (D) gain scales with the rate of change of the error.
   The faster your mechanism approaches the setpoint, the stronger the derivative term, and the more it tries to slow it down.
 
@@ -101,8 +118,8 @@ The output also starts to go up, then goes back down, then back up again.
 When this happens, it's called **oscillating**.
 When oscillations and overshooting happen, the terms can be adjusted to smooth out or remove the behavior.
 
-P gets the output close to the setpoint, but it's not there yet.
-This type of behavior is called a **steady state error**.
+The output is close to the setpoint, However it never reaches it.
+This is called **steady state error**.
 
 <ContentFigure
     width="650px"
@@ -113,13 +130,6 @@ This type of behavior is called a **steady state error**.
 To adjust for this, I is introduced.
 This helps eliminate the steady state error, bringing the output closer to the setpoint.
 However, as I increases, the oscillations get bigger, and the output still doesn't match the setpoint.
-
-<Aside type="note">
-    In FRC, using I is **not** recommended. Instead, it's recommended to use
-    another controller type called feedforward control. This will be covered in
-    Stage 2 and is not needed for 1C. I is explained here for the purpose of
-    understanding PID.
-</Aside>
 
 <ContentFigure
     width="550px"
@@ -175,17 +185,15 @@ the output matches the setpoint.
 
 ### PID Exercise
 
-In the simulation below, there is a water tank that is filling up with water.
-The water tank has a fill line to show where the water should stop.
-This is the setpoint.
-The graph below shows the output (labeled "actual") and the setpoint.
-To ensure that the water stops at the setpoint, PID can be used to adjust the flow of water into the tank.
-Tune the P, I, and D values until the water stops at the water line.
+In the simulation below, there is a flywheel similar to what is on the kitbot.
+The flywheel's speed setpoint is at 300 Rotation Per minute.
+The output, shown on the top half of the graph, needs to reach the setpoint in order to shoot out the ball.  
+Tune the P, I, and D values until the output and the setpoint match.
 The graph can be used to help!
 
 <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9' }}>
     <iframe
-        src="https://www.educational-animation.org/web-animations/pid-controller/en/pid-controller.html"
+        src="https://frc-docs--3413.org.readthedocs.build/en/3413/simulations/flywheel-feedback.html "
         title="Interactive Animation: PID Controller"
         style={{
             position: 'absolute',
@@ -198,12 +206,9 @@ The graph can be used to help!
         loading="lazy"
     />
 </div>
-<p>
-    [Source: PID Controller –
-    educational-animation.org](https://www.educational-animation.org/en/pid-controller/)
-</p>
+<p>[Source: WPILib Docs](https://docs.wpilib.org/en/)</p>
 
-<Aside type="answer">kp = 3.0, ki = 0.51, and kd = 0.31</Aside>
+<Aside type="answer">kp = 0.1, ki = 0.00, and kd = 0.00</Aside>
 
 ## PID and The Kitbot
 

@@ -100,6 +100,7 @@ export default defineConfig({
                 }),
                 // untranslated pages are fallbacks and we don't want to error if a translation isn't complete yet
                 starlightLinksValidator({
+                    sameSitePolicy: 'validate',
                     errorOnFallbackPages: false,
                     // exclude the discord link since it's created in cloudflare
                     exclude: ['/discord'],

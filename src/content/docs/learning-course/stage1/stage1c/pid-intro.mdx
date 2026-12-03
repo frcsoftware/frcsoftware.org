@@ -60,16 +60,16 @@ So, setting a motor's throttle to 0.5 will cause it to spin slower as the batter
 When you set an FRC motor's voltage, you give it a value from 0 to 12, with 12 being max speed on a fully charged battery.
 So a given voltage spins the motor at the same speed every time, as long as the battery can supply it.
 
-The Proportional (P) gain's output is based on the error or kP * error. 
-The error, difference in between the output to the setpoint, affects how strong the proportional gain is. 
+The Proportional (P) gain's output is based on the error or kP \* error.
+The error, difference in between the output to the setpoint, affects how strong the proportional gain is.
 If the error is large, more power is applied.
 If the error is small, less power is applied.
 
-- The Integral (I) gain is the sum of all the errors over time. 
-The longer the mechanism is away from the setpoint, the integral's output will increase in an attempt to decrease the error.
-However, the longer the error persists, the larger the accumulated error grows.
-If the integral gain is too big, the accumulated output can cause the output to over shoot.
-This is called **integral windup**.
+- The Integral (I) gain is the sum of all the errors over time.
+  The longer the mechanism is away from the setpoint, the integral's output will increase in an attempt to decrease the error.
+  However, the longer the error persists, the larger the accumulated error grows.
+  If the integral gain is too big, the accumulated output can cause the output to over shoot.
+  This is called **integral windup**.
 
 <Aside type="note">
     Integral windup is a main reason that I is **not** recommended in FRC.
@@ -79,15 +79,14 @@ This is called **integral windup**.
 </Aside>
 
 - The Derivative (D) gain's is the slope of the error to the current output.
-  The faster your mechanism approaches the setpoint, the stronger the derivative term, and the more it tries to slow it down. This can be thought of has having a dampening affect on the output. 
-
+  The faster your mechanism approaches the setpoint, the stronger the derivative term, and the more it tries to slow it down.
+  This can be thought of has having a dampening affect on the output.
 
 <Aside type="note">
     The equation for PID is: `kP * error + kI * \integral(error dt) + kD *
     de/dt.` While it's helpful to use the equation to see how the terms add up
     and what the gains do, understanding the equation isn't required.
 </Aside>
-
 
 ### How do P, I, and D work together?
 

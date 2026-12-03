@@ -49,7 +49,6 @@ const learningCourse: SidebarTopic = {
         {
             label: 'Course Setup',
             translations: { 'zh-CN': '课程准备' },
-            collapsed: true,
             items: [
                 {
                     label: 'Required Tools',
@@ -149,7 +148,6 @@ const learningCourse: SidebarTopic = {
         {
             label: 'Stage 1',
             translations: { 'zh-CN': '阶段 1' },
-            collapsed: true,
             items: [
                 {
                     label: 'Stage 1 Overview',
@@ -293,7 +291,6 @@ const learningCourse: SidebarTopic = {
         {
             label: 'Stage 2',
             translations: { 'zh-CN': '阶段 2' },
-            collapsed: true,
             items: [
                 {
                     label: 'Stage 2 Overview',
@@ -335,7 +332,6 @@ const educatorsGuide: SidebarTopic = {
         {
             label: 'Stage 1',
             translations: { 'zh-CN': '阶段 1' },
-            collapsed: true,
             items: [
                 {
                     label: 'Overview',

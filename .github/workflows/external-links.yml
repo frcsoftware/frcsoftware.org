@@ -22,10 +22,4 @@ jobs:
             - name: Check external links
               uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
               with:
-                  args: >-
-                      --no-progress --no-ignore
-                      --root-dir "$PWD/dist"
-                      --scheme https --scheme http
-                      --exclude '^https://frcsoftware\.org([/?#]|$)'
-                      --max-concurrency 8 --max-retries 2 --timeout 15
-                      'dist/**/*.html'
+                  args: "'dist/**/*.html'"

@@ -1,0 +1,26 @@
+no_progress = true
+no_ignore = true
+root_dir = "dist"
+scheme = ["https", "http"]
+max_concurrency = 8
+max_redirects = 0
+max_retries = 2
+timeout = 15
+
+# URL regexes to skip
+exclude = [
+    # github rejects this
+    '^https://github\.com/signup',
+    # these redirect to login pages
+    '^https://github\.com/frcsoftware/frcsoftware\.org/edit/',
+    '^https://github\.com/frcsoftware/frcsoftware\.org/issues/new',
+    # the discord link is added by cloudflare
+    '^https://frcsoftware\.org/discord',
+    '^file://.*/dist/discord/?$',
+]
+
+# input file regexes to skip
+exclude_path = [
+    # its hreflang alternates point to per-locale 404 pages that are never built
+    '^dist/404\.html$',
+]

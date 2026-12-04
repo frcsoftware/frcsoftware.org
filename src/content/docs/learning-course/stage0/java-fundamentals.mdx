@@ -59,10 +59,14 @@ A variable's name can contain letters, numbers, and underscores (`_`), but can't
 Beyond that, you can name it anything, as long as the name describes what the variable holds.
 Descriptive names make your code much easier to understand for you and for anyone helping you.
 
-Java code uses two common naming styles:
+Java code uses three common naming styles:
 
-- **Camel case**, where every word is capitalized except the first, like `frontLeftDrive`, `currentTemperature`, or `targetPosition`.
-  Most variables use camel case.
+- **Lower camel case**, where the first letter of every word is capitalized except the first,
+  like `frontLeftDrive`, `currentTemperature`, or `targetPosition`.
+  Most variables and functions use lower camel case.
+- **Pascal case** (aka **upper camel case**), where the first letter of every word is capitalized, including the first,
+  like `Elevator` or `Turret`.
+  Pascal case is commonly used for class and interface names.
 - **Upper snake case**, where every letter is capitalized and words are separated by underscores, like `BACK_LEFT_DRIVE` or `GEAR_RATIO`.
   This is used for **constants**, which are fixed values shared by the whole program, like a gear ratio.
 
@@ -274,9 +278,15 @@ Any information that gets displayed will appear in the terminal, which is locate
 ## Java Fundamentals Exercise
 
 <Aside type="caution" title="Read before attempting an exercise!">
-    Stage 0 exercises need to be opened on WPILib Vs Code in order to run. If
-    you have not installed WPILib VS Code, follow the instructions in [Required
+    Stage 0 exercises need to be opened on the **2027 WPILib VS Code** in order
+    to run. If you have not installed **2027 WPILib VS Code**, follow the
+    instructions in [Required
     Tools.](/learning-course/getting-started/required-tools)
+
+    On macOS, the VS Code icon has not been modified to the WPILib icon, and the name still says Visual Studio Code.
+    This is noted in [VS Code Overview.](/learning-course/getting-started/vscode-overview/)
+    Therefore, make sure that your VS Code is **2027 WPILib VS Code** before starting.
+
 </Aside>
 
 <Aside type="exercise">

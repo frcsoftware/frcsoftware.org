@@ -1,0 +1,80 @@
+---
+title: Getting Started
+description: Getting started in Stage 2
+---
+
+import { REV_CTRE_CHOOSER_KEY } from '@data/tabsSyncKeys.ts';
+import { TabItem, Tabs } from '@astrojs/starlight/components';
+
+It's time to start writing the code for Midtide!
+
+First, fork and clone the corresponding Stage 2 template for whichever vendor you will be working with: REV or CTRE.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        Fork then Clone the [CTRE
+        Template](https://github.com/frcsoftware/Stage2-Template-CTRE)
+    </TabItem>
+    <TabItem label="REV">
+        Fork then Clone the [REV
+        Template](https://github.com/frcsoftware/Stage2-Template-REV)
+    </TabItem>
+</Tabs>
+
+---
+
+<Aside type="tip">
+    If you need additional help on how to set up a repository, read [the Forking
+    and Cloning guide](/learning-course/getting-started/forking-and-cloning/).
+</Aside>
+
+Open the project in WPILib VS Code, just as you did in Stage 1.
+
+Launch the robot program in simulation.
+We just want to get it running so that you can set up some of the premade features in AdvantageScope.
+
+## AdvantageScope Setup
+
+The project comes with a 3D model of the Midtide robot.
+This model is setup to, in conjunction with RobotVisualization.java, visualize the positions of the mechanism in 3D to make it easy to work with the robot, as though you were working on a real robot.
+To set up AdvantageScope for Stage 2, we have to ensure a few settings are correct.
+
+### Select Assets Folder
+
+To use the 3D robot model in AdvantageScope, we first must tell AdvantageScope where to get the model files.
+
+Under the "App" menu at the top left of the AdvantageScope window, select the "Use Custom Assets Folder" option.
+Navigate the folder select to your robot project directory (which you just cloned).
+Within that, there is a folder named "advantagescope_models".
+Navigate to inside that folder and then hit "Select Folder" to choose that folder as the models folder.
+Note that while there is a folder named "Robot_midtide", it's important that the folder above that folder (the "advantagescope_models" folder) is the one selected.
+
+### Set Up the 3D Field Tab
+
+Ensure that you have the robot code simulation running, as this step will involve using information it outputs via Telemetry.
+Connect AdvantageScope to the simulation.
+
+Create or open a 3D Field Tab and ensure that there aren't any poses listed for this tab.
+In the bottom right of the screen, use the "Field" dropdown to select "2025 Field (Welded)".
+
+From the left sidebar, find the "Telemetry/Drive/Pose" entry and drag it into the Poses area to add it to the 3D Field tab.
+Right-click on the entry in the Poses area and select "Midtide" to use the custom robot model.
+From the left sidebar, find the "Telemetry/Mechanisms" entry and drag it _on top of_ the "Telemetry/Drive/Pose" entry in the Poses area.
+This will add the mechanism poses to the custom robot model and will allow AdvantageScope to display the position of the robot's mechanisms.
+
+### Select Coordinate System
+
+In the "App" menu at the top left of the AdvantageScope window, select the "Show Preferences..." option.
+Change the "Coordinate System" preference to "Center/Red (Systemcore)", if it isn't already set.
+This will set the coordinate system to the 2027-onward coordinate system, which will be what this course is using.
+
+## Included Files
+
+This project is set up in the same fashion as the Stage 1 templates.
+The robot code contains a few premade files.
+
+- First, the simulation folder contains premade simulations of a few mechanisms, handling the coral behavior, and visualizing the robot in 3D.
+- The mechanisms folder includes a premade swerve drive code.
+    - This contains commands for a teleop drive, automatically aligning the robot to a specified location, and for stopping the drive.
+      These commands will be discussed in more detail later when they becomes relevant.
+- The Robot.java file also includes some starter code that works with some of the simulation backend that isn't mechanism-specific.

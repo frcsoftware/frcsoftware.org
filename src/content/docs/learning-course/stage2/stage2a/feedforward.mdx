@@ -27,10 +27,10 @@ Thus, to hold the elevator still at a given position, in this case our setpoint,
 Using the fact that the elevator is at its setpoint with no velocity or acceleration, let's work through what a PID controller would be doing.
 
 - The P term is proportional to the error.
-  - When the elevator is at the setpoint, the error is 0, which means the P terms is contributing 0 voltage to the motor.
+    - When the elevator is at the setpoint, the error is 0, which means the P terms is contributing 0 voltage to the motor.
 - We'll ignore the I term, as the integral behavior can be extremely problematic and is not recommended, so the I term is contributing 0.
 - The D term is proportional to the rate of change of the error (the velocity of the mechanism).
-  - When the elevator is stopped at the setpoint, the velocity of the mechanism is 0, and thus the D term is also contributing 0 voltage.
+    - When the elevator is stopped at the setpoint, the velocity of the mechanism is 0, and thus the D term is also contributing 0 voltage.
 
 Thus, with all 3 components of the PID controller contributing 0 voltage when the mechanism is stopped at its setpoint, with just a PID controller, the motor wouldn't be providing any force to hold the elevator up.
 However, we know that because the force of gravity F<sub>G</sub> is non-zero, the force from the motor F<sub>M</sub> must also be non-zero, which would mean that gravity is pulling the elevator away from its setpoint, preventing the elevator from holding its position at the setpoint.
@@ -42,7 +42,8 @@ What would happen if we only used PID?
 
 Either we would end up with some residual error in the position (manifesting in the form of the mechanism settling below its setpoint, so the P term of the PID controller is contributing voltage to counteract the force of gravity), or the mechanism would oscillate around the setpoint.
 
-In Stage 2D, we'll build the intake mechanism for the robot utilizing just a PID controller, despite the intake acting as an arm. 
+In Stage 2D, we'll build the intake mechanism for the robot utilizing just a PID controller, despite the intake acting as an arm.
+
 </Aside>
 
 ## Introducing Feedforward
@@ -61,6 +62,7 @@ In this case, the feedforward term to counteract gravity is constant, and will b
 
 Engineering, and FRC controls in particular, is all about picking the appropriate assumptions to make and working towards a result that performs well enough, not necessarily one that is perfectly optimal.
 In this case, making the gravity feedforward of an elevator a constant voltage is an appropriate assumption and performs well, despite not being completely accurate.
+
 </Aside>
 
 ## Additional Feedforward Terms
@@ -68,12 +70,12 @@ In this case, making the gravity feedforward of an elevator a constant voltage i
 If the force balance is extended to account for the full motor dynamics and acceleration of the elevator, two more useful feedfoward terms can be found.
 
 - k<sub>V</sub> is the velocity feedforward term, with units Volts/(meters/second).
-  - When multiplied by a velocity, will give the voltage required to keep the mechanism moving at that constant velocity specified.
+    - When multiplied by a velocity, will give the voltage required to keep the mechanism moving at that constant velocity specified.
 - k<sub>A</sub> is the acceleration feedforward term, with units Volts/(meters/second^2).
-  - When multiplied by an acceleration, will give the voltage required to accelerate the mechanism as specified.
+    - When multiplied by an acceleration, will give the voltage required to accelerate the mechanism as specified.
 - k<sub>S</sub> is the static friction feedforward term, with units Volts.
-  - This term provides enough force to supply enough force to break the static friction of a mechanism, which will initially prevent it from moving.
-  This ensures that as the mechanism is near its setpoint and is making small, low-voltage adjustments, it will be able to continue moving.
+    - This term provides enough force to supply enough force to break the static friction of a mechanism, which will initially prevent it from moving.
+      This ensures that as the mechanism is near its setpoint and is making small, low-voltage adjustments, it will be able to continue moving.
 
 While none of these terms will be used in this course, they can be useful in other applications, such as with motion profiling or for controlling the velocity of a mechanism (like a flywheel).
 They can be used to effectively characterize and model the behavior of a mechanism.

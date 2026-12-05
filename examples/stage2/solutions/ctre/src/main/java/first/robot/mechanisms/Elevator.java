@@ -35,8 +35,12 @@ public class Elevator {
     static final int FOLLOWER_ID = 21;
     static final CANBus BUS = new CANBus(CANPort.CAN_S1);
 
+    static final NeutralModeValue NEUTRAL_MODE = NeutralModeValue.Brake;
+
     static final InvertedValue LEADER_INVERSION = InvertedValue.Clockwise_Positive;
     static final MotorAlignmentValue FOLLOWER_ALIGNMENT = MotorAlignmentValue.Opposed;
+
+    static final double CURRENT_LIMIT = 60;
 
     static final double GEAR_RATIO =
         (44.0 / 14.0) * (42.0 / 22.0); // Two stage, 14:44, 22:44 reductions
@@ -59,9 +63,14 @@ public class Elevator {
 
   private final ElevatorSim sim = new ElevatorSim(leader, follower);
 
+  // [VoltageOut]
   private final VoltageOut voltageRequest = new VoltageOut(0);
+  // [/VoltageOut]
+  // [PositionVoltage]
   private final PositionVoltage positionRequest = new PositionVoltage(0);
+  // [/PositionVoltage]
 
+  // [StatusSignals]
   private final StatusSignal<Voltage> appliedVoltageSignal = leader.getMotorVoltage();
   private final StatusSignal<Angle> positionSignal = leader.getPosition();
   private final StatusSignal<AngularVelocity> velocitySignal = leader.getVelocity();
@@ -69,17 +78,22 @@ public class Elevator {
   private final StatusSignal<Current> followerStatorCurrentSignal = follower.getStatorCurrent();
   private final StatusSignal<Current> leaderSupplyCurrentSignal = leader.getSupplyCurrent();
   private final StatusSignal<Current> followerSupplyCurrentSignal = follower.getSupplyCurrent();
+  // [/StatusSignals]
 
+  // [TelemetryTable]
   private final TelemetryTable table = Telemetry.getTable("Elevator");
+  // [/TelemetryTable]
 
   public Elevator() {
-    TalonFXConfiguration leaderConfiguration = new TalonFXConfiguration();
-    leaderConfiguration
+    TalonFXConfiguration configuration = new TalonFXConfiguration();
+    // [MotorOutputConfig]
+    configuration
         .MotorOutput
-        .withNeutralMode(NeutralModeValue.Brake)
+        .withNeutralMode(Constants.NEUTRAL_MODE)
         .withInverted(Constants.LEADER_INVERSION);
-    leaderConfiguration.Feedback.withSensorToMechanismRatio(Constants.GEAR_RATIO);
-    leaderConfiguration
+    // [/MotorOutputConfig]
+    configuration.Feedback.withSensorToMechanismRatio(Constants.GEAR_RATIO);
+    configuration
         .Slot0
         .withKS(Constants.kS)
         .withKG(Constants.kG)
@@ -90,20 +104,22 @@ public class Elevator {
         .withKD(Constants.kD)
         .withGravityType(GravityTypeValue.Elevator_Static);
 
-    CurrentLimitsConfigs currentLimitsConfigs = new CurrentLimitsConfigs();
-    currentLimitsConfigs
-        .withStatorCurrentLimit(60)
+    // [CurrentLimitConfig]
+    configuration.CurrentLimits
+        .withStatorCurrentLimit(Constants.CURRENT_LIMIT)
         .withStatorCurrentLimitEnable(true)
-        .withSupplyCurrentLimit(60)
+        .withSupplyCurrentLimit(Constants.CURRENT_LIMIT)
         .withSupplyCurrentLimitEnable(true);
+    // [/CurrentLimitConfig]
 
-    leaderConfiguration.withCurrentLimits(currentLimitsConfigs);
+    // [ApplyConfigs]
+    leader.getConfigurator().apply(configuration);
+    follower.getConfigurator().apply(configuration);
+    // [/ApplyConfigs]
 
-    leader.getConfigurator().apply(leaderConfiguration);
-
-    follower.getConfigurator().apply(currentLimitsConfigs);
-
+    // [SetFollow]
     follower.setControl(new Follower(leader.getDeviceID(), Constants.FOLLOWER_ALIGNMENT));
+    // [/SetFollow]
   }
 
   public void periodic() {
@@ -112,6 +128,7 @@ public class Elevator {
       sim.periodic();
     }
 
+    // [StatusSignalsUpdate]
     BaseStatusSignal.refreshAll(
         appliedVoltageSignal,
         positionSignal,
@@ -120,44 +137,59 @@ public class Elevator {
         followerStatorCurrentSignal,
         leaderSupplyCurrentSignal,
         followerSupplyCurrentSignal);
+    // [/StatusSignalsUpdate]
 
+    // [Telemetry]
     table.log("Applied Voltage", getAppliedVoltage());
     table.log("Position", getPosition());
     table.log("Velocity", getVelocity());
     table.log("At Setpoint", isAtSetpoint());
     table.log("Setpoint", getSetpoint());
+    table.log("Leader Stator Current", leaderStatorCurrentSignal.getValue());
+    table.log("Leader Supply Current", leaderSupplyCurrentSignal.getValue());
+    table.log("Follower Stator Current", followerStatorCurrentSignal.getValue());
+    table.log("Follower Supply Current", followerSupplyCurrentSignal.getValue());
+    // [/Telemetry]
   }
 
   /**
    * @param voltage the voltage to apply to the motors
    */
+  // [SetVoltage]
   public void setVoltage(Voltage voltage) {
     leader.setControl(voltageRequest.withOutput(voltage));
   }
+  // [/SetVoltage]
 
   /**
    * @param position the position for the elevator to target, in meters
    */
+  // [SetPosition]
   public void setPosition(Distance position) {
     leader.setControl(
         positionRequest.withPosition(position.div(Constants.PULLEY_CIRCUMFERENCE).in(Value)));
   }
+  // [/SetPosition]
 
   /**
    * @return the position of the elevator, in meters
    */
+  // [GetPosition]
   public Distance getPosition() {
     return positionSignal.getValue().per(Rotations).times(Constants.PULLEY_CIRCUMFERENCE);
   }
+  // [/GetPosition]
 
   /**
    * @return the velocity of the elevator, in meters per second
    */
+  // [GetVelocity]
   public LinearVelocity getVelocity() {
     return MetersPerSecond.of(
         velocitySignal.getValue().in(RotationsPerSecond)
             * Constants.PULLEY_CIRCUMFERENCE.in(Meters));
   }
+  // [/GetVelocity]
 
   /**
    * @return the current voltage being applied to the arm motor
@@ -166,26 +198,32 @@ public class Elevator {
     return appliedVoltageSignal.getValue();
   }
 
+  // [GetSetpoint]
   public Distance getSetpoint() {
     return positionRequest
         .getPositionMeasure()
         .per(Rotations)
         .times(Constants.PULLEY_CIRCUMFERENCE);
   }
+  // [/GetSetpoint]
 
   /**
    * @param position the position to compare against, in meters
    * @return whether the elevator is at that position
    */
+  // [IsAtPosition]
   public boolean isAtPosition(Distance position) {
     return MathUtil.isNear(
         getPosition().in(Meters), position.in(Meters), Constants.POSITION_TOLERANCE.in(Meters));
   }
+  // [/IsAtPosition]
 
   /**
    * @return whether the elevator is at its current setpoint
    */
+  // [IsAtSetpoint]
   public boolean isAtSetpoint() {
-    return isAtPosition(getPosition());
+    return isAtPosition(getSetpoint());
   }
+  // [/IsAtSetpoint]
 }

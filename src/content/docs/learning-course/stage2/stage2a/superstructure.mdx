@@ -1,0 +1,27 @@
+---
+title: Superstructure Introduction
+description: An introduction to the Superstructure code structure
+---
+
+As mentioned before we created the elevator, the elevator isn't a Mechanism.
+Why's that?
+Midtide features an arm that's attached to an elevator.
+As such, these two mechanisms will have to work in tandem and coordinate with each other to some degree.
+One particular concern is the possibility of the end of the arm colliding with the robot's drivetrain.
+This can occur if the arm is pointed downwards and the elevator is too far down.
+As such, we should structure the code to allow these two mechanisms to work together.
+
+While we could achieve such coordination in the same way we have other mechanisms coordinate, that being in individual opmodes or commands, the arm and elevator will always need some level of coordination.
+As such, here it's best to implement a superstructure code structure, as doing so in individual opmodes would be repetitive and more complex.
+This has a high-level Mechanism called Superstructure which will contain both the arm and elevator instances.
+The Superstructure will have commands that will set target position of the arm and elevator together, as one command.
+Initially, this will just set the elevator and arm setpoints to their final values, but towards the end of Stage 2, we'll add collision avoidance logic to coordinate the elevator and arm movements.
+
+To facilitate this Superstructure, we'll want the arm and elevator to have methods that the Superstructure can call to set their setpoint or voltage.
+The arm and elevator aren't going to be Mechanisms, as they won't ever be controlled individually.
+The arm and elevator will always be controlled as one unit, and thus it makes sense for the Mechanism to be the Superstructure, not the individual arm and elevator.
+
+We'll also need to add simple commands to the Superstructure that set just the elevator or arm position or voltage.
+While these commands won't be necessary for regular use, they will be useful and necessary for the process of tuning the arm and elevator.
+
+## Creating the Superstructure

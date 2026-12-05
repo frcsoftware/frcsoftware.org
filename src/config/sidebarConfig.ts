@@ -300,6 +300,36 @@ const learningCourse: SidebarTopic = {
                     translations: { 'zh-CN': '阶段 2 概览' },
                     slug: 'learning-course/stage2/stage-overview',
                 },
+                {
+                    label: 'Stage 2A: Feedforward Control',
+                    collapsed: true,
+                    items: [
+                        {
+                            label: 'Stage 2A Overview',
+                            slug: 'learning-course/stage2/stage2a/stage-overview',
+                        },
+                        {
+                            label: 'Getting Started',
+                            slug: 'learning-course/stage2/stage2a/getting-started',
+                        },
+                        {
+                            label: 'Introduction to Feedforward Control',
+                            slug: 'learning-course/stage2/stage2a/feedforward',
+                        },
+                        {
+                            label: 'Elevator Mechanism',
+                            slug: 'learning-course/stage2/stage2a/elevator',
+                        },
+                        {
+                            label: 'Superstructure',
+                            slug: 'learning-course/stage2/stage2a/superstructure',
+                        },
+                        {
+                            label: 'Tuning the Elevator',
+                            slug: 'learning-course/stage2/stage2a/elevator-tuning',
+                        },
+                    ],
+                },
             ],
         },
     ],

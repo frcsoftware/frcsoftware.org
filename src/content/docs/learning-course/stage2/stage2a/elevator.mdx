@@ -107,7 +107,7 @@ Inside the Elevator class, create the following:
         1. `private static class Constants` to store any constants.
         2. Two `SparkMax` motor controllers, named `leader` and `follower`.
         The CAN IDs and `CANPort` should be stored as constants with appropriate variable names.
-        The leader should use CAN ID 20, the follower ID 21, with both both on Systemcore CAN bus 1.
+        The leader should use CAN ID 20, the follower ID 21, with both on Systemcore CAN bus 1.
             - Note that for a motor to follow another, they must both be on the same CAN bus, so we don't need a variable for each motor's CAN bus.
         3. An instance of `ElevatorSim` named `sim` which is constructed using the leader and follow motors as arguments.
         4. A periodic method and add logic to run the `ElevatorSim`'s `periodic()` method if the code is running in simulation.

@@ -40,20 +40,14 @@ public class Drivetrain implements Mechanism {
 
   private final DrivetrainSim drivetrainSim = new DrivetrainSim(leftLeader, rightLeader);
 
-  // [wheel]
   private static final double WHEEL_RADIUS = Units.inchesToMeters(3.0);
-  // [/wheel]
-  // [gearRatio]
   private static final double GEAR_RATIO = 10.71;
-  // [/gearRatio]
   // [pidController]
   private final PIDController driveDistanceController = new PIDController(0, 0, 0);
   private final PIDController headingController = new PIDController(0, 0, 0);
   // [/pidController]
-  // [sensors]
   private final RelativeEncoder leftEncoder = leftLeader.getEncoder();
   private final RelativeEncoder rightEncoder = rightLeader.getEncoder();
-  // [/sensors]
 
   // [/checkin]
   private final TelemetryTable table = Telemetry.getTable("Drive");
@@ -134,26 +128,38 @@ public class Drivetrain implements Mechanism {
         .named("Drive Distance " + distanceMeters + "m");
   }
 
+  // [checkinTurnInPlace1]
   public Command turnInPlace(Rotation2d target) {
     return run(coroutine -> {
+          // [headingController]
           headingController.setSetpoint(target.getRadians());
           headingController.reset();
+          // [/headingController]
 
+          // [whileloop]
           while (!headingController.atSetpoint()) {
+            // [/whileloop]
+
+            // [calculate]
             double effort = headingController.calculate(getHeading().getRadians());
 
             differentialDrive.arcadeDrive(0, effort);
+            // [/calculate]
 
+            // [/checkinTurnInPlace1]
             turnTable.log("Target", target);
             turnTable.log("Current", getHeading());
             turnTable.log("Error", Radians.of(headingController.getError()));
             turnTable.log("Effort", effort);
 
+            // [checkinTurnInPlace2]
             coroutine.yield();
           }
         })
         .named("Turn in Place to angle " + target.getDegrees() + "deg");
   }
+
+  // [/checkinTurnInPlace2]
 
   public void periodic() {
     if (RobotBase.isSimulation()) {

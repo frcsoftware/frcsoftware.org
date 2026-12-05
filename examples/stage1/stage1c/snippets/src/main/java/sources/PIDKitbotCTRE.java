@@ -46,24 +46,16 @@ public class Drivetrain implements Mechanism {
 
   private final DrivetrainSim drivetrainSim = new DrivetrainSim(leftLeader, rightLeader);
 
-  // [wheel]
   private static final double WHEEL_CIRCUMFERENCE = Units.inchesToMeters(6.0) * Math.PI;
-  // [/wheel]
-  // [gearRatio]
   private static final double GEAR_RATIO = 10.71;
-  // [/gearRatio]
   // [pidController]
   private final PIDController driveDistanceController = new PIDController(0, 0, 0);
   private final PIDController headingController = new PIDController(0, 0, 0);
   // [/pidController]
-  // [sensors]
   private final StatusSignal<Angle> leftDistanceSignal = leftLeader.getPosition();
   private final StatusSignal<Angle> rightDistanceSignal = rightLeader.getPosition();
-  // [/sensors]
-  // [sensorsTwo]
   private final StatusSignal<AngularVelocity> leftVelocitySignal = leftLeader.getVelocity();
   private final StatusSignal<AngularVelocity> rightVelocitySignal = rightLeader.getVelocity();
-  // [/sensorsTwo]
 
   // [/checkin]
   private final TelemetryTable table = Telemetry.getTable("Drive");
@@ -72,19 +64,18 @@ public class Drivetrain implements Mechanism {
 
   // [checkinHalf]
   public Drivetrain() {
-    // [gearRatio2]
     var leftConfig = new TalonFXConfiguration();
     leftConfig.MotorOutput.withInverted(InvertedValue.Clockwise_Positive);
-    // adds the GEAR_RATIO
+
     leftConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
     leftLeader.getConfigurator().apply(leftConfig);
 
     var rightConfig = new TalonFXConfiguration();
     rightConfig.MotorOutput.withInverted(InvertedValue.CounterClockwise_Positive);
-    // adds the GEAR_RATIO
+
     rightConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
     rightLeader.getConfigurator().apply(rightConfig);
-    // [/gearRatio2]
+
     leftFollower.setControl(new Follower(leftLeaderID, MotorAlignmentValue.Aligned));
     rightFollower.setControl(new Follower(rightLeaderID, MotorAlignmentValue.Aligned));
 
@@ -145,26 +136,38 @@ public class Drivetrain implements Mechanism {
         .named("Drive Distance " + distanceMeters + "m");
   }
 
+  // [checkinTurnInPlace1]
   public Command turnInPlace(Rotation2d target) {
     return run(coroutine -> {
+          // [headingController]
           headingController.setSetpoint(target.getRadians());
           headingController.reset();
+          // [/headingController]
 
+          // [whileloop]
           while (!headingController.atSetpoint()) {
+            // [/whileloop]
+
+            // [calculate]
             double effort = headingController.calculate(getHeading().getRadians());
 
             differentialDrive.arcadeDrive(0, effort);
+            // [/calculate]
 
+            // [/checkinTurnInPlace1]
             turnTable.log("Target", target);
             turnTable.log("Current", getHeading());
             turnTable.log("Error", Radians.of(headingController.getError()));
             turnTable.log("Effort", effort);
 
+            // [checkinTurnInPlace2]
             coroutine.yield();
           }
         })
         .named("Turn in Place to angle " + target.getDegrees() + "deg");
   }
+
+  // [/checkinTurnInPlace2]
 
   public void periodic() {
     if (RobotBase.isSimulation()) {

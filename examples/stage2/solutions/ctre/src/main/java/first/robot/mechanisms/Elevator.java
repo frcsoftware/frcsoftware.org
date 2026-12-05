@@ -10,7 +10,6 @@ import static org.wpilib.units.Units.*;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.PositionVoltage;
@@ -82,20 +81,17 @@ public class Elevator {
 
   // [TelemetryTable]
   private final TelemetryTable table = Telemetry.getTable("Elevator");
+
   // [/TelemetryTable]
 
   public Elevator() {
     TalonFXConfiguration configuration = new TalonFXConfiguration();
     // [MotorOutputConfig]
-    configuration
-        .MotorOutput
-        .withNeutralMode(Constants.NEUTRAL_MODE)
+    configuration.MotorOutput.withNeutralMode(Constants.NEUTRAL_MODE)
         .withInverted(Constants.LEADER_INVERSION);
     // [/MotorOutputConfig]
     configuration.Feedback.withSensorToMechanismRatio(Constants.GEAR_RATIO);
-    configuration
-        .Slot0
-        .withKS(Constants.kS)
+    configuration.Slot0.withKS(Constants.kS)
         .withKG(Constants.kG)
         .withKV(Constants.kV)
         .withKA(Constants.kA)
@@ -105,8 +101,7 @@ public class Elevator {
         .withGravityType(GravityTypeValue.Elevator_Static);
 
     // [CurrentLimitConfig]
-    configuration.CurrentLimits
-        .withStatorCurrentLimit(Constants.CURRENT_LIMIT)
+    configuration.CurrentLimits.withStatorCurrentLimit(Constants.CURRENT_LIMIT)
         .withStatorCurrentLimitEnable(true)
         .withSupplyCurrentLimit(Constants.CURRENT_LIMIT)
         .withSupplyCurrentLimitEnable(true);
@@ -159,6 +154,7 @@ public class Elevator {
   public void setVoltage(Voltage voltage) {
     leader.setControl(voltageRequest.withOutput(voltage));
   }
+
   // [/SetVoltage]
 
   /**
@@ -169,6 +165,7 @@ public class Elevator {
     leader.setControl(
         positionRequest.withPosition(position.div(Constants.PULLEY_CIRCUMFERENCE).in(Value)));
   }
+
   // [/SetPosition]
 
   /**
@@ -178,6 +175,7 @@ public class Elevator {
   public Distance getPosition() {
     return positionSignal.getValue().per(Rotations).times(Constants.PULLEY_CIRCUMFERENCE);
   }
+
   // [/GetPosition]
 
   /**
@@ -189,6 +187,7 @@ public class Elevator {
         velocitySignal.getValue().in(RotationsPerSecond)
             * Constants.PULLEY_CIRCUMFERENCE.in(Meters));
   }
+
   // [/GetVelocity]
 
   /**
@@ -205,6 +204,7 @@ public class Elevator {
         .per(Rotations)
         .times(Constants.PULLEY_CIRCUMFERENCE);
   }
+
   // [/GetSetpoint]
 
   /**
@@ -216,6 +216,7 @@ public class Elevator {
     return MathUtil.isNear(
         getPosition().in(Meters), position.in(Meters), Constants.POSITION_TOLERANCE.in(Meters));
   }
+
   // [/IsAtPosition]
 
   /**

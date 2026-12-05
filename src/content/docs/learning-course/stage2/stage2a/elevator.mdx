@@ -1,0 +1,302 @@
+---
+title: Elevator Mechanism
+description: Creating the elevator mechanism
+codeRegionSources:
+    ctre: stage2/solutions/ctre/src/main/java/first/robot/mechanisms/Elevator.java
+---
+
+import { REV_CTRE_CHOOSER_KEY } from '@data/tabsSyncKeys.ts';
+import { TabItem, Tabs } from '@astrojs/starlight/components';
+
+Now, it's time to write the elevator code.
+
+Something to note is that we will _not_ make the elevator a `Mechanism`, and we won't create any commands inside the elevator either.
+Instead, the elevator will be a regular class with methods that do the actions directly when called.
+In the next step of our process, we'll be creating a superstructure class which will be the `Mechanism`, hold the elevator object, and call these methods.
+The rationale behind this will be explained as well.
+For now, take care to ensure that you don't make the elevator a `Mechanism` or create any commands.
+
+## File Outline
+
+When creating any code file, or a Mechanism in particular, it's helpful to make a plan of what the file or Mechanism needs to do and how it should look, rather than just jumping in.
+
+- Here, we need the elevator to be able to get to a desired position quickly and accurately.
+    - This necessitates position control.
+- To tune the mechanism, we'll want helpful telemetry values.
+    - These should include the current position, current velocity, targeted position, the current applied voltage, and whether the mechanism is at its setpoint or not.
+- Whether the mechanism is at its setpoint is also an extremely useful piece of information for creating autonomous sequences.
+- We'll need to be able to control the mechanism, so setting its position is a must, while setting the raw voltage output is also potentially useful for tuning (especially with a real elevator whose properties you may not know perfectly).
+
+Now that we have an outline of the overall mechanism functions and how we'll interact with it from the rest of the code, we should determine how the file will look internally.
+
+For the most part, this is as you'd expect, similar to the code you wrote in Stage 1.
+
+Every variable in the class should be `private` and most likely also `final`, unless it needs to be reassigned later.
+
+## Writing the Elevator Mechanism
+
+Now it's time to start on the elevator mechanism code.
+Inside the `mechanisms` package, create the `Elevator.java` file.
+Remember that this won't extend `Mechanism`, it'll just be a basic class.
+
+Inside the Elevator class, create the following:
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        1. `private static class Constants` to store any constants.
+        2. Two `TalonFX` motor controllers, named `leader` and `follower`.
+        The CAN IDs and `CANBus` should be stored as constants with appropriate variable names.
+        The leader should use CAN ID 20, the follower ID 21, with both on Systemcore CAN bus 1.
+            - Note that for a motor to follow another, they must both be on the same CAN bus, so we don't need a variable for each motor's CAN bus.
+        3. An instance of `ElevatorSim` named `sim` which is constructed using the leader and follow motors.
+        4. A periodic method and add logic to run the `ElevatorSim`'s `periodic()` method if the code is running in simulation.
+
+        <Aside type="note">
+            Remember that all variables in the `Constants` subclass should be `static final`!
+        </Aside>
+
+        <Aside type="hint" title="Item 4 Hint">
+            Whether the robot is running in simulation can be detected via `Robot.isSimulation()`.
+        </Aside>
+    </TabItem>
+    <TabItem label="REV">
+        1. `private static class Constants` to store any constants.
+        2. Two `SparkMax` motor controllers, named `leader` and `follower`.
+        The CAN IDs and `CANPort` should be stored as constants with appropriate variable names.
+        The leader should use CAN ID 20, the follower ID 21, with both on Systemcore CAN bus 1.
+            - Note that for a motor to follow another, they must both be on the same CAN bus, so we don't need a variable for each motor's CAN bus.
+        3. An instance of `ElevatorSim` named `sim` which is constructed using the leader and follow motors as arguments.
+        4. A periodic method and add logic to run the `ElevatorSim`'s `periodic()` method if the code is running in simulation.
+
+        <Aside type="note">
+            Remember that all variables in the `Constants` subclass should be `static final`!
+        </Aside>
+
+        <Aside type="hint" title="Item 4 Hint">
+            Whether the robot is running in simulation can be detected via `Robot.isSimulation()`.
+        </Aside>
+    </TabItem>
+
+</Tabs>
+
+### Motor Configuration
+
+Next, we need to configure the motors.
+In this step, we'll configure the inversion of both motors, the neutral behavior, the gear ratio, the PID control parameters, and the current limits.
+Note that we'll only give the PID constants placeholder values for the time being.
+We'll find what values to use later.
+
+Let's start with creating the constant variables.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        1. Create a constant variable for the neutral mode of the motors of type `NeutralModeValue` and give it the value `NeutralModeValue.Brake`;
+        2. Create a constant variable for the inversion of the leader motor of type `InvertedValue` and give it the value `InvertedValue.Clockwise_Positive`.
+        3. Create a constant variable for the inversion of the follower motor of type `MotorAlignmentValue` and give it the value `MotorAlignmentValue.Opposed`.
+        4. Create a constant variable for the current limit of the motors of type `double` and give it the value `60`.
+        5. Create a variable of type `double` for the gear ratio of the elevator.
+        For its value, calculate the total **reduction** of a 2-stage gearbox with the first stage being a 44:14 reduction, and the second stage being a 42:20 reduction.
+        It's helpful to put the math for the calculation into the variable, rather than just the final result, as doing so makes it easy to change later and shows the underlying logic rather than just being a magic number.
+        6. Create a variable of type `Distance` for the pulley cirumference of the elevator.
+        This variable is a `Measure` that is specifically for a length or distance, such as meters, inches, etc.
+        Give it a value of `Meters.of(24 * 0.005)`, which represents the circumference (as calculated by `c = d*pi`) of a 24 tooth pulley with a 5mm pitch.
+        7. Create constant variables of type `double` for the PID constants named `kS`, `kG`, `kV`, `kA`, `kP`, `kI`, and `kD`, which can just be given a placeholder value of `0`.
+
+        <Aside type="note" title="Why don't we follow UPPER_SNAKE_CASE for PID constants?">
+            We don't follow UPPER_SNAKE_CASE for these constants because using the "k" or "K" at the start of the variable name is standard in the mathematical notation of these variables in control theory.
+            Thus, we follow this convention for consistency and to minimize the one-letter variable names we use, while making it clear that the important part of the name is the "P", "S", "G", etc. by making the "k" lowercase.
+        </Aside>
+
+        <Aside type="hint" title="Item 3, Hint 1">
+            To calculate the reduction of a single stage of gearing, you can use `drivenGearTeeth / drivingGearTeeth`.
+            For a reduction, the driven gear is always smaller than the driving gear.
+            To deal with multiple stages, simply multiply the two stages' reductions together.
+
+            Remember that when dividing integers any resulting decimals will be truncated, so it's important to ensure you're doing floating point division by adding a `.0` to at least one of the numbers.
+
+            The next hint contains the complete calculation, but you're encouraged to understand the gear reduction on your own before opening the next hint.
+        </Aside>
+
+        <Aside type="hint" title="Item 3, Hint 2">
+            The final math to calculate the reduction is `(44.0 / 14.0) * (42.0 / 22.0)`, representing the 44:14 first stage and the 42:22 second stage.
+        </Aside>
+    </TabItem>
+    <TabItem label="REV">
+        // TODO
+    </TabItem>
+
+</Tabs>
+
+Now that we've created all of the variables we need, let's configure the motors themselves.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        Recall that to configure a `TalonFX`, you create a `TalonFXConfiguration` object, change the necessary parameters, and then apply that configuration to the motor controller.
+        One useful property of this configuration process is the ability to chain together the configuration of multiple values if they're all within the same config group.
+        For example, you may configure all of the properties contained within the `MotorOutputConfigs` together, by placing one `withProperty()` method call right after the previous.
+        This works because each `withProperty()` call returns the `MotorOutputConfigs` and is often called a builder structure.
+        
+        1. In the Elevator constructor, create a `new TalonFXConfiguration` named `configuration`.
+        2. Configure the `MotorOutput` group of parameters.
+        This will include configuring the neutral mode and the inversion, both of which should pull from their variable in `Constants`.
+        
+        ```java {ctre}#MotorOutputConfig
+        ```
+
+        3. Configure the ratio of the mechanism.
+        For an elevator, since it uses linear units which aren't supported in Phoenix 6, we'll configure the ratio to the pulley and then use the circumference of the pulley to convert between the elevator height and the number of rotations the spool makes.
+        For this, configure the `SensorToMechanismRatio` in the `Feedback` group of parameters.
+        4. Configure the PID constants.
+        CTRE supports storing multiple sets of PID parameters, or slots.
+        For the most part, only one slot is ever necessary, so using the first slot, `Slot0` is preferred as it's the default, and all parameters are stored under a group of that name.
+        Configure all of the PID and feedforward constants that you created previously.
+        Additionally, in that same group, configure the `GravityType` parameter to `GravityType.Elevator_Static`, which tells the feedforward which model to use.
+        5. Configure the current limits.
+        These will limit how much current the motors can output, helping to protect the motor from damaging itself, the mechanism, or anything the mechanism may contact.
+        Stator current limits limit the torque of the mechanism, while supply limits limit the power consumption of the motor.
+        For simplicity, we'll just use one value for both here.
+
+        ```java {ctre}#CurrentLimitConfig
+        ```
+
+        6. Finally, apply the configurations to both motors.
+
+        ```java {ctre}#ApplyConfigs
+        ```
+
+    </TabItem>
+    <TabItem label="REV">
+        // TODO
+    </TabItem>
+
+</Tabs>
+
+### Elevator Methods
+
+Now, we can create the methods to get the necessary information from the motor controllers and to set the position and voltage of the motor controller.
+Thinking back to the file outline described at the start of this exercise, we need to be able to access the current position, velocity, current, and voltage, the targeted position, and whether the mechanism is at its setpoint or not.
+We also need methods to set the targeted position and the voltage of the motor.
+Let's start by working on the methods to set the position and voltage.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        While previously we've used the `setThrottle()` method to control a `TalonFX`, we'll need to switch to using CTRE's requests system if we want to use any more advanced behavior.
+        This system packages all of the information relating to a control request, such as targeted position, whether to respect the soft limits you may impose on a mechanism, or using field oriented control into a single object, making giving the motor controller all of the correct information simpler.
+        
+        #### Follow Request
+
+        The first request we'll create will actually go in the constructor and will be to instruct the follower motor to follow the leader.
+        The follower motor doesn't know that it should copy the actions of the leader motor, so we have to tell it to do so.
+        In the constructor, add the following line of code:
+
+        ```java {ctre}#SetFollow
+        ```
+
+        Next, we'll create the methods to set the position target and voltage of the motor.
+
+        #### Voltage Control Request
+
+        For requests that are used in commands or methods, a common technique is to store the request as a `final` variable in the class, reusing the request each time it's needed.
+        This allows parameters that won't change between requests to be only set once and reduces unnecessary memory allocations, which can cause problems in extreme cases.
+
+        For voltage control, while we could use the `setVoltage` method to achieve the exact same effect, we'll use the `VoltageOut` request to maintain consistency with position control.
+
+        ```java {ctre}#VoltageOut
+        ```
+
+        Next, we'll create a `public void` method called `setVoltage` which accepts a `Voltage` from the Units library.
+        Remember, since we'll be making the Elevator part of a superstructure, we aren't making this a `Command`.
+        Since we have a `Voltage` object, we can give it to position request and call `setControl` on the leader motor in this method.
+
+        ```java {ctre}#SetVoltage
+        ```
+
+        #### Position Control Request
+
+        Most of the requests for a `TalonFX` describe what they're controlling and through what means they're doing so (position, current, duty cycle, etc.).
+        In our case, we want to control the position of the elevator and want to do so via voltage, so we'll use the `PositionVoltage` request.
+
+        ```java {ctre}#PositionVoltage
+        ```
+
+        Next, we'll create a `public void` method called `setPosition` that accepts a `Distance`.
+        Due to CTRE's libraries not working with linear distances and instead only accepting angular values, we have to change the `Distance` we have for the elevator height into an angular value.
+        Unfortunately, due angular units generally being weird to work with and limitations in the Units library, we have to escape the units library temporarily and set the position of the position request in rotations by passing in a double.
+
+        ```java {ctre}#SetPosition
+        ```
+    </TabItem>
+    <TabItem label="REV">
+        // TODO
+    </TabItem>
+
+</Tabs>
+
+Next, we can create all of the methods to get information about the mechanism.
+Thinking back to the plan for the elevator, we need methods to get the position, velocity, applied voltage, setpoint, and whether the elevator is at its targeted position.
+During this step, we'll also add the telemetry logging.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        First, we need to create the necessary `StatusSignal`s as follows, also including additional signals needed for some of the telemetry that won't have a getter method:
+        
+        ```java {ctre}#StatusSignals
+        ```
+
+        Next, create the `getPosition` method as follows:
+
+        ```java {ctre}#GetPosition
+        ```
+
+        For the `getVelocity` method, unfortunately the Units library must again be broken out of due to limitations in the multiplication and division of values.
+
+        ```java {ctre}#GetVelocity
+        ```
+
+        For the `getVoltage` method, it's much simpler.
+        Create this method that simply returns the value of the `appliedVoltageSignal` directly.
+
+        Also create a method to return the current setpoint of the mechanism.
+        This can be done by referencing the position control request created earlier and extracting the targeted position from that.
+
+        ```java {ctre}#GetSetpoint
+        ```
+
+        Next, we'll work on methods that indicate whether the elevator is at a certain position.
+        For this, we'll actually want two methods.
+        The first method, `isAtPosition` will accept a `Distance` as an argument and will return whether the elevator is at that position or not.
+        This is necessary for the future superstructure.
+        The second method, `isAtSetpoint` won't have any argument and will actually just call `isAtPosition` with the result of `getSetpoint` as the position to compare to.
+        First, we'll write `isAtPosition` as follows:
+
+        ```java {ctre}#IsAtPosition
+        ```
+
+        Finally, create the `isAtSetpoint` method:
+
+        ```java {ctre}#IsAtSetpoint
+        ```
+
+        #### Periodic Method
+
+        The final task to wrap up the Elevator file is to add telemetry and updating the status signals to the periodic method.
+        First, add the following code to the periodic method to update the status signals, ensuring that each loop they have the most up-to-date information.
+
+        ```java {ctre}#StatusSignalsUpdate
+        ```
+
+        Next, add the telemetry table to the class, allowing all of the telemetry values to be easily grouped together.
+
+        ```java {ctre}#TelemetryTable
+        ```
+
+        Finally, add the actual telemetry calls which put the information to the telemetry library.
+
+        ```java {ctre}#Telemetry
+        ```
+    </TabItem>
+    <TabItem label="REV">
+        // TODO
+    </TabItem>
+
+</Tabs>

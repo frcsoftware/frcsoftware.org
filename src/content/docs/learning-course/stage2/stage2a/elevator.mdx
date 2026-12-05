@@ -33,50 +33,6 @@ For the most part, this is as you'd expect, similar to the code you wrote in Sta
 
 Every variable in the class should be `private` and most likely also `final`, unless it needs to be reassigned later.
 
-### Constants
-
-One area that will change in the structure of mechanisms for Stage 2 is how constants are handled.
-
-Constants are a necessity in any robot program.
-In Stage 1, you simply put the value into whatever constructor or operation you needed it in.
-Occasionally, when a value was needed in multiple places, you'd create a `final` variable.
-While this works, it means that constants can be spread across the entire mechanism file and are mixed in being in constructors and being stored as variables.
-
-One solution to this is to create a class within your primary mechanism class to store constants, via `private static class Constants {`.
-This will create a class in which you can store `static final` variables for constants.
-For constants, the UPPER_SNAKE_CASE convention is used.
-For example, you may create a constant like `static final int MOTOR_ID = 10;`, and then access it in the motor controller constructor via `Constants.MOTOR_ID`.
-
-<Aside type="note">
-    This isn't the only way to handle your constants. Many teams choose to forgo
-    the constants class and simply store the variables inside the primary
-    mechanism class. Some teams will choose to create an entire dedicated
-    constants file per mechanism, though this will actually tend to split up
-    your constants from your mechanism more and is used by fewer teams.
-</Aside>
-
-Later, we'll also created a dedicated file for storing constants regarding the field and scoring positions which will help reduce the amount of duplicated calculation.
-
-### WPILib Units
-
-Another change we'll use in Stage 2 is the WPILib Units library.
-
-You've already used the Units library in Stage 1C with the Telemetry library to give values you provide units.
-And, if you're using CTRE devices, you've used it to get values from the motor encoder in the desired unit.
-The Units library also helps prevent errors of mismatched units by keeping track of units in calculations, such as adding a number in inches to a number expected to be in meters.
-Utilizing Java's type system, it helps ensure mathematical operations are performed only with allowable dimensions.
-
-<Aside type="note">
-    It's important to understand the difference between a Unit and a Dimension.
-    Dimensions are the type of unit, such as a length, velocity, or time; the
-    category of what you're measuring. Dimensions don't have any scale
-    associated with them. Units are examples of a dimension. For example, the
-    dimension length has different units such as feet, meters, inches, etc.
-</Aside>
-
-Measures may be added, multiplied, subtracted, etc. from other measures using the methods on the object.
-Note that due to limitations in Java's type system, multiplication and division may not work exactly as you'd expect with regards to the resulting dimension of the operation, and may appear in a form such as `Mult<Dim1,Dim2>`, rather than the actual resulting dimension of the operation.
-
 ## Writing the Elevator Mechanism
 
 Now it's time to start on the elevator mechanism code.

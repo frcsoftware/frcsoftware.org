@@ -181,7 +181,7 @@ Therefore, the while loop will look like:
   </TabItem>
 </Tabs>
 
-When the kitbot is not at the setpoint, it needs to move to reach it. 
+When the kitbot is not at the setpoint, it needs to move to reach it.
 Now we can add the code inside the `while` loop.
 
 In Stage1A, the `DifferentialDrive` class was used to program the drivetrain.
@@ -189,18 +189,18 @@ That gave access to `arcadeDrive(xSpeed, zRotation)`.
 The first parameter controls how fast the robot drives forward or backwards.
 The second parameter controls how fast the robot rotates.
 
-Since this command only controls the kitbot's rotation, we want to adjust the rotation parameter.
+Since this command controls the kitbot's rotation, we want to adjust the rotation parameter.
 Inside the `while` loop, create a new double called `effort`.
 This variable will calculate how much effort or power is needed to get the kitbot to the target angle.
 
 The `PIDController` class has a `.calculate()` method which figures out the PID output based on information from sensors.
 To use `.calculate()`, it can be added to our headingController as `headingController.calculate()`.
 To get the kitbot's current angle, `getHeading().getRadians()` is passed into `.calculate()`.
-This gets the kitbot's current angle from the IMU and converts it into radians since `getHeading()` returns a Rotation2d and `.calculate()` only takes in `doubles`
+This gets the kitbot's current angle from the IMU and converts it into radians since `getHeading()` returns a Rotation2d and `.calculate()` takes in `double`s
 Together, `effort` calculates the PID output by using the robot's current angle.
 
 This gets applied to the kitbot's drivetrain by adding `effort` into the `arcadeDrive`'s zRotation parameter.
-Since the kitbot is only turning and not driving forward or backwards, the y-axis parameter is at 0.
+Since the kitbot is turning and not driving forward or backwards, the y-axis parameter is at 0.
 
 <Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
     <TabItem label="CTRE">

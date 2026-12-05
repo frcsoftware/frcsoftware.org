@@ -1,9 +1,14 @@
 ---
 title: Superstructure Introduction
 description: An introduction to the Superstructure code structure
+codeRegionSources:
+    superstructure: stage2/solutions/ctre/src/main/java/first/robot/mechanisms/Superstructure.java
+    superstructureSnippet: stage2/snippets/src/main/java/sources/Superstructure.java
+    robot: stage2/solutions/ctre/src/main/java/first/robot/Robot.java
+    robotSnippet: stage2/snippets/src/main/java/sources/Robot.java
 ---
 
-As mentioned before we created the elevator, the elevator isn't a Mechanism.
+As mentioned before we created the elevator, the elevator isn't a `Mechanism`.
 Why's that?
 Midtide features an arm that's attached to an elevator.
 As such, these two mechanisms will have to work in tandem and coordinate with each other to some degree.
@@ -13,9 +18,9 @@ As such, we should structure the code to allow these two mechanisms to work toge
 
 While we could achieve such coordination in the same way we have other mechanisms coordinate, that being in individual opmodes or commands, the arm and elevator will always need some level of coordination.
 As such, here it's best to implement a superstructure code structure, as doing so in individual opmodes would be repetitive and more complex.
-This has a high-level Mechanism called Superstructure which will contain both the arm and elevator instances.
-The Superstructure will have commands that will set target position of the arm and elevator together, as one command.
-Initially, this will just set the elevator and arm setpoints to their final values, but towards the end of Stage 2, we'll add collision avoidance logic to coordinate the elevator and arm movements.
+This has a high-level `Mechanism` called Superstructure which will contain both the arm and elevator instances.
+The Superstructure will have command to set target position of the arm and elevator together, as one command.
+Initially, this will just command the elevator and arm to their final setpoints, but towards the end of Stage 2, we'll add collision avoidance logic to coordinate the elevator and arm movements.
 
 To facilitate this Superstructure, we'll want the arm and elevator to have methods that the Superstructure can call to set their setpoint or voltage.
 The arm and elevator aren't going to be Mechanisms, as they won't ever be controlled individually.
@@ -25,3 +30,69 @@ We'll also need to add simple commands to the Superstructure that set just the e
 While these commands won't be necessary for regular use, they will be useful and necessary for the process of tuning the arm and elevator.
 
 ## Creating the Superstructure
+
+In the `mechanisms` package, create `Superstructure.java` and have it implement `Mechanism`.
+Create an instance of the Elevator inside the class.
+We make this a private variable so that the only way to interact with the Elevator from outside the Superstructure is to use the Commands we'll create.
+
+```java {superstructure}#ElevatorVariable
+
+```
+
+Next, create the `periodic` method:
+
+```java {superstructureSnippet}#Periodic
+
+```
+
+### Interacting with the Elevator
+
+Now, we need to create methods to interact with the elevator.
+For the purposes of bringing up and tuning the elevator, it's helpful to have methods that call only the elevator and don't interact with the arm.
+While these methods won't be used for typical operation, they will be useful for the tuning process.
+
+First, we'll want to create a `Command` to set the voltage of the elevator by calling the method we created inside the Elevator.
+
+```java {superstructure}#SetElevatorVoltage
+
+```
+
+One useful practice we see here is naming the commands with the voltage or setpoint they'll be using.
+Now, using the `setElevatorVoltage` method as a guide, create the equivalent method for the position, `setElevatorPosition`.
+This method should accept a `Distance` as an argument, call the `setPosition` method, and name the command appropriately.
+Try this on your own before checking the answer.
+
+<Aside type="hint" title="setElevatorPosition Solution">
+    ```java {superstructure}#SetElevatorPosition ```
+</Aside>
+
+### Exposing Necessary Information
+
+Since our instance of Elevator is `private`, we need to expose the Elevator's position via the superstructure, allowing other parts of our robot program to access that information.
+Create the `getElevatorPosition` method:
+
+```java {superstructure}#GetElevatorPosition
+
+```
+
+## Adding to Robot.java
+
+Now, we'll add all of the necessary code we need to Robot.java to allow the Superstructure, and thus elevator, to be used.
+
+The `RobotVisualization` class is provided with the Stage 2 code and allows AdvantageScope to show a 3D model of Midtide.
+We need to plumb the information from our Mechanisms to this.
+Fow now, since we only have the Elevator created, we'll only add that in.
+In Robot.java, change the instantiation of `RobotVisualization` as follows to provide a reference to the Elevator's position.
+
+```java {robotSnippet}#RobotVisualization
+
+```
+
+Next, inside the `robotPeriodic` method, add a call to the superstructure periodic method:
+
+```java {robot}#SuperstructurePeriodic
+
+```
+
+By calling the Elevator (and eventually Arm) periodic inside the Superstructure's periodic, we further the goal of treating the Superstructure as its own mechanism.
+Coordination between the Arm and Elevator could happen inside the periodic, if desired.

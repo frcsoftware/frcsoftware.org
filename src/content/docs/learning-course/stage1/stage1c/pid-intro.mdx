@@ -185,6 +185,12 @@ The output, shown on the top half of the graph, needs to reach the setpoint in o
 Tune the P, I, and D values until the output and the setpoint match.
 The graph can be used to help!
 
+<Aside type="note">
+    As you are tuning the PID, you may notice that when the ball shoots the
+    setpoint will go down then back up quickly. This is just a reaction to the
+    ball being shoot and PID doesn't need to be adjusted to "fix" it.
+</Aside>
+
 <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9' }}>
     <iframe
         src="https://frc-docs--3413.org.readthedocs.build/en/3413/simulations/flywheel-feedback.html "
@@ -202,7 +208,7 @@ The graph can be used to help!
 </div>
 <p>[Source: WPILib Docs](https://docs.wpilib.org/en/)</p>
 
-<Aside type="answer">kp = 0.1, ki = 0.00, and kd = 0.00</Aside>
+<Aside type="answer">kp = 0.1, kP = 0.2 and kD = 0.003</Aside>
 
 ## PID and The Kitbot
 

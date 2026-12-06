@@ -287,7 +287,7 @@ const learningCourse: SidebarTopic = {
                             slug: 'learning-course/stage1/stage1c/stage-overview',
                         },
                         {
-                            label: 'PID Intro',
+                            label: 'PID Introduction',
                             slug: 'learning-course/stage1/stage1c/pid-intro',
                         },
                     ],

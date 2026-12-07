@@ -1,0 +1,143 @@
+---
+title: Tunables and Drive Straight Command
+description: An overview of Feedback Controllers and PID
+codeRegionSources:
+    ctreRobot: stage1/stage1c/snippets/src/main/java/sources/PIDKitbotCTRE.java
+    revRobot: stage1/stage1c/snippets/src/main/java/sources/PIDKitbotREV.java
+---
+
+import Aside from '@components/Aside.astro';
+import { REV_CTRE_CHOOSER_KEY } from '@data/tabsSyncKeys.ts';
+import { TabItem, Tabs } from '@astrojs/starlight/components';
+
+## What You'll Accomplish
+
+You will add code that steps up tunables.
+Then you will add a driveDistance command that makes kitbot drive forward a desired distance.
+
+## Adding Tunables
+
+## Drive Straight Command
+
+In the last section, the `turnInPlace` command was added.
+Now it's time to add a command that lets the kitbot drive to a certain distance.
+This will be used to help the kitbot drive closer to the goal before shooting fuel.
+
+First, create a new `Command` called `driveDistance`.
+This command will have a parameter that takes a `double` called `double`.
+`distanceMeters` is the distance that the kitbot will drive.
+
+The `named` call will print out `Drive Distance` and the distanceMeters parameter, then `m`.
+
+<Aside type="hint" title="Command hint">
+    {/* rli:ignore */}
+    ``` java
+    public Command driveDistance(double double) {
+        return run(coroutine -> {
+   
+        coroutine.yield();
+        })
+        .named("Drive Distance " + distanceMeters + "m");
+    }
+    ```
+</Aside>
+
+To find how far the kitbot has traveled, we can find the average of the left encoder’s distance and the right encoder’s distance.
+Create a `double` called `startingDistance`, this will hold the average.
+The average can be found by adding the `getLeftDistance()` and `getRightDistance()` method together and dividing them by 2.
+
+Now we need a variable that keeps track of the target distance.
+Create a variable called `targetDistance`.
+This variable will hold the sum of `startingDistance` and `distanceMeters` to calculate the target distance that the kitbot needs to drive to.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        // add in
+
+    </TabItem>
+    <TabItem label="REV">
+        // add in
+
+    </TabItem>
+
+</Tabs>
+Similar to `turnInPlace`, we need to pass in a setpoint.
+
+This is done by using `.setSetpoint()` on the PID controller `driveDistanceController`.
+The setpoint that is being passed in is `targetDistance`.
+
+To ensure that `driveDistanceController` starts at zero, `driveDistanceController.reset()` is used to clear out any old data.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        // add in
+
+    </TabItem>
+    <TabItem label="REV">
+        // add in
+
+    </TabItem>
+
+</Tabs>
+The command knows what the setpoint is.
+Now it's time to tell the kitbot how to get there.
+
+Like `turnInPlace`, this can be accomplished using a `while` loop.
+
+We want the kitbot to keep driving until it reaches the setpoint.
+`.atSetpoint()` returns a boolean based on whether the setpoint has been reached or not.
+
+- If reached, it returns true.
+- If the setpoint hasn't been reached, it returns false.
+
+Adding the not operator `!` to `driveDistanceController.atSetpoint()` will be `!driveDistanceController.atSetpoint()`
+which means if the kitbot is _not_ at the setpoint, keep adjusting.
+Therefore, the while loop will look like:
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        // add in
+
+    </TabItem>
+    <TabItem label="REV">
+        // add in
+
+    </TabItem>
+
+</Tabs>
+
+When the kitbot is not at the setpoint, it needs to move to reach it.
+Now we can add the code inside the `while` loop.
+
+To find the current distance,
+Create a `double` called `currentDistance` and set it equal to the average of `getLeftDistance()` and `getRightDistance()`.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        // add in
+
+    </TabItem>
+    <TabItem label="REV">
+        // add in
+
+    </TabItem>
+
+</Tabs>
+
+For `turnInPlace`, the `effort` variable was created and passed into the y-axis parameter.
+However, this command uses the first parameter which controls how fast the robot drives forward or backward.
+So we'll create the `effort` variable.
+
+This time, the `effort` variable will calculate how much effort or power is needed to get the kitbot to the target distance.
+This is very similar to `turnInPlace`.
+
+1. Create the `effort` variable.
+2. Set it equal to the `driveDistanceController`.
+3. `driveDistanceController` calculates the current distance using the `currentDistance` variable.
+4. Pass the `effort` into `arcadeDrive`'s xSpeed parameter.
+
+<Aside type="answer">
+
+// add in
+
+</Aside>

@@ -77,22 +77,26 @@ Before the code for encoders can be added in, there has to be some prep work.
 ### Gearboxes
 
 The second piece of information that we need is the drivetrain's gear ratio.
-The kitbot's drivetrain uses gearboxes.
-Gearboxes are mechanisms that motors are attached to.
-They can help teams change the motor speed or torque.
-
-The kitbot has two gearboxes on the right and left sides of the drivetrain.
-The motors are attached to one side of the gearbox.
+The kitbot's drivetrain uses gearboxes on the left and right side of the drivetrain.
 The motor's shaft connects to the set of gears and, on the other side, the wheels are attached to the gear output shaft.
 
 <ContentFigure
-    width="650px"
+    width="450px"
     alt="Drivetrain"
     src="/learning-course/stage1/stage1c/gearboxes.webp"
 />
 
-These gearboxes have a 10.71:1 gear ratio.
-This means that the motor has to spin 10.71 times for the wheel to rotate once.
+Gearboxes are used because motor in FRC can extremely quickly but they don't offer that much torque.
+Torque is akin to the pushing force of a shaft.
+
+We can use a gearbox to make a motor spin less quickly in exchange for more torque.
+The kitbot's gearbox has a 10.71:1 ratio.
+There are 2 ways to interpret this number:
+
+1. For every 10.71 rotations the motor makes, the gearbox's shaft spins once.
+2. The shaft spins 10.71x slower than the motor, but has 10.71x the torque of the motor.
+
+The gearboxes have to be represented in the drivetrain code so we can accurately calculate the kitbot's speed and distance.
 
 <Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
     <TabItem label="CTRE">
@@ -128,13 +132,9 @@ This means that the motor has to spin 10.71 times for the wheel to rotate once.
 ### Encoders
 
 Now that the wheel size and gearboxes are known in the code, encoders can be added.
-Encoders are sensors that measure how far the motor has traveled by keeping track of
-the motor's rotations.
-Then they report back the position.
+Encoders measure the total number of rotations a motor's shaft has traveled.
 We want to know what the wheels' current state is so we can figure out if the Kitbot drivetrain has reached the set point.
-To get this information, we're going to use the drivetrain encoders.
-The Kitbot's drive motors have built-in encoders.
-This means that the encoders are built into the motor, which makes using the encoders in code much easier.
+To get this information, we will use the encoders built into the drivetrain motors.
 
 <Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
     <TabItem label="CTRE">
@@ -142,9 +142,10 @@ This means that the encoders are built into the motor, which makes using the enc
         Therefore, two `StatusSignal` objects will be made to track the left and right motors' positions, one for `leftLeader`'s encoder and one for `rightLeader`'s encoder.
         The two objects go under the `GEAR_RATIO` variable. 
         
-        The `leftLeader`'s signal will be called `leftDistanceSignal` and will be set equal to `leftLeader.getPosition()`. 
-        This gets the position of the wheel in rotations.
-        `<Angle>` is what sets the units to be an angular measurement, which are rotations or degrees.
+        The `leftLeader`'s signal will be called `leftDistanceSignal`.
+        The type is set to `<Angle>` which are rotations or degrees.
+        `leftDistanceSignal` will be set equal to `leftLeader.getPosition()`. 
+        `getPosition()` method returns a status signal that reads the motor's position.
         Next, the same will be added for the right side.
         Similarly, `rightLeader`'s signal will be called `rightDistanceSignal`, and it will be set equal to `rightLeader.getPosition()`
         
@@ -370,7 +371,13 @@ These methods will get the velocity that the left and right motor traveled.
 ## IMU
 
 An IMU (Inertial Measurement Unit) is a sensor that allows the robot to accurately track its 3D rotation (roll, pitch, and yaw) as it moves around the field.
-In Stage 1B, the Systemcore’s built-in IMU was declared but it was unused.
+
+<ContentFigure
+    width="450px"
+    alt="The roll, pitch, and yaw of a kitbot"
+    src="/learning-course/stage1/stage1c/kitbot-axis.webp"
+/>
+In Stage 1B, the Systemcore’s built-in IMU was declared but it was unused. 
 In this stage, the IMU will be used to allow the kitbot to auto-align to the hub.
 
 ### Heading and Pose

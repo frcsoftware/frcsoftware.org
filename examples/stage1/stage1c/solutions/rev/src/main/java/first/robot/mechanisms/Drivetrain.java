@@ -28,6 +28,7 @@ import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.util.Units;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryTable;
+import org.wpilib.tunable.Tunables;
 
 public class Drivetrain implements Mechanism {
   private final SparkMax leftLeader = new SparkMax(CANPort.CAN_S0, 0, MotorType.kBrushless);
@@ -75,6 +76,9 @@ public class Drivetrain implements Mechanism {
     driveDistanceController.setTolerance(0.05, 0.05);
     headingController.setTolerance(0.05, 0.2);
     headingController.enableContinuousInput(-Math.PI, Math.PI);
+
+    Tunables.publish("Drive/DriveDistanceController", driveDistanceController);
+    Tunables.publish("Drive/HeadingController", headingController);
   }
 
   public Command idle() {

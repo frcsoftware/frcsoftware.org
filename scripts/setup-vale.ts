@@ -5,6 +5,7 @@ import {
     copyFileSync,
     existsSync,
     mkdirSync,
+    readdirSync,
 } from 'fs';
 import { resolve } from 'path';
 import { fileURLToPath } from 'url';
@@ -20,10 +21,6 @@ const AFF_PATH = resolve(DICT_DIR, 'en_US.aff');
 
 const ACCEPT_WORDS_PATH = resolve(ROOT, 'vale-accept-words.txt');
 const BANNED_WORDS_PATH = resolve(ROOT, 'vale-banned-words.txt');
-const BANNED_WORD_EXCEPTIONS_PATH = resolve(
-    ROOT,
-    'vale-banned-word-exceptions.txt',
-);
 const SPELLING_RULE_PATH = resolve(ROOT, 'scripts/vale-spelling-rule.yml');
 
 const VOCABS_DIR = resolve(ROOT, '.styles/config/vocabularies');
@@ -120,11 +117,44 @@ function loadBannedWords(): string[] {
         .filter((line) => line && !line.startsWith('#'));
 }
 
-function loadBannedWordExceptions(): string[] {
-    return readFileSync(BANNED_WORD_EXCEPTIONS_PATH, 'utf8')
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter((line) => line && !line.startsWith('#'));
+function loadBannedWordExceptions(bannedWords: string[]): string[] {
+    const exceptions: string[] = [];
+    const docsDir = resolve(ROOT, 'src/content/docs');
+
+    function visit(dir: string): void {
+        for (const entry of readdirSync(dir, { withFileTypes: true })) {
+            const path = resolve(dir, entry.name);
+            if (entry.isDirectory()) {
+                visit(path);
+            } else if (entry.isFile() && entry.name.endsWith('.mdx')) {
+                for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
+                    if (
+                        line.trimEnd().endsWith('{/* vale-except-word */}') &&
+                        bannedWords.some((word) =>
+                            new RegExp(`\\b${escapeRegExp(word)}\\b`, 'i').test(
+                                line,
+                            ),
+                        )
+                    ) {
+                        exceptions.push(
+                            ...bannedWords.flatMap((word) => {
+                                const match = line.match(
+                                    new RegExp(
+                                        `\\b${escapeRegExp(word)}\\b`,
+                                        'i',
+                                    ),
+                                );
+                                return match ? [match[0]] : [];
+                            }),
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    visit(docsDir);
+    return exceptions;
 }
 
 // A locale's prose uses its translated terms and often the English ones too, so
@@ -193,21 +223,22 @@ for (const lang of glossaryLangs) {
 mkdirSync(STYLE_DIR, { recursive: true });
 
 const bannedWords = loadBannedWords();
-const bannedWordExceptions = loadBannedWordExceptions();
+const bannedWordExceptions = loadBannedWordExceptions(bannedWords);
 writeFileSync(
     resolve(STYLE_DIR, 'Banned.yml'),
     [
         'extends: existence',
         'message: "Avoid banned word \'%s\'."',
         'level: error',
-        'ignorecase: true',
+        'ignorecase: false',
         'tokens:',
         ...bannedWords.map(
-            (word) => `    - ${JSON.stringify(`\\b${escapeRegExp(word)}\\b`)}`,
+            (word) =>
+                `    - ${JSON.stringify(`(?i)\\b${escapeRegExp(word)}\\b`)}`,
         ),
         'exceptions:',
         ...bannedWordExceptions.map(
-            (exception) => `    - ${JSON.stringify(escapeRegExp(exception))}`,
+            (exception) => `    - ${JSON.stringify(exception)}`,
         ),
         '',
     ].join('\n'),

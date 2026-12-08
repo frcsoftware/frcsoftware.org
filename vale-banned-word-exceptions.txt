@@ -1,0 +1,5 @@
+# Exact phrases exempted from the banned-word check, one per line.
+# Run `pnpm vale:setup` after editing.
+
+Terminal, Problems, Output, and Debug Console
+Terminal（终端）、Problems（问题）、Output（输出）和 Debug

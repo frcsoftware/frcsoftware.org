@@ -20,6 +20,10 @@ const AFF_PATH = resolve(DICT_DIR, 'en_US.aff');
 
 const ACCEPT_WORDS_PATH = resolve(ROOT, 'vale-accept-words.txt');
 const BANNED_WORDS_PATH = resolve(ROOT, 'vale-banned-words.txt');
+const BANNED_WORD_EXCEPTIONS_PATH = resolve(
+    ROOT,
+    'vale-banned-word-exceptions.txt',
+);
 const SPELLING_RULE_PATH = resolve(ROOT, 'scripts/vale-spelling-rule.yml');
 
 const VOCABS_DIR = resolve(ROOT, '.styles/config/vocabularies');
@@ -116,6 +120,13 @@ function loadBannedWords(): string[] {
         .filter((line) => line && !line.startsWith('#'));
 }
 
+function loadBannedWordExceptions(): string[] {
+    return readFileSync(BANNED_WORD_EXCEPTIONS_PATH, 'utf8')
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => line && !line.startsWith('#'));
+}
+
 // A locale's prose uses its translated terms and often the English ones too, so
 // both are accepted. The lists stay per-language: translated terms in the
 // English vocabulary would be accepted in English prose.
@@ -182,16 +193,21 @@ for (const lang of glossaryLangs) {
 mkdirSync(STYLE_DIR, { recursive: true });
 
 const bannedWords = loadBannedWords();
+const bannedWordExceptions = loadBannedWordExceptions();
 writeFileSync(
     resolve(STYLE_DIR, 'Banned.yml'),
     [
         'extends: existence',
         'message: "Avoid banned word \'%s\'."',
         'level: error',
-        'ignorecase: false',
+        'ignorecase: true',
         'tokens:',
         ...bannedWords.map(
             (word) => `    - ${JSON.stringify(`\\b${escapeRegExp(word)}\\b`)}`,
+        ),
+        'exceptions:',
+        ...bannedWordExceptions.map(
+            (exception) => `    - ${JSON.stringify(escapeRegExp(exception))}`,
         ),
         '',
     ].join('\n'),

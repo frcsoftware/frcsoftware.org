@@ -38,37 +38,24 @@ However, even if Stage 2 can't be fully completed, completing even the first sub
 
 ## Stage Structure
 
-### Stage 2A: Elevator
+### Stage 2A: Feedforward Control
 
-In this stage, students will program MIDTIDE's elevator and an associated tuning/testing opmode.
+In this stage, students will program MIDTIDE's elevator, arm, and claw, along with associated tuning/testing opmodes.
+Students will start with the elevator, then extend what they learned to the arm.
+They will also create a basic superstructure Mechanism and use Tunables to create a setpoint tuning opmode.
+The claw comes last, with less guidance than the elevator and arm.
 Core objectives include:
 
-- Introducing feedforward control, specifically for elevators
-- Extending knowledge of PID control
-- Introducing Tunables and utilizing them for PID tuning
-
-### Stage 2B: Arm
-
-In this stage, students will extend the knowledge introduced in Stage 2A to program MIDTIDE's arm and associated opmode.
-Students will also create a basic superstructure Mechanism and use Tunables to create a setpoint tuning opmode.
-Core objectives include:
-
-- Introducing arm feedforward control
-- More practice on PID and feedforward control
+- Introducing feedforward control for elevators and arms
+- Extending knowledge of PID control and practicing it alongside feedforward control
+- Introducing Tunables and utilizing them for tuning and other convenience features
 - Understanding the basic concept of a superstructure and how it relates to code structure and purpose
-- Using Tunables to add convenience features
-
-### Stage 2C: Claw
-
-In this stage, students will create MIDTIDE's claw.
-Core objectives include:
-
-- Gaining confident to create a Mechanism with little guidance
+- Gaining confidence to create a Mechanism with little guidance
 - Using a DigitalInput to create a sensor for a game piece
 
-### Stage 2D: Basic Teleops
+### Stage 2B: Automating Teleop Code
 
-In this stage, students will build a series of basic teleop opmodes allow MIDTIDE to score coral on the reef in a limited manner.
+In this stage, students will build a series of basic teleop opmodes that allow MIDTIDE to score coral on the reef in a limited manner.
 This stage will not feature MIDTIDE being able to score coral on any branch, but will limit it to a few locations, as that functionality will come with more advanced teleop opmodes.
 Core objectives include:
 
@@ -76,7 +63,7 @@ Core objectives include:
 - Iterating upon a command to improve it
 - Implementing a target selection feature
 
-### Stage 2E: Indexer and Intake - Implementing Simulation
+### Stage 2C: Building Your Own Simulation
 
 In this stage, students will program both the indexer and intake for MIDTIDE.
 These mechanisms are nearly clones of the claw and arm, respectively, with the key exception that students will now be implementing simulation on their own.
@@ -88,7 +75,7 @@ Core objectives include:
 - Implementing flywheel and arm simulations
 - Utilizing and referencing existing code to make future work easier
 
-### Stage 2F: State Machine Teleop
+### Stage 2D: State Machine Commands
 
 In this stage, students will create an advanced teleop utilizing the Commands v3 state machine API.
 This will allow MIDTIDE to automatically intake and index coral, utilizing sensor inputs, automatically hand off the coral, and to score on levels 2-4 of the reef.
@@ -99,9 +86,18 @@ Core objectives include:
 - Using state machines for automation
 - When to choose a command or a state machine to implement different components of automation
 
-### Stage 2G: Basic Collision Avoidance
+### Stage 2E: Advanced Autonomous Opmodes
 
-In this stage, students will utilize the superstructure mechanism created in Stage 2B to implement collision avoidance for the arm and intake.
+In this stage, students will reuse the commands and state machines written for teleop to build autonomous opmodes that score multiple coral.
+Core objectives include:
+
+- Composing existing commands into autonomous routines
+- Reusing teleop automation in an autonomous context
+- Creating multiple selectable autonomous opmodes
+
+### Stage 2F: Utilizing the Superstructure - Collision Avoidance
+
+In this stage, students will utilize the superstructure mechanism created in Stage 2A to implement collision avoidance for the arm and intake.
 This will allow MIDTIDE's arm and elevator to reach a greater range of positions without colliding with the base of the robot.
 Core objectives include:
 

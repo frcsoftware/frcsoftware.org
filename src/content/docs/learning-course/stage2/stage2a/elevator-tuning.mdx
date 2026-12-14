@@ -1,4 +1,84 @@
 ---
 title: Elevator Tuning
 description: Tuning Midtide's Elevator Mechanism
+codeRegionSources:
+    elevatorTest: stage2/solutions/ctre/src/main/java/first/robot/opmode/ElevatorTest.java
 ---
+
+Now that we have all of the Mechanism code in place, we can start tuning the Elevator.
+To do this, we will create a tuning opmode.
+Similar to the tuning opmodes you created in Stage 1C, this will allow basic control of the mechanism setpoint to test the performance of the PID.
+However, since this opmode is to tune the Elevator, we'll also want to be able to figure out the gravity feedforward `kG`.
+To do this, we'll also add basic functionality to set the raw voltage output of the motor to some value.
+
+## Creating the OpMode
+
+1. Create a new OpMode in the `opmode` package called `ElevatorTest` and tag it as a Utility opmode using the annotation.
+
+<Aside type="note">
+    From here, all work will happen inside the constructor.
+</Aside>
+
+2. Create a `CommandXboxController` on port 0 named `controller`.
+
+3. Create a command to continuously set the voltage of the elevator to a value from the left joystick Y scaled by a constant value.
+   To do this, since the only way to set the elevator voltage is via a command, you'll have to continuously `coroutine.fork(...)` the command immediately followed by `coroutine.yield()`, which will start a new command each loop of the code.
+   While this technique isn't ideal, maintaining the integrity of the mechanism by only allowing it to be controlled via commands is important.
+   If this were a more common use case, it would make sense to add a command to the Superstructure that accepted a `Supplier<Voltage>` and continuously checked that for a value to apply.
+   Bind this command to the left bumper of the controller and have the command only run while the bumper is pressed.
+   Try this step on your own before checking the answer.
+
+<Aside type="hint" title="Joystick Voltage Command Solution">
+    ```java {elevatorTest}#JoystickVoltage
+    ```
+
+</Aside>
+
+4. Create a command to set the elevator voltage to 0 volts when the left bumper is released.
+
+<Aside type="hint" title="Zero Voltage Command Solution">
+    ```java {elevatorTest}#ZeroVoltage
+    ```
+
+</Aside>
+
+5. Create a `TunableDouble` to allow the motor voltage to be set to a custom value.
+
+```java {elevatorTest}#TunableDouble
+
+```
+
+6. Create a command, bound to the right bumper, to set the voltage of the elevator to the value obtained from the `TunableDouble`.
+
+<Aside type="hint" title="TunableDouble Command Solution">
+    ```java {elevatorTest}#VoltageFromTunable
+    ```
+
+</Aside>
+
+7. Create commands to set the position of the elevator to arbitrary values.
+   These commands will be used to see the response to changed in the PID values.
+
+`java {elevatorTest}#PositionCommands `
+
+## Tuning the Elevator
+
+give outline of steps
+
+### Safety During Tuning
+
+Turning on a mechanism for the first time, especially one like an elevator that doesn't just spin a couple wheels, can be dangerous.
+There are moving components which can crush fingers, hit people, or damage the robot itself.
+Caution should be used, ensuring everyone and everything is clear of the mechanism.
+When moving the mechanism for the first time, use small voltages.
+When using PID for the first time, use small gains, remembering what units you're working with.
+It's much better to give too small an initial guess than too large an initial guess.
+
+For Midtide, we also have the concern of having an arm on the end of the elevator which can collide with other parts of the robot.
+If working on a real-world robot, you'd need to secure the arm in a position where it can't collide with the rest of the robot, such as facing upwards.
+
+### Tuner X Overview
+
+### Finding kG
+
+### Tuning PID

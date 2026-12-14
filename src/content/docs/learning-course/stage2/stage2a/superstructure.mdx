@@ -58,12 +58,17 @@ First, we'll want to create a `Command` to set the voltage of the elevator by ca
 ```
 
 One useful practice we see here is naming the commands with the voltage or setpoint they'll be using.
+Also seen is that we have the methods call `coroutine.park()`, which puts the command in a state where any code beyond the park call won't run, acting as though the command calls `coroutine.yield()` every loop.
+This is useful because it means that the command continues to be active, requiring the Mechanism and helping debugging by making it clear what command the Mechanism is in use by.
+
 Now, using the `setElevatorVoltage` method as a guide, create the equivalent method for the position, `setElevatorPosition`.
 This method should accept a `Distance` as an argument, call the `setPosition` method, and name the command appropriately.
 Try this on your own before checking the answer.
 
 <Aside type="hint" title="setElevatorPosition Solution">
-    ```java {superstructure}#SetElevatorPosition ```
+    ```java {superstructure}#SetElevatorPosition
+    ```
+
 </Aside>
 
 ### Exposing Necessary Information

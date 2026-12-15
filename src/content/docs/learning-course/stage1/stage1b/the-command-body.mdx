@@ -6,6 +6,7 @@ codeRegionSources:
 ---
 
 import Aside from '@components/Aside.astro';
+import AnimatedExecuter from '@components/AnimatedExecuter.astro';
 
 ### Something Looks Familiar Here...
 
@@ -46,6 +47,8 @@ programming structures: while loops, variables, method calls, and more.
 
 ### The Meaning of `coroutine.yield();`
 
+
+
 `coroutine.yield()` is a special statement that must be called inside of while loops.
 It allows for commands to run in parallel, while ensuring that background tasks
 (like motor safety checks) are run.
@@ -54,6 +57,67 @@ An analogy would be the sips of water you take while you finish your homework.
 The `coroutine` object contains many other useful methods that can only be called
 inside of commands.
 Some of these will be mentioned in the following sections.
+
+Below is an example of a command scheduler running three commands in parallel, 
+each with a while loop that calls `coroutine.yield()`.
+
+<AnimatedExecuter title={"Command Scheduler With Yield"} animation={[
+    "HL-C1-L1-1000ms",
+    "HL-C1-L2-1000ms",
+    "HL-C1-L3-1000ms",
+    "HL-C2-L1-1000ms",
+    "HL-C2-L2-1000ms",
+    "HL-C2-L3-1000ms",
+    "HL-C3-L1-1000ms",
+    "HL-C3-L2-1000ms",
+    "HL-C3-L3-1000ms",
+]} >
+         ```java
+        while (true) {
+            motor.setThrottle(1.0);
+            coroutine.yield();
+        }
+        ```
+        ```java
+        while (true) {
+            intake.setThrottle(-.3);
+            coroutine.yield();
+        }
+        ```
+        ```java
+        while (true) {
+            shoot.setThrottle(.5);
+            coroutine.yield();
+        }
+        ```
+</AnimatedExecuter>
+
+If you remove the `coroutine.yield()` calls, the command scheduler will not be able to run the commands in parallel, 
+and only the first command will run and the program will be stuck in that while loop forever.
+
+<AnimatedExecuter title={"Command Scheduler Without Yield"} animation={[
+    "HL-C1-L1-1000ms",
+    "HL-C1-L2-1000ms",
+]} >
+         ```java
+        while (true) {
+            motor.setThrottle(1.0);
+            // coroutine.yield();
+        }
+        ```
+        ```java
+        while (true) {
+            intake.setThrottle(-.3);
+            coroutine.yield();
+        }
+        ```
+        ```java
+        while (true) {
+            shoot.setThrottle(.5);
+            coroutine.yield();
+        }
+        ```
+</AnimatedExecuter>
 
 <Aside type="note">
     Because `coroutine.yield()` can't be called outside of commands, it is

@@ -72,23 +72,11 @@ each with a while loop that calls `coroutine.yield()`.
     "HL-C3-L2-1000ms",
     "HL-C3-L3-1000ms",
 ]} >
-         ```java
-        while (true) {
-            motor.setThrottle(1.0);
-            coroutine.yield();
-        }
+        ```java #yieldSnippet1
         ```
-        ```java
-        while (true) {
-            intake.setThrottle(-.3);
-            coroutine.yield();
-        }
+        ```java #yieldSnippet2
         ```
-        ```java
-        while (true) {
-            shoot.setThrottle(.5);
-            coroutine.yield();
-        }
+        ```java #yieldSnippet3
         ```
 </AnimatedExecuter>
 
@@ -105,17 +93,9 @@ and only the first command will run and the program will be stuck in that while 
             // coroutine.yield();
         }
         ```
-        ```java
-        while (true) {
-            intake.setThrottle(-.3);
-            coroutine.yield();
-        }
+        ```java #yieldSnippet2
         ```
-        ```java
-        while (true) {
-            shoot.setThrottle(.5);
-            coroutine.yield();
-        }
+        ```java #yieldSnippet3
         ```
 </AnimatedExecuter>
 

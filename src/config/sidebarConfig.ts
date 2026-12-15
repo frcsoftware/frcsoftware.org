@@ -286,6 +286,14 @@ const learningCourse: SidebarTopic = {
                             translations: { 'zh-CN': '阶段 1C 介绍' },
                             slug: 'learning-course/stage1/stage1c/stage-overview',
                         },
+                        {
+                            label: 'PID Intro',
+                            slug: 'learning-course/stage1/stage1c/pid-intro',
+                        },
+                        {
+                            label: 'Exercise - Adding PID to Kibot',
+                            slug: 'learning-course/stage1/stage1c/pid-kitbot-pt1',
+                        },
                     ],
                 },
             ],

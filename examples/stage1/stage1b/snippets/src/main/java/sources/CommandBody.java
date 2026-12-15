@@ -26,6 +26,9 @@ class CommandBody {
         Command.noRequirements(
                 coroutine -> {
                   var motor = new ExampleMotor();
+                  var intake = new ExampleMotor();
+                  var shoot = new ExampleMotor();
+
                   var differentialDrive = new DifferentialDrive(throttle -> {}, throttle -> {});
 
                   // [rotate90CommandBody]
@@ -45,27 +48,27 @@ class CommandBody {
                   }
                   // [/fullThrottleCmdBody]
 
-                  // PLEASE NOTE! Animation line numbers must be changed on the below snippets in the-command-body.mdx
-                  // [/yieldRemovedSlippet1]
+                  // PLEASE NOTE! Animation line numbers must be changed on the below snippets in
+                  // the-command-body.mdx
 
                   // [yieldSnippet1]
                   while (true) {
-                      motor.setThrottle(1.0);
-                      coroutine.yield();
+                    motor.setThrottle(1.0);
+                    coroutine.yield();
                   }
                   // [/yieldSnippet1]
 
                   // [yieldSnippet2]
                   while (true) {
-                      intake.setThrottle(-.3);
-                      coroutine.yield();
+                    intake.setThrottle(-.3);
+                    coroutine.yield();
                   }
                   // [/yieldSnippet2]
-                  
+
                   // [yieldSnippet3]
                   while (true) {
-                      shoot.setThrottle(.5);
-                      coroutine.yield();
+                    shoot.setThrottle(.5);
+                    coroutine.yield();
                   }
                   // [/yieldSnippet3]
                 })

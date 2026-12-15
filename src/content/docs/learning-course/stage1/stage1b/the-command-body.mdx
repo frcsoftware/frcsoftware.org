@@ -47,8 +47,6 @@ programming structures: while loops, variables, method calls, and more.
 
 ### The Meaning of `coroutine.yield();`
 
-
-
 `coroutine.yield()` is a special statement that must be called inside of while loops.
 It allows for commands to run in parallel, while ensuring that background tasks
 (like motor safety checks) are run.
@@ -58,29 +56,32 @@ The `coroutine` object contains many other useful methods that can only be calle
 inside of commands.
 Some of these will be mentioned in the following sections.
 
-Below is an example of a command scheduler running three commands in parallel, 
+Below is an example of a command scheduler running three commands in parallel,
 each with a while loop that calls `coroutine.yield()`.
 
-<AnimatedExecuter title={"Command Scheduler With Yield"} animation={[
-    "HL-C1-L1-1000ms",
-    "HL-C1-L2-1000ms",
-    "HL-C1-L3-1000ms",
-    "HL-C2-L1-1000ms",
-    "HL-C2-L2-1000ms",
-    "HL-C2-L3-1000ms",
-    "HL-C3-L1-1000ms",
-    "HL-C3-L2-1000ms",
-    "HL-C3-L3-1000ms",
-]} >
-        ```java #yieldSnippet1
-        ```
-        ```java #yieldSnippet2
-        ```
-        ```java #yieldSnippet3
-        ```
+<AnimatedExecuter
+    title={'Command Scheduler With Yield'}
+    animation={[
+        'HL-C1-L1-1000ms',
+        'HL-C1-L2-1000ms',
+        'HL-C1-L3-1000ms',
+        'HL-C2-L1-1000ms',
+        'HL-C2-L2-1000ms',
+        'HL-C2-L3-1000ms',
+        'HL-C3-L1-1000ms',
+        'HL-C3-L2-1000ms',
+        'HL-C3-L3-1000ms',
+    ]}
+>
+    ```java #yieldSnippet1
+    ```
+    ```java #yieldSnippet2 
+    ``` 
+    ```java #yieldSnippet3
+    ```
 </AnimatedExecuter>
 
-If you remove the `coroutine.yield()` calls, the command scheduler will not be able to run the commands in parallel, 
+If you remove the `coroutine.yield()` calls, the command scheduler will not be able to run the commands in parallel,
 and only the first command will run and the program will be stuck in that while loop forever.
 
 <AnimatedExecuter title={"Command Scheduler Without Yield"} animation={[

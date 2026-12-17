@@ -61,7 +61,7 @@ Java:
 Repository:
     definition: >-
         A storage location for your code and related assets, often used in
-        version control systems like Git.
+        version control systems like Git;
         Repositories are just folders that contain files and subfolders, and
         they can be hosted on platforms like GitHub to facilitate collaboration
         and version tracking
@@ -103,7 +103,7 @@ Teleop:
 
 Autonomous:
     definition: >-
-        The opening period of a match where robots run on pre-programmed instructions without human driver control. Typically around 15-20s
+        The opening period of a match where robots run on pre-programmed instructions without human driver control, Typically around 15-20s
 
 Kitbot:
     definition: >-

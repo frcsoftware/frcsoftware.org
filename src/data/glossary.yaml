@@ -53,7 +53,7 @@ Magnetic Encoder:
 
 # Software
 VSCode:
-    definitions: A light-weight, crossplatform code editor
+    definition: A light-weight, crossplatform code editor
 
 Java:
     definition: Object-oriented programming language, popular choice in FRC

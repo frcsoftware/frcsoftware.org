@@ -16,6 +16,12 @@ SPARK MAX:
 Talon FX:
     definition: Motor controller for CTRE motors
 
+SparkMAX:
+    definition: Motor controller for REV motors
+
+TalonFX:
+    definition: Motor controller for CTRE motors
+
 Systemcore:
     definition: Main processor for robot code, contains various IO
     caseSensitive: true
@@ -85,3 +91,16 @@ GitHub:
         GitHub is like Google Drive, but for code.
         It hosts git repositories and allows for improved collaboration on
         projects through pull requests and issues
+
+Command-based programming:
+    definition: >-
+        Command-based programming is a way of writing a program where actions can be defined and configured to execute in response to some event.
+
+#Miscelanous
+Teleop:
+    definition: >-
+        The driver-controlled portion of a match where a drive team pilots the robot using controllers from the alliance station.
+
+Autonomous:
+    definition: >-
+        The opening period of a match where robots run on pre-programmed instructions without human driver control. Typically around 15-20s.

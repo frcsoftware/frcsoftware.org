@@ -53,10 +53,10 @@ Magnetic Encoder:
 
 # Software
 VSCode:
-    definitions: A light-weight, crossplatform code editor.
+    definitions: A light-weight, crossplatform code editor
 
 Java:
-    definition: Object-oriented programming language, popular choice in FRC.
+    definition: Object-oriented programming language, popular choice in FRC
 
 Repository:
     definition: >-
@@ -94,17 +94,17 @@ GitHub:
 
 Command-based programming:
     definition: >-
-        Command-based programming is a way of writing a program where actions can be defined and configured to execute in response to some event.
+        Command-based programming is a way of writing a program where actions can be defined and configured to execute in response to some event
 
 #Common FRC Terms, helps make intent of code sections in the course clear.
 Teleop:
     definition: >-
-        The driver-controlled portion of a match where a drive team pilots the robot using controllers from the alliance station.
+        The driver-controlled portion of a match where a drive team pilots the robot using controllers from the alliance station
 
 Autonomous:
     definition: >-
-        The opening period of a match where robots run on pre-programmed instructions without human driver control. Typically around 15-20s.
+        The opening period of a match where robots run on pre-programmed instructions without human driver control. Typically around 15-20s
 
 Kitbot:
     definition: >-
-        A starter robot design and parts package included in the FRC Kickoff Kit.
+        A starter robot design and parts package included in the FRC Kickoff Kit

@@ -7,7 +7,7 @@
     "aside.hint": "Hint",
     "aside.video": "Video",
     "aside.wip": "Work in Progress",
-    "banner.development": "This website is still in development. If you find any errors, please report them {link}.",
+    "banner.development": "This website is still in development. If you find any errors, please report them {link}.\nYou are viewing the Stage 2 branch of the website. This branch features in-development content for Stage 2, but may not be 100% up to date on the rest of the site.",
     "banner.developmentLinkText": "here",
     "courseSection.underConstruction": "(Under Construction)",
     "glossary.definitionNotFound": "Definition not found",

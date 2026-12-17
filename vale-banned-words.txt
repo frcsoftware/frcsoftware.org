@@ -1,5 +1,0 @@
-# Words that Vale must flag in documentation, one per line.
-#
-# Keep this list sorted alphabetically. Run `pnpm vale:setup` after editing.
-
-output

@@ -52,6 +52,12 @@ Magnetic Encoder:
         motion
 
 # Software
+VSCode:
+    definitions: A light-weight, crossplatform code editor.
+
+Java:
+    definition: Object-oriented programming language, popular choice in FRC.
+
 Repository:
     definition: >-
         A storage location for your code and related assets, often used in
@@ -90,7 +96,7 @@ Command-based programming:
     definition: >-
         Command-based programming is a way of writing a program where actions can be defined and configured to execute in response to some event.
 
-#Miscelanous
+#Common FRC Terms, helps make intent of code sections in the course clear.
 Teleop:
     definition: >-
         The driver-controlled portion of a match where a drive team pilots the robot using controllers from the alliance station.
@@ -98,3 +104,7 @@ Teleop:
 Autonomous:
     definition: >-
         The opening period of a match where robots run on pre-programmed instructions without human driver control. Typically around 15-20s.
+
+Kitbot:
+    definition: >-
+        A starter robot design and parts package included in the FRC Kickoff Kit.

@@ -93,8 +93,8 @@ const { title, animation } = Astro.props;
 
             function hide(elementClass: string) {
                 const el = component.querySelector(
-                '.' + elementClass,
-            ) as HTMLElement;
+                    '.' + elementClass,
+                ) as HTMLElement;
                 if (el) {
                     el.style.display = 'none';
                 }
@@ -102,8 +102,8 @@ const { title, animation } = Astro.props;
 
             function show(elementClass: string) {
                 const el = component.querySelector(
-                '.' + elementClass,
-            ) as HTMLElement;
+                    '.' + elementClass,
+                ) as HTMLElement;
                 if (el) {
                     el.style.display = 'block';
                 }

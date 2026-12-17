@@ -16,12 +16,6 @@ SPARK MAX:
 Talon FX:
     definition: Motor controller for CTRE motors
 
-SparkMAX:
-    definition: Motor controller for REV motors
-
-TalonFX:
-    definition: Motor controller for CTRE motors
-
 Systemcore:
     definition: Main processor for robot code, contains various IO
     caseSensitive: true

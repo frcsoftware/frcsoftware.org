@@ -26,6 +26,9 @@ class CommandBody {
         Command.noRequirements(
                 coroutine -> {
                   var motor = new ExampleMotor();
+                  var intake = new ExampleMotor();
+                  var shoot = new ExampleMotor();
+
                   var differentialDrive = new DifferentialDrive(throttle -> {}, throttle -> {});
 
                   // [rotate90CommandBody]
@@ -44,6 +47,7 @@ class CommandBody {
                     coroutine.yield(); // Confused? We'll explain this in the section below
                   }
                   // [/fullThrottleCmdBody]
+
                 })
             .named("Example!");
   }

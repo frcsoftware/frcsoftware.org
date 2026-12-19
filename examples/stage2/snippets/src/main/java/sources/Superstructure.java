@@ -27,6 +27,7 @@ public class Superstructure implements Mechanism {
 
     table.log("Active Commands", getRunningCommands().toString());
   }
+
   // [/Periodic]
 
   public Command setPosition(Distance elevatorPosition, Angle armPosition) {

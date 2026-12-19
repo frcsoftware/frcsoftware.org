@@ -340,6 +340,10 @@ const learningCourse: SidebarTopic = {
                             label: 'Claw Mechanism',
                             slug: 'learning-course/stage2/stage2a/claw',
                         },
+                        {
+                            label: 'Stage Wrap-Up',
+                            slug: 'learning-course/stage2/stage2a/stage-wrap-up',
+                        },
                     ],
                 },
             ],

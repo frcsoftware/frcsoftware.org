@@ -96,12 +96,14 @@ public class Claw implements Mechanism {
   public Command setVoltage(Voltages voltage) {
     return setVoltage(voltage.voltage);
   }
+
   // [/VoltagesCommand]
 
   // [HasCoral]
   public boolean hasCoral() {
     return sensor.get();
   }
+
   // [/HasCoral]
 
   public Voltage getAppliedVoltage() {
@@ -114,9 +116,9 @@ public class Claw implements Mechanism {
     OFF(Volts.of(0)),
     HOLD_CORAL(Volts.of(6)),
     SCORE_CORAL(Volts.of(-6)),
-    // [/Values]
-    // [ClassPortion]
-    ;
+  // [/Values]
+  // [ClassPortion]
+  ;
     private final Voltage voltage;
 
     Voltages(Voltage voltage) {

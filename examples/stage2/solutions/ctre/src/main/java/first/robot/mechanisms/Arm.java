@@ -38,6 +38,8 @@ public class Arm {
 
     static final NeutralModeValue NEUTRAL_MODE = NeutralModeValue.Brake;
 
+    static final double CURRENT_LIMIT = 60;
+
     static final double GEAR_RATIO =
         (56.0 / 16.0) * (84.0 / 10.0); // Two stage, 56:16, 84:10 reductions
 
@@ -80,9 +82,9 @@ public class Arm {
         .withKD(Constants.kD)
         .withGravityType(GravityTypeValue.Arm_Cosine);
 
-    configuration.CurrentLimits.withStatorCurrentLimit(60)
+    configuration.CurrentLimits.withStatorCurrentLimit(Constants.CURRENT_LIMIT)
         .withStatorCurrentLimitEnable(true)
-        .withSupplyCurrentLimit(60)
+        .withSupplyCurrentLimit(Constants.CURRENT_LIMIT)
         .withSupplyCurrentLimitEnable(true);
 
     motor.getConfigurator().apply(configuration);
@@ -118,9 +120,12 @@ public class Arm {
   /**
    * @param position the position for the arm to target
    */
+  // [SetPosition]
   public void setPosition(Angle position) {
     motor.setControl(positionRequest.withPosition(position));
   }
+
+  // [/SetPosition]
 
   /**
    * @return the current position of the arm

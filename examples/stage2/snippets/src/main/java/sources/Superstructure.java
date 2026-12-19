@@ -27,10 +27,8 @@ public class Superstructure implements Mechanism {
 
     table.log("Active Commands", getRunningCommands().toString());
   }
-
   // [/Periodic]
 
-  // [SetPosition]
   public Command setPosition(Distance elevatorPosition, Angle armPosition) {
     return run((coroutine) -> {
           elevator.setPosition(elevatorPosition);
@@ -40,9 +38,6 @@ public class Superstructure implements Mechanism {
         .named("Set Position");
   }
 
-  // [/SetPosition]
-
-  // [PositionsBlank]
   public enum Positions {
     POSITION1(Meters.of(0), Rotations.of(-0.75));
 
@@ -54,8 +49,6 @@ public class Superstructure implements Mechanism {
       this.armSetpoint = armSetpoint;
     }
   }
-
-  // [/PositionsBlank]
 
   public Distance getElevatorPosition() {
     return Meters.zero();

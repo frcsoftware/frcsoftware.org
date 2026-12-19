@@ -5,6 +5,9 @@ codeRegionSources:
     elevatorTest: stage2/solutions/ctre/src/main/java/first/robot/opmode/ElevatorTest.java
 ---
 
+import { REV_CTRE_CHOOSER_KEY } from '@data/tabsSyncKeys.ts';
+import { TabItem, Tabs } from '@astrojs/starlight/components';
+
 Now that we have all of the Mechanism code in place, we can start tuning the Elevator.
 To do this, we will create a tuning opmode.
 Similar to the tuning opmodes you created in Stage 1C, this will allow basic control of the mechanism setpoint to test the performance of the PID.
@@ -28,7 +31,7 @@ To do this, we'll also add basic functionality to set the raw voltage output of 
    Bind this command to the left bumper of the controller and have the command only run while the bumper is pressed.
    Try this step on your own before checking the answer.
 
-<Aside type="hint" title="Joystick Voltage Command Solution">
+<Aside type="answer" title="Joystick Voltage Command Solution">
     ```java {elevatorTest}#JoystickVoltage
     ```
 
@@ -36,7 +39,7 @@ To do this, we'll also add basic functionality to set the raw voltage output of 
 
 4. Create a command to set the elevator voltage to 0 volts when the left bumper is released.
 
-<Aside type="hint" title="Zero Voltage Command Solution">
+<Aside type="answer" title="Zero Voltage Command Solution">
     ```java {elevatorTest}#ZeroVoltage
     ```
 
@@ -50,7 +53,7 @@ To do this, we'll also add basic functionality to set the raw voltage output of 
 
 6. Create a command, bound to the right bumper, to set the voltage of the elevator to the value obtained from the `TunableDouble`.
 
-<Aside type="hint" title="TunableDouble Command Solution">
+<Aside type="answer" title="TunableDouble Command Solution">
     ```java {elevatorTest}#VoltageFromTunable
     ```
 
@@ -59,7 +62,9 @@ To do this, we'll also add basic functionality to set the raw voltage output of 
 7. Create commands to set the position of the elevator to arbitrary values.
    These commands will be used to see the response to changed in the PID values.
 
-`java {elevatorTest}#PositionCommands `
+```java {elevatorTest}#PositionCommands
+
+```
 
 ## Tuning the Elevator
 
@@ -68,8 +73,9 @@ give outline of steps
 ### Safety During Tuning
 
 Turning on a mechanism for the first time, especially one like an elevator that doesn't just spin a couple wheels, can be dangerous.
-There are moving components which can crush fingers, hit people, or damage the robot itself.
-Caution should be used, ensuring everyone and everything is clear of the mechanism.
+The elevator has moving components which can crush fingers, hit people, or damage the robot itself.
+Caution should be used at all times.
+Always make sure everyone and everything is clear of the mechanism.
 When moving the mechanism for the first time, use small voltages.
 When using PID for the first time, use small gains, remembering what units you're working with.
 It's much better to give too small an initial guess than too large an initial guess.

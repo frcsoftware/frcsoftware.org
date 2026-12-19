@@ -68,6 +68,6 @@ public class ElevatorTest extends PeriodicOpMode {
 
   @Override
   public void close() {
-    Tunables.remove("Joystick Elevator Voltage Control");
+    Tunables.remove("Elevator Voltage");
   }
 }

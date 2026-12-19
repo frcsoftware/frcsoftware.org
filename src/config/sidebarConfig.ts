@@ -328,6 +328,18 @@ const learningCourse: SidebarTopic = {
                             label: 'Tuning the Elevator',
                             slug: 'learning-course/stage2/stage2a/elevator-tuning',
                         },
+                        {
+                            label: 'Arm Mechanism',
+                            slug: 'learning-course/stage2/stage2a/arm',
+                        },
+                        {
+                            label: 'Tuning the Arm',
+                            slug: 'learning-course/stage2/stage2a/arm-tuning',
+                        },
+                        {
+                            label: 'Claw Mechanism',
+                            slug: 'learning-course/stage2/stage2a/claw',
+                        },
                     ],
                 },
             ],

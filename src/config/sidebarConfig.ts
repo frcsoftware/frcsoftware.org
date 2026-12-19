@@ -312,6 +312,10 @@ const learningCourse: SidebarTopic = {
                             label: 'Field Coordinate System',
                             slug: 'learning-course/stage2/stage2b/coordinate-system',
                         },
+                        {
+                            label: 'Alliance Flipping',
+                            slug: 'learning-course/stage2/stage2b/alliance-flipping',
+                        },
                     ],
                 },
             ],

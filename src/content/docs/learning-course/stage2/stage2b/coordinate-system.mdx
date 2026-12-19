@@ -1,0 +1,116 @@
+---
+title: Field Coordinate System
+desc: Introduces the WPILib field coordinate system
+---
+
+In Stage 1C, when your robot drove around the field, it did that through relative motions.
+The robot would drive some distance back, then turn, and then drive some distance forward.
+If you made the first command drive back more, the later steps wouldn't correct for that at all.
+If we wanted to make the later commands able to compensate for earlier changes, or to even just say that you want to go to a certain location on the field, you need system to describe locations on the field.
+
+A coordinate system describes where the axis (e.g. x-axis, y-axis, z-axis) are located and how they are oriented.
+From the 2027 FRC season onwards, the coordinate system is such that the origin is located at the exact center of the field with the positive x-axis pointing towards the blue alliance driver station wall and the z-axis pointing upward.
+Consequently, the y-axis is pointed towards the scoring table as the coordinate system is right-handed (or, if the field is viewed from above with the x-axis pointing to the right, the y-axis will point upward).
+
+<Aside type="note">
+    Prior to the 2027 FRC season, teams used a different coordinate system. This
+    obsolete system won't be used in this course, however it's important to note
+    when looking at old robot code or
+</Aside>
+
+While the coordinate system does function in 3D, for a large majority of use cases, only a 2D coordinate system is necessary, utilizing the x- and y-axis and an angle as the relevant variables.
+As such, the remainder of this page will focus solely on the 2D field coordinate system.
+The 3D coordinate system and the geometry associated with that can be found in the WPILib documentation.
+
+This lesson will cover both the mathematical concepts of angles, translations, poses, and transformations, but will also include the WPILib classes associated with each concept.
+
+## Angles
+
+As is standard in mathematics and engineering, the angle of 0 is pointing along the positive x-axis (so, towards the blue alliance driver station wall).
+As viewed from above the field, rotating counterclockwise will cause the angle to increase (moving towards the positive y-axis if starting from an angle of 0), while rotating clockwise will cause it to decrease.
+
+Angles can have units of rotations, degrees (1 rotation = 360 degrees), or radians (1 rotation = 2\*pi radians ≈ 6.283 radians).
+
+### Rotation2d
+
+WPILib includes the Rotation2d class, which is a convenient way to store an angle.
+
+One important distinction to make is the difference between a Rotation2d and the WPILib Units library's Angle.
+Angle encodes a number of degrees, radians, or rotations.
+It doesn't include any sort of zero angle or any notion that two angles can point the same direction if they are an integer number of rotations apart.
+Rotation2d, on the other hand, accounts for the fact that two angles can be equivalent in their direction while having different numerical values.
+For example, 90 degrees and 450 degrees point the same direction.
+As an Angle, those would be different values, but as a Rotation2d, those would be equivalent.
+
+To create a Rotation2d, use `Rotation2d.fromRotations(), `Rotation2d.fromDegrees()`, or `Rotation2d.fromRadians()`.
+While there is a constructor that accepts a value in radians, using the above factory methods produces more readable code and is thus recommended.
+For the four cardinal directions, you can also use the pre-defined static constants within Rotation2d, such as `Rotation2d.k180deg`.
+
+The Rotation2d class includes a number of methods, such as being able to add or subtract rotations.
+These can be useful for offsetting one angle from another.
+
+However, the primary useful methods are the `getRotations()`, `getDegrees()`, and `getRadians()` methods, which will return the value of the angle.
+However, this will always be from -0.5 to 0.5 rotations (-180 to 180 degrees, or -pi to pi radians).
+As such, something like `Rotation2d.fromDegrees(360).getDegrees()` would actually return a value of 0, not 360.
+
+The Rotation2d class, like all of the WPILib geometry classes, is immutable.
+This means that you can't change the value of the angle inside of a Rotation2d.
+However, if you want a new value of it in a variable, you can simply replace it.
+
+## Translations
+
+Translations encode the x- and y-values of an individual point on the coordinate plane.
+This works exactly as you'd expect from your prior experience in school.
+
+### Translation2d
+
+WPILib's Translation2d class packages the x- and y-values together into a single object.
+
+A Translation2d can be constructed from the x- and y-values directly, or by providing a magnitude and an angle in the form of a Rotation2d.
+The second constructor places the Translation2d at a point the given distance from the origin, at the provided angle as seen from the origin.
+
+Translation2d also has a number of useful methods.
+There are methods to get the x- and y-values, get the angle of the described point from the origin, and get the distance of the Translation2d from the origin.
+Also useful is the method to get the distance between one Translation2d and another.
+There are a number of other methods, though they may not all be as useful.
+
+## Poses
+
+A pose is the combination of a translation and an angle.
+It contains three pieces of information: the x- and y-values of a point, and then the angle at which the pose is oriented.
+In the context of a 2D field, this contains all of the information to define where a robot is on the field and how it's oriented.
+Thus, if you're trying to tell the robot to go to a certain location, a pose will typically be used.
+
+### Pose2d
+
+WPILib's Pose2d class packages a Translation2d and a Rotation2d together.
+
+It can be constructed from the x-value, y-value, and Rotation2d directly, or with a Translation2d and a Rotation2d.
+
+Pose2d has methods to get the component Translation2d and Rotation, or to get the x-value and y-value directly.
+One other useful method it has is the `rotateAround` method, which returns a new Pose2d representing if the original Pose2d was rotated around a given point by a given angle.
+
+## Transforms
+
+One concept you likely haven't encountered in this way before is the concept of a transformation.
+A transformation represents the relative position between two poses.
+If you have a constant transform being applied to an initial pose to create a final pose, if you move the initial pose around, the relative positions of the two poses will stay the same, as though they were rigidly attached together.
+Internally, a transform can be thought of some position offset that's applied from the perspective of the initial pose, and then some rotation added to the heading of the pose after the position offset is applied.
+
+While a transform and a pose include the same information (an x-value, a y-value, and a rotation), they have distinct physical representations and should not be confused.
+With this in mind, WPILib has a separate class for transforms.
+
+### Transform2d
+
+WPILib's Transform2d class contains the Translation2d and Rotation2d components of the transform.
+
+The Transform2d may be constructed either from a Translation2d and a Rotation2d or via the x-component, y-component, and Rotation2d.
+It may also be constructed out of two Pose2ds, one for the initial pose and one for the final pose, to represent the transform between those two poses.
+
+The Transform2d has methods to get its components.
+It also has the method `plus()` to add to another Transform2d, which allows the chaining of transforms together, essentially stacking them end-to-end.
+There is also an `inverse()` method which will return the transform as though it went in the opposite direction.
+
+The primary use of the Transform2d is to apply it to a Pose2d.
+This may be done via Pose2d's `pose.plus(transform)` or the `pose.transformBy(transform)` method, which are equivalent.
+This applies the transform starting from the current pose and returns a new pose.

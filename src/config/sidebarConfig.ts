@@ -300,6 +300,20 @@ const learningCourse: SidebarTopic = {
                     translations: { 'zh-CN': '阶段 2 概览' },
                     slug: 'learning-course/stage2/stage-overview',
                 },
+                {
+                    label: 'Stage 2B: Automating Teleop Code',
+                    collapsed: true,
+                    items: [
+                        {
+                            label: 'Stage 2B Overview',
+                            slug: 'learning-course/stage2/stage2b/stage-overview',
+                        },
+                        {
+                            label: 'Field Coordinate System',
+                            slug: 'learning-course/stage2/stage2b/coordinate-system',
+                        },
+                    ],
+                },
             ],
         },
     ],

@@ -5,6 +5,7 @@ import {
     copyFileSync,
     existsSync,
     mkdirSync,
+    readdirSync,
 } from 'fs';
 import { resolve } from 'path';
 import { fileURLToPath } from 'url';
@@ -116,6 +117,46 @@ function loadBannedWords(): string[] {
         .filter((line) => line && !line.startsWith('#'));
 }
 
+function loadBannedWordExceptions(bannedWords: string[]): string[] {
+    const exceptions: string[] = [];
+    const docsDir = resolve(ROOT, 'src/content/docs');
+
+    function visit(dir: string): void {
+        for (const entry of readdirSync(dir, { withFileTypes: true })) {
+            const path = resolve(dir, entry.name);
+            if (entry.isDirectory()) {
+                visit(path);
+            } else if (entry.isFile() && entry.name.endsWith('.mdx')) {
+                for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
+                    if (
+                        line.trimEnd().endsWith('{/* vale-except-word */}') &&
+                        bannedWords.some((word) =>
+                            new RegExp(`\\b${escapeRegExp(word)}\\b`, 'i').test(
+                                line,
+                            ),
+                        )
+                    ) {
+                        exceptions.push(
+                            ...bannedWords.flatMap((word) => {
+                                const match = line.match(
+                                    new RegExp(
+                                        `\\b${escapeRegExp(word)}\\b`,
+                                        'i',
+                                    ),
+                                );
+                                return match ? [match[0]] : [];
+                            }),
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    visit(docsDir);
+    return exceptions;
+}
+
 // A locale's prose uses its translated terms and often the English ones too, so
 // both are accepted. The lists stay per-language: translated terms in the
 // English vocabulary would be accepted in English prose.
@@ -182,6 +223,7 @@ for (const lang of glossaryLangs) {
 mkdirSync(STYLE_DIR, { recursive: true });
 
 const bannedWords = loadBannedWords();
+const bannedWordExceptions = loadBannedWordExceptions(bannedWords);
 writeFileSync(
     resolve(STYLE_DIR, 'Banned.yml'),
     [
@@ -191,7 +233,12 @@ writeFileSync(
         'ignorecase: false',
         'tokens:',
         ...bannedWords.map(
-            (word) => `    - ${JSON.stringify(`\\b${escapeRegExp(word)}\\b`)}`,
+            (word) =>
+                `    - ${JSON.stringify(`(?i)\\b${escapeRegExp(word)}\\b`)}`,
+        ),
+        'exceptions:',
+        ...bannedWordExceptions.map(
+            (exception) => `    - ${JSON.stringify(exception)}`,
         ),
         '',
     ].join('\n'),

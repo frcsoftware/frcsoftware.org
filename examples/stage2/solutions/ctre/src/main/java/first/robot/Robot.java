@@ -5,6 +5,8 @@
  */
 package first.robot;
 
+import static org.wpilib.units.Units.Rotations;
+
 import first.robot.mechanisms.*;
 import first.robot.simulation.CoralSim;
 import first.robot.simulation.RobotVisualization;
@@ -14,42 +16,33 @@ import org.wpilib.telemetry.Telemetry;
 
 public class Robot extends OpModeRobot {
 
-  public final CoralSim coralSim;
+  public final Drive drive = new Drive();
+  // [CreateSuperstructure]
+  public final Superstructure superstructure = new Superstructure();
+  // [/CreateSuperstructure]
+  public final Claw claw = new Claw();
+  public final Intake intake = new Intake();
+  public final Indexer indexer = new Indexer();
+  public final RobotVisualization robotVisualization =
+      new RobotVisualization(
+          superstructure::getElevatorPosition, Rotations::zero, intake::getPivotPosition);
 
-  public final Drive drive;
-  public final Superstructure superstructure;
-  public final Claw claw;
-  public final Intake intake;
-  public final Indexer indexer;
-  public final RobotVisualization robotVisualization;
-
-  public Robot() {
-    drive = new Drive();
-    superstructure = new Superstructure();
-    claw = new Claw();
-    intake = new Intake();
-    indexer = new Indexer();
-    coralSim =
-        new CoralSim(
-            drive::getPose,
-            superstructure::getElevatorPosition,
-            superstructure::getArmPosition,
-            claw::getAppliedVoltage,
-            intake::getPivotPosition,
-            intake::getRollersAppliedVoltage,
-            indexer::getAppliedVoltage);
-
-    robotVisualization =
-        new RobotVisualization(
-            superstructure::getElevatorPosition,
-            superstructure::getArmPosition,
-            intake::getPivotPosition);
-  }
+  public final CoralSim coralSim =
+      new CoralSim(
+          drive::getPose,
+          superstructure::getElevatorPosition,
+          superstructure::getArmPosition,
+          claw::getAppliedVoltage,
+          intake::getPivotPosition,
+          intake::getRollersAppliedVoltage,
+          indexer::getAppliedVoltage);
 
   @Override
   public void robotPeriodic() {
     drive.periodic();
+    // [SuperstructurePeriodic]
     superstructure.periodic();
+    // [/SuperstructurePeriodic]
     claw.periodic();
     intake.periodic();
     indexer.periodic();

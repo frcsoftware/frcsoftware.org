@@ -18,7 +18,9 @@ import org.wpilib.units.measure.Voltage;
 
 public class Superstructure implements Mechanism {
 
+  // [ElevatorVariable]
   private final Elevator elevator = new Elevator();
+  // [/ElevatorVariable]
   private final Arm arm = new Arm();
 
   private static final Distance HEIGHT_MARGIN = Meters.of(0.05);
@@ -52,6 +54,7 @@ public class Superstructure implements Mechanism {
         .named("Set Arm Position: " + armPosition.in(Rotations) + "rot");
   }
 
+  // [SetElevatorVoltage]
   public Command setElevatorVoltage(Voltage voltage) {
     return run(coroutine -> {
           elevator.setVoltage(voltage);
@@ -60,6 +63,9 @@ public class Superstructure implements Mechanism {
         .named("Set Elevator Voltage: " + voltage.in(Volts) + "V");
   }
 
+  // [/SetElevatorVoltage]
+
+  // [SetElevatorPosition]
   public Command setElevatorPosition(Distance position) {
     return run(coroutine -> {
           elevator.setPosition(position);
@@ -68,12 +74,7 @@ public class Superstructure implements Mechanism {
         .named("Set Elevator Position: " + position.in(Meters) + "m");
   }
 
-  //  public Command setPosition(Distance elevatorPosition, Angle armPosition) {
-  //    return run((coroutine) -> {
-  //          coroutine.fork(elevator.setPosition(elevatorPosition), arm.setPosition(armPosition));
-  //        })
-  //        .named("Set Position");
-  //  }
+  // [/SetElevatorPosition]
 
   public Command setPosition(Distance elevatorPosition, Angle armPosition) {
     return run((coroutine) -> {
@@ -150,9 +151,12 @@ public class Superstructure implements Mechanism {
     return setPosition(position.elevatorSetpoint, position.armSetpoint);
   }
 
+  // [GetElevatorPosition]
   public Distance getElevatorPosition() {
     return elevator.getPosition();
   }
+
+  // [/GetElevatorPosition]
 
   public Angle getArmPosition() {
     return arm.getPosition();

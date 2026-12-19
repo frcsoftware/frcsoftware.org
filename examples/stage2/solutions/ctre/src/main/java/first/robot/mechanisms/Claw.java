@@ -39,7 +39,9 @@ public class Claw implements Mechanism {
   }
 
   private final TalonFX motor = new TalonFX(Constants.MOTOR_ID, Constants.BUS);
+  // [DigitalInput]
   private final DigitalInput sensor = new DigitalInput(Constants.SENSOR_ID);
+  // [/DigitalInput]
 
   private final ClawSim sim = new ClawSim(motor);
 
@@ -90,27 +92,39 @@ public class Claw implements Mechanism {
    * @param voltage the voltage to apply to the motor
    * @return a command
    */
+  // [VoltagesCommand]
   public Command setVoltage(Voltages voltage) {
     return setVoltage(voltage.voltage);
   }
 
+  // [/VoltagesCommand]
+
+  // [HasCoral]
   public boolean hasCoral() {
     return sensor.get();
   }
+
+  // [/HasCoral]
 
   public Voltage getAppliedVoltage() {
     return appliedVoltageSignal.getValue();
   }
 
+  // [Voltages]
   public enum Voltages {
+    // [Values]
     OFF(Volts.of(0)),
     HOLD_CORAL(Volts.of(6)),
     SCORE_CORAL(Volts.of(-6)),
-    ;
+  // [/Values]
+  // [ClassPortion]
+  ;
     private final Voltage voltage;
 
     Voltages(Voltage voltage) {
       this.voltage = voltage;
     }
+    // [/ClassPortion]
   }
+  // [/Voltages]
 }

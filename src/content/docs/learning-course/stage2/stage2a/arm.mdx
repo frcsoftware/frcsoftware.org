@@ -1,0 +1,147 @@
+---
+title: Arm Mechanism
+description: Creating the arm mechanism
+codeRegionSources:
+    ctre: stage2/solutions/ctre/src/main/java/first/robot/mechanisms/Arm.java
+    superstructure: stage2/solutions/ctre/src/main/java/first/robot/mechanisms/Superstructure.java
+    robotSnippet: stage2/snippets/src/main/java/sources/Robot2.java
+---
+
+import { REV_CTRE_CHOOSER_KEY } from '@data/tabsSyncKeys.ts';
+import { TabItem, Tabs } from '@astrojs/starlight/components';
+
+Now, it's time to work on the Arm mechanism.
+
+The arm will be almost a copy of the elevator but with angles instead of distance.
+It'll have the same sorts of interactions with outside the file in terms of what methods it will have.
+Internally, it'll also be very similar, with the same sort of telemetry with different units.
+The largest difference, other than the units, will be that the arm will only have one motor.
+We'll also be using a different feedforward model than the elevator.
+
+## Arm Feedforward
+
+For the elevator, the feedforward was a constant voltage added to oppose the force of gravity.
+This works because the pull of gravity and how that reaches the motor doesn't depend on the position of the mechanism.
+However, for the arm, the angle does matter.
+Imagine you're holding something relatively long and heavy, like a hammer, by the end.
+If the hammer is straight up or down, you don't have to apply any torque to the hammer to try to keep the opposite end from falling down.
+But, if the hammer is horizontal, then you have to apply a lot of torque to keep the opposite end of the hammer from falling down.
+
+This is akin to the gravity feedforward for the arm, where the angle of the arm will have an impact on the feedforward voltage that should be used.
+Specifically, this is the value `kG * cos(theta)`, where `kG` is the feedforward constant for the arm, and `theta` is the angle of the arm, using standard mathematical conventions where an angle of 0 is horizontal and the positive direction is counterclockwise.
+This behaves so that when the arm is horizontal, the full voltage will be applied, but as the arm gets more vertical, less voltage will be applied until it reaches 0 at vertical.
+
+## Creating the Arm
+
+The arm mechanism is so similar to the elevator, in fact, that the easiest way to make it is to copy-paste the file.
+This will save much of the work of re-creating the same structures as before, but will require work to change many individual portions of the code to work for an arm instead of an elevator.
+
+<Aside type="tip">
+    VS Code helps you a lot with a refactor like this. It includes the ability
+    to easily rename variables across a file (which is explained below) and the
+    built-in error checking will put red lines under variables which don't exist
+    or are of the wrong type. These error lines can be extremely helpful in
+    finding where code changes are needed. However, they won't include every
+    necessary code change, so be careful.
+</Aside>
+
+### Copying the File
+
+1. In the file explorer part of VS Code, right-click on the Elevator.java file and select copy.
+   Then, on the mechanisms folder, right-click and select paste.
+   This will make a copy of the Elevator.java file.
+2. Rename the file to Arm.java.
+3. Right-click on the class name `Elevator`, select the "Rename Symbol", and type `Arm` into the menu.
+   This will rename every instance of the class name (such as in the constructor) to `Arm`.
+
+### Updating Constants
+
+1. Delete the `FOLLOWER_ID` variable from constants.
+2. Use the rename symbol feature to change the constant variable name `LEADER_ID` to `ID`.
+3. Change the value of the `ID` constant to 22.
+4. Delete the `PULLEY_CIRCUMFERENCE` from constants.
+5. Change the `GEAR_RATIO` constant to represent a two stage reduction consisting of a 56:16 reduction and a 84:10 reduction.
+6. Change the `POSITION_TOLERANCE` constant to type `Angle` and to a value of 3 degrees.
+
+### Updating Variables and Constructor
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        1. Delete the `follower` variable.
+        2. Use the rename symbol feature to change the variable name `leader` to `motor`.
+        3. Change the `sim` variable to type `ArmSim` and update the constructor to only include `motor`.
+        4. Delete the two status signal variables relating to the current draw of the now-removed follower motor.
+        5. Rename the TelemetryTable created to "Arm".
+        6. In the class constructor, remove the two calls to the now-removed `follower` motor (a configuration call and a setControl call).
+        7. In the class constructor, change the motor Slot0 configuration to set the gravity type to `GravityTypeValue.Arm_Cosine`.
+        This will now use the feedforward model for an arm instead of an elevator.
+    </TabItem>
+    <TabItem label="REV">
+        // TODO
+    </TabItem>
+
+</Tabs>
+
+### Updating Periodic
+
+The following instructions will all be within the periodic method.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        1. Within the `BaseStatusSignal.refreshAll()` call, delete the two references to the now-deleted status signal variables for the follower motor current draw.
+        2. Delete the two lines of telemetry that reference the follower motor current draw.
+    </TabItem>
+    <TabItem label="REV">
+        // TODO
+    </TabItem>
+
+</Tabs>
+
+### Updating Setters and Getters
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        Because the TalonFX motor controllers return the rotation of the mechanism, the setter and getter methods become much simpler, as they don't require converting from the spool's rotations to the elevator's height, and the values can be plumbed directly in and out of the TalonFX-related calls.
+
+        1. Update the setPosition method's `position` parameter to be of type Angle.
+        2. Change the call to the position request to simply be the `position` variable, with no manipulation.
+
+        <Aside type="answer" title="setPosition Method">
+            ```java {ctre}#SetPosition
+            ```
+        </Aside>
+
+        3. Change the type of the getPosition method to be type Angle.
+        4. Change the returned value to simply be the value of the position status signal.
+        5. Change the type of the getVelocity method to be type AngularVelocity.
+        6. Change the returned value to simply be the value of the velocity status signal.
+        7. Change the type of the getSetpoint method to be type Angle.
+        8. Change the returned value to simply be `positionRequest.getPositionMeasure()`.
+        9. Change the isAtPosition method to have its argument be type Angle.
+        10. Change the type that the result of getPosition, the variable `position`, and the `POSITION_TOLERANCE` constant are taken in to Rotations.
+    </TabItem>
+    <TabItem label="REV">
+        // TODO
+    </TabItem>
+
+</Tabs>
+
+## Adding to the Superstructure
+
+We also want to add the arm to the superstructure so that it can be controlled, just like the elevator can.
+The following steps will all be within the Superstructure file.
+
+1. Add a `private final` instance of the Arm to the class.
+2. Add the arm's periodic method to the Superstructure periodic.
+3. Add a command to set the arm's voltage, mirroring the elevator's equivalent method.
+4. Add a command to set the arm's position, mirroring the elevator's equivalent method.
+5. Add a method to get the arm's position, mirroring the elevator's equivalent method.
+
+## Adding to Visualization
+
+We need to now plumb the arm's position into the provided visualization code.
+Inside Robot.java, update the RobotVisualization constructor to be as follows:
+
+```java {robotSnippet}#RobotVisualization
+
+```

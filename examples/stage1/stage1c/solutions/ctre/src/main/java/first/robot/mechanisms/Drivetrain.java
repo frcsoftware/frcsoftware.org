@@ -46,7 +46,7 @@ public class Drivetrain implements Mechanism {
 
   private final DrivetrainSim drivetrainSim = new DrivetrainSim(leftLeader, rightLeader);
 
-  private static final double WHEEL_CIRCUMFERENCE = Units.inchesToMeters(6.0) * Math.PI;
+  private static final double WHEEL_RADIUS = Units.inchesToMeters(3.0);
   private static final double GEAR_RATIO = 10.71;
   private final PIDController driveDistanceController = new PIDController(4, 0, 0.5);
   private final PIDController headingController = new PIDController(1.5, 0, 0.1);
@@ -168,19 +168,19 @@ public class Drivetrain implements Mechanism {
   }
 
   public double getLeftDistance() {
-    return leftDistanceSignal.getValue().in(Rotation) * WHEEL_CIRCUMFERENCE;
+    return leftDistanceSignal.getValue().in(Rotation) * 2.0 * Math.PI * WHEEL_RADIUS;
   }
 
   public double getRightDistance() {
-    return rightDistanceSignal.getValue().in(Rotation) * WHEEL_CIRCUMFERENCE;
+    return rightDistanceSignal.getValue().in(Rotation) * 2.0 * Math.PI * WHEEL_RADIUS;
   }
 
   public double getLeftVelocity() {
-    return leftVelocitySignal.getValue().in(RotationsPerSecond) * WHEEL_CIRCUMFERENCE;
+    return leftVelocitySignal.getValue().in(RotationsPerSecond) * 2.0 * Math.PI * WHEEL_RADIUS;
   }
 
   public double getRightVelocity() {
-    return rightVelocitySignal.getValue().in(RotationsPerSecond) * WHEEL_CIRCUMFERENCE;
+    return rightVelocitySignal.getValue().in(RotationsPerSecond) * 2.0 * Math.PI * WHEEL_RADIUS;
   }
 
   public Rotation2d getHeading() {

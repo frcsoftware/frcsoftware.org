@@ -42,16 +42,16 @@ Before the code for encoders can be added in, there has to be some prep work.
 
 <Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
     <TabItem label="CTRE">
-        The first piece of information needed for the encoders is the wheel circumference.
-        By knowing the wheel circumference, we can figure out how much the robot moves per wheel rotation.
-        Under the `drivetrainSim` object, a double named `WHEEL_CIRCUMFERENCE` can be created to hold the wheel circumference. 
-        The diameter of the kitbot wheel is 6.0 inches. To find the circumference of the wheel, multiply the diameter by `Math.PI`.
-         
+        The first piece of information needed for the encoders is the wheel radius.
+        By knowing the wheel radius, we can figure out how much the robot moves per wheel rotation.
+        Under the `drivetrainSim` object, a double named `WHEEL_RADIUS` can be created to hold the wheel radius.
+        The radius of a kitbot wheel is 3.0 inches.
+
         Since WPILib uses metric units, the units have to be converted to meters using `Units.inchesToMeters()`.
-        Putting this all together, `WHEEL_CIRCUMFERENCE` should be set to `Units.inchesToMeters(6.0) * Math.PI`.
+        Therefore, together `WHEEL_RADIUS` is set to `Units.inchesToMeters(3.0)`
         The following can be added underneath the `drivetrainSim` object.
 
-        ```java {ctreRobot}#wheel
+        ```java {revRobot}#wheel
 
         ```
 
@@ -66,7 +66,7 @@ Before the code for encoders can be added in, there has to be some prep work.
         Therefore, together `WHEEL_RADIUS` is set to `Units.inchesToMeters(3.0)`
         The following can be added underneath the `drivetrainSim` object.
 
-        ```java {revRobot}#wheel
+        ```java {ctreRobot}#wheel
 
         ```
 
@@ -216,7 +216,8 @@ These methods will get the distance that the left and right motor traveled.
         Together, this is `leftDistanceSignal.getValue().in(Rotation)`
 
         Now, that value is multiplied by the wheel's circumference so that wheel rotations can be converted into distance traveled.
-        This is done by multiplying `leftDistanceSignal. getValue().in(Rotation)` by `WHEEL_CIRCUMFERENCE`.
+        This is done by multiplying `leftDistanceSignal. getValue().in(Rotation)` by 2πr with r being `WHEEL_RADIUS`.
+        In code, this looks like `* 2.0 * Math.PI * WHEEL_RADIUS`
 
         ```java {ctreRobot}#getLeftDistance
 
@@ -285,7 +286,7 @@ The next two methods are `getLeftVelocity` and `getRightVelocity`.
 These methods will get the velocity that the left and right motor traveled.
 
 <Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
-    <TabItem label="CTRE">  
+    <TabItem label="CTRE"> 
         Create a public method named `getLeftVelocity` that returns a `double`. 
         Inside the method, add a `return` statement that will be used to calculate the linear velocity of the left wheels.      
     
@@ -307,7 +308,8 @@ These methods will get the velocity that the left and right motor traveled.
         Together, this is `leftVelocitySignal.getValue().in(RotationsPerSecond)`.
 
         Now, that value is multiplied by the wheel's circumference to convert rotational speed into linear velocity.
-        This is done by multiplying `leftVelocitySignal.getValue().in(RotationsPerSecond)` by `WHEEL_CIRCUMFERENCE`.
+        This is done by multiplying `leftVelocitySignal.getValue().in(RotationsPerSecond)` by 2πr with r being `WHEEL_RADIUS`.
+        In code, this looks like `* 2.0 * Math.PI * WHEEL_RADIUS`
 
         ```java {ctreRobot}#getLeftVelocity
 
@@ -321,10 +323,11 @@ These methods will get the velocity that the left and right motor traveled.
         ```java {ctreRobot}#getVelocity
 
         ```
+        </Aside>
 
-    </Aside>
     </TabItem>
-     Create a public method named `getLeftVelocity` that returns a double.
+    <TabItem label="REV">
+     Create a public method named `getLeftVelocity` that returns a `double`.
      Inside the method, add a `return` statement that will be used to calculate the linear velocity of the left wheels.
 
         <Aside type="hint">
@@ -365,6 +368,7 @@ These methods will get the velocity that the left and right motor traveled.
 
         ```
         </Aside>
+     </TabItem>
 
 </Tabs>
 

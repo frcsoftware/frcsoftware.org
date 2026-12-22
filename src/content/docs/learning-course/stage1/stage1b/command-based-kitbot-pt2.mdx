@@ -1,6 +1,6 @@
 ---
 title: Exercise - Kitbot Rewrite, Pt. 2
-description: Rewriting the kitbot code in stage 1A to command-based
+description: Rewriting the kitbot code in Stage 1A to command-based
 codeRegionSources:
     default: stage1/stage1b/snippets/src/main/java/sources/CommandBasedKitbotPt2.java
     checkUpDrivetrainCTRE: stage1/stage1b/solutions/ctre/src/main/java/first/robot/mechanisms/Drivetrain.java
@@ -40,12 +40,12 @@ Now that we have a `Drivetrain` class, we can create `Command`s that control the
 
 To do that, write the following:
 
-1. The drivetrain motor configuration code, which can be found in `Robot.java` from stage 1A.
+1. The drivetrain motor configuration code, which can be found in `Robot.java` from Stage 1A.
 2. An `idle()` command that commands `0.0` speed and `0.0` rotation, and is set as the default command in the constructor.
 3. An `arcadeDrive(DoubleSupplier forwardThrottle, DoubleSupplier rotationThrottle)` command that continuously updates the drive motor speeds using the values from the suppliers.
 
 <Aside type="hint" title="Item 1, Hint 1">
-    The constructor of the `Robot` class in stage 1A contains the code to
+    The constructor of the `Robot` class in Stage 1A contains the code to
     configure the drivetrain motors.
 </Aside>
 <Aside type="hint" title="Item 1, Hint 2">
@@ -197,7 +197,7 @@ Then, in the `start()` method of the OpMode, schedule the `autoCommand()` we jus
 
 # Running everything in sim
 
-Just like in stage 1A, you can press `W` to drive forward, `S` to drive backward,
+Just like in Stage 1A, you can press `W` to drive forward, `S` to drive backward,
 `A` and `D` to rotate, `E` to intake and `R` to outtake.
 
 Shooting is still mapped to the `Q` button; however, you now have to hold the button down

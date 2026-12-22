@@ -14,14 +14,14 @@ import { REV_CTRE_CHOOSER_KEY } from '@data/tabsSyncKeys.ts';
 Before PID is added to the Kitbot, code has to be added to use the drive train's encoders and IMU.
 In this page, you will add the encoders, and use both the encoders and IMU in `Drivetrain.java`.
 
-## Step up
+## Set Up
 
-Use git to fork and clone the stage 1C template code.
+Use git to fork and clone the Stage 1C template code.
 If you need help, read over [the Forking and Cloning guide](/learning-course/getting-started/forking-and-cloning/).
 
 <Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
     <TabItem label="CTRE">
-        Fork then clone the [CTRE
+        Fork, then clone the [CTRE
         Template](https://github.com/frcsoftware/Stage1C-Template-CTRE)
     </TabItem>
     <TabItem label="REV">
@@ -32,11 +32,11 @@ If you need help, read over [the Forking and Cloning guide](/learning-course/get
 
 ## Sensors
 
-Sensors are used to get information about the robot, such as how far it has driven or how many degrees it has turned.
-This is important when adding PID to the kitbot because PID uses sensor data to gather information about the mechanism.
+Sensors take measurements of the robot state, such as how many rotations a wheel has moved, or what angle the chassis is pointing.
+The PID feedback controller uses sensors to guide the robot towards its goal.
 The sensors that this stage uses are encoders and an IMU.
-Before the code for encoders can be added in, there has to be some prep work.
-`Drivetrain.java` needs to know the robot's wheel radius, drive gear ratio, and have access to its encoders.
+The encoders only report rotation, but it will be helpful to convert these rotations to linear distances.
+We will add conversions to `Drivetrain.java` using the robot's wheel radius and drive gear ratio.
 
 ### Wheels
 
@@ -51,7 +51,7 @@ Before the code for encoders can be added in, there has to be some prep work.
         Therefore, together `WHEEL_RADIUS` is set to `Units.inchesToMeters(3.0)`
         The following can be added underneath the `drivetrainSim` object.
 
-        ```java {revRobot}#wheel
+        
 
         ```
 
@@ -66,7 +66,7 @@ Before the code for encoders can be added in, there has to be some prep work.
         Therefore, together `WHEEL_RADIUS` is set to `Units.inchesToMeters(3.0)`
         The following can be added underneath the `drivetrainSim` object.
 
-        ```java {ctreRobot}#wheel
+        
 
         ```
 
@@ -86,8 +86,7 @@ The motor's shaft connects to the set of gears and, on the other side, the wheel
     src="/learning-course/stage1/stage1c/gearboxes.webp"
 />
 
-Gearboxes are used because FRC motors can turn extremely quickly but they don't offer that much torque unless they are geared down.
-Torque is akin to the pushing force of a shaft.
+Gearboxes are used to convert rotational speed into torque, and vice versa. The drivetrain needs more torque, or rotational force, to move the entire robot, so the gearbox output runs slower than the motors that drive it, but gives the wheels more torque.
 
 We can use a gearbox to make a motor spin less quickly in exchange for more torque.
 The kitbot's gearbox has a 10.71:1 ratio.
@@ -143,7 +142,7 @@ To get this information, we will use the encoders built into the drivetrain moto
         The two objects go under the `GEAR_RATIO` variable. 
         
         The `leftLeader`'s signal will be called `leftDistanceSignal`.
-        The type is set to `<Angle>` which are rotations or degrees.
+        `StatusSignal`s can represent many different types, so you must specify the type of the signal in the angle brackets: `StatusSignal<Angle>`.
         `leftDistanceSignal` will be set equal to `leftLeader.getPosition()`. 
         `getPosition()` method returns a status signal that reads the motor's position.
         Next, the same will be added for the right side.

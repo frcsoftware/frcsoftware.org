@@ -53,18 +53,17 @@ Magnetic Encoder:
 
 # Software
 VSCode:
-    definition: A light-weight, crossplatform code editor
+    definition: A light-weight, cross-platform code editor
 
 Java:
-    definition: Object-oriented programming language, popular choice in FRC
+    definition: Object-oriented programming language; widely used in FRC
 
 Repository:
     definition: >-
         A storage location for your code and related assets, often used in
-        version control systems like Git;
-        Repositories are just folders that contain files and subfolders, and
+        version control systems like Git. Repositories are just folders that contain files and subfolders, and
         they can be hosted on platforms like GitHub to facilitate collaboration
-        and version tracking
+        and version tracking.
 
 CI:
     definition: >-
@@ -94,7 +93,7 @@ GitHub:
 
 Command-based programming:
     definition: >-
-        Command-based programming is a way of writing a program where actions can be defined and configured to execute in response to some event
+        A WPILib software framework where robot actions are defined as commands and configured to execute in response to specific events.
 
 #Common FRC Terms, helps make intent of code sections in the course clear.
 Teleop:
@@ -103,7 +102,7 @@ Teleop:
 
 Autonomous:
     definition: >-
-        The opening period of a match where robots run on pre-programmed instructions without human driver control, Typically around 15-20s
+        The opening period of a match where robots run on pre-programmed instructions without human driver control.
 
 Kitbot:
     definition: >-

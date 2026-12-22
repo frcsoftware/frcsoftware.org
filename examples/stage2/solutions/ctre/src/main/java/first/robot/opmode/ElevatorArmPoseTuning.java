@@ -21,25 +21,22 @@ import org.wpilib.tunable.Tunables;
 
 @Utility
 public class ElevatorArmPoseTuning extends PeriodicOpMode {
-  Drive drive;
-  Superstructure superstructure;
-  Intake intake;
-
-  final TunableDouble elevatorPositionTunable;
-  final TunableDouble armPositionTunable;
 
   public ElevatorArmPoseTuning(Robot robot) {
-    drive = robot.drive;
-    superstructure = robot.superstructure;
-    intake = robot.intake;
-
+    // [Controller]
     CommandXboxController controller = new CommandXboxController(0);
+    // [/Controller]
 
-    drive.setDefaultCommand(drive.getDriveCommand(controller));
+    // [DriveCommand]
+    robot.drive.setDefaultCommand(robot.drive.getDriveCommand(controller));
+    // [/DriveCommand]
 
-    elevatorPositionTunable = Tunables.addDouble("Elevator Setpoint", 0);
-    armPositionTunable = Tunables.addDouble("Arm Setpoint", 0);
+    // [Tunables]
+    TunableDouble elevatorPositionTunable = Tunables.addDouble("Elevator Setpoint", 0);
+    TunableDouble armPositionTunable = Tunables.addDouble("Arm Setpoint", 0);
+    // [/Tunables]
 
+    // [SetPosition]
     controller
         .a()
         .onTrue(
@@ -48,27 +45,25 @@ public class ElevatorArmPoseTuning extends PeriodicOpMode {
                 .run(
                     (coroutine) -> {
                       coroutine.fork(
-                          superstructure.setPosition(
+                          robot.superstructure.setPosition(
                               Meters.of(Math.clamp(elevatorPositionTunable.get(), -0, 1.347)),
                               Rotations.of(Math.clamp(armPositionTunable.get(), -1.5, 0))));
                     })
                 .named("Set Superstructure Position from Tunables"));
+    // [/SetPosition]
 
+    // [AutoAlign]
     controller
         .leftBumper()
         .whileTrue(
             new Drive.AutoAlignCommand(
-                    drive, () -> drive.getPose().nearest(Poses.RED_REEF_LEFT_POSES))
+                    robot.drive, Poses.BLUE_REEF_A)
                 .withRunContinuously(true));
-    controller
-        .rightBumper()
-        .whileTrue(
-            new Drive.AutoAlignCommand(
-                    drive, () -> drive.getPose().nearest(Poses.RED_REEF_RIGHT_POSES))
-                .withRunContinuously(true));
+    // [/AutoAlign]
 
-    RobotModeTriggers.utility().onTrue(intake.setState(Intake.State.INTAKING));
+    // [CoralSim]
     robot.coralSim.setState(CoralSim.CoralState.CLAW);
+    // [/CoralSim]
   }
 
   @Override

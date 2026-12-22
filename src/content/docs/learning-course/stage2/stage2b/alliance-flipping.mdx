@@ -109,6 +109,7 @@ Before comparing the value to see if it's on the red alliance, we must first ver
 Then, we may evaluate the value to see if flipping is necessary.
 
 ```java {fieldConstants}#ShouldFlip
+
 ```
 
 Next, we'll create methods to flip Translation2ds and Pose2ds if flipping is necessary, otherwise returning the original value.
@@ -118,9 +119,11 @@ The condition is evaluated, and then the value corresponding to the value of the
 This may be placed inside other code in place of any value, however one of the most common uses is with a return statement.
 
 ```java {fieldConstants}#TranslationFlip
+
 ```
 
 ```java {fieldConstants}#PoseFlip
+
 ```
 
 One useful method for the code we're going to write later is the ability to conditionally flip a list of Pose2ds.
@@ -128,4 +131,59 @@ The utility of this will become evident later but for now, we'll want to have th
 The best way to do this is to use Java's streams API, as follows:
 
 ```java {fieldConstants}#PoseFlipList
+
+```
+
+## Building Reef Poses
+
+To align to the reef, we need to know the actual pose on the field that we want to go to.
+While it would be possible to manually determine the alignment point for each of the 12 faces of the reef, this would be time-consuming and have a number of downsides.
+Adjusting the positions would require manually changing all twelve and determining all twelve manually would result in inconsistencies between the positions.
+Instead, a much better approach is to determine the positions programmatically, deriving a pose from information such as the reef center and transforming that point into the various reef positions.
+
+First, in the field constants file, add the two reef centers as Translation2ds.
+The blue reef center will be defined directly, while the red reef center will be the mirrored version of the blue reef center.
+
+```java {fieldConstants}#ReefCenters
+
+```
+
+By defining only one of the centers directly and utilizing the symmetry of the field to find the other, the amount of hardcoded values is minimized, which makes it easier to change the reef center later on if we found an error in the values.
+In this case, the reef center was determined from the field CAD.
+The game manual, field drawings, and CAD are the primary places to find important field constants.
+
+### Reef Scoring Poses
+
+Before building the reef poses, let's take a look at the naming scheme.
+This naming scheme is the official naming scheme from the 2025 game manual and was used for official scorers tracking scored coral.
+
+<ContentFigure
+    alt="Reef Positions"
+    src="/learning-course/stage2/stage2b/reef_positions.webp"
+/>
+
+We'll use this scheme to stay consistent and have a good way to label the reef positions.
+
+To construct the reef poses, we'll start by finding one of the reef poses, position A on the blue side, based on the position of the center of the reef.
+Then, we'll mirror this pose across the x-axis to find the B position on the blue side.
+Finally, we'll rotate these two poses around the center of the reef to find the remaining positions.
+
+First, create the blue reef position A pose by adding a translation to the reef center and then adding an orientation.
+
+```java {poses}#BlueReefA
+
+```
+
+This constructs the pose with the intake (the front face of the robot) facing away from the reef so the arm can score out the back of the robot.
+
+Next, create the position B pose by mirroring it over the x-axis.
+
+```java {poses}#BlueReefB
+
+```
+
+Create the remaining poses by using Pose2d's rotateAround method to rotate the A and B positions around the reef center.
+
+```java {poses}#RemainingBlue
+
 ```

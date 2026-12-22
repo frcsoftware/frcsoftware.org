@@ -18,30 +18,32 @@ public class FieldConstants {
   public static final double fieldWidth = Fields.FRC_2025_REEFSCAPE_WELDED.width;
   public static final double fieldLength = Fields.FRC_2025_REEFSCAPE_WELDED.length;
 
+  // [ReefCenters]
   public static final Translation2d BLUE_REEF_CENTER = new Translation2d(4.284788, 0);
   public static final Translation2d RED_REEF_CENTER = mirrorX(BLUE_REEF_CENTER);
+  // [/ReefCenters]
 
   // [TranslationMirrorX]
   public static Translation2d mirrorX(Translation2d translation) {
-    return new Translation2d(-translation.getX(), translation.getY());
+    return new Translation2d(translation.getX(), -translation.getY());
   }
   // [/TranslationMirrorX]
 
   // [PoseMirrorX]
   public static Pose2d mirrorX(Pose2d pose) {
-    return new Pose2d(mirrorX(pose.getTranslation()), Rotation2d.PI.minus(pose.getRotation()));
+    return new Pose2d(mirrorX(pose.getTranslation()), pose.getRotation().unaryMinus());
   }
   // [/PoseMirrorX]
 
   // [TranslationMirrorY]
   public static Translation2d mirrorY(Translation2d translation) {
-    return new Translation2d(translation.getX(), -translation.getY());
+    return new Translation2d(-translation.getX(), translation.getY());
   }
   // [/TranslationMirrorY]
 
   // [PoseMirrorY]
   public static Pose2d mirrorY(Pose2d pose) {
-    return new Pose2d(mirrorY(pose.getTranslation()), pose.getRotation().unaryMinus());
+    return new Pose2d(mirrorY(pose.getTranslation()), Rotation2d.PI.minus(pose.getRotation()));
   }
   // [/PoseMirrorY]
 

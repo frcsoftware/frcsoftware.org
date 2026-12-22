@@ -316,6 +316,14 @@ const learningCourse: SidebarTopic = {
                             label: 'Alliance Flipping',
                             slug: 'learning-course/stage2/stage2b/alliance-flipping',
                         },
+                        {
+                            label: 'Superstructure Pose Tuning',
+                            slug: 'learning-course/stage2/stage2b/superstructure-poses',
+                        },
+                        {
+                            label: 'Basic Teleop Automation',
+                            slug: 'learning-course/stage2/stage2b/basic-autoscore',
+                        },
                     ],
                 },
             ],

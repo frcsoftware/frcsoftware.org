@@ -146,9 +146,11 @@ public class Superstructure implements Mechanism {
     return arm.isAtPosition(armSetpoint) && elevator.isAtPosition(elevatorSetpoint);
   }
 
+  // [SetPositionOverload]
   public Command setPosition(Positions position) {
     return setPosition(position.elevatorSetpoint, position.armSetpoint);
   }
+  // [/SetPositionOverload]
 
   public Distance getElevatorPosition() {
     return elevator.getPosition();

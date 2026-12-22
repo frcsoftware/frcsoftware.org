@@ -9,6 +9,12 @@ import ContentRowCaption from '@components/ContentRow.astro';
 import { REV_CTRE_CHOOSER_KEY } from '@data/tabsSyncKeys.ts';
 import { TabItem, Tabs } from '@astrojs/starlight/components';
 
+<Aside type="caution" title="Warning（警告）">
+    WPILib 提供两种基于命令的框架：Commands v2 和 Commands v3（命令框架v3）。
+    FRCSoftware 课程使用 Commands v3，它是 2027 赛季新推出的，与 Commands v2
+    不兼容。 如果不确定你的队伍使用哪个版本，可以问问队友！
+</Aside>
+
 在开始编程之前，需要先把代码准备好。
 FRCSoftware 主要介绍两家厂商：REV 和 CTRE。
 REV 和 CTRE 都提供多种电机和电机控制器。
@@ -85,7 +91,7 @@ REV 和 CTRE 都提供多种电机和电机控制器。
 <Aside type="note" title="Note（备注）">
     如果你以前编写过 FRC 程序，需要注意：WPILib 正在为 2027
     版本进行大规模重写，尤其是 OpModes（运行模式程序）和 Commands
-    v3（命令框架v3），所以有些文件和组成部分可能是全新的！
+    v3，所以有些文件和组成部分可能是全新的！
 </Aside>
 
 ### `Main.java`

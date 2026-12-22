@@ -8,7 +8,7 @@ codeRegionSources:
 在 [Java基础](/learning-course/stage0/java-fundamentals/) 这一课中，我们把值存在变量里。
 这一课学习 **运算符**，也就是像 `+` 和 `>` 这样的符号，用来根据已有的值计算出新的值。
 机器人代码里到处都是运算符。
-数料斗里的球要用 `+`，检查发射机构是否达到速度要用 `>`。
+数料斗里的球要用 `+`，检查发射机构是否达到目标转速要用 `>`。
 
 我们会介绍四种运算符：
 
@@ -151,7 +151,7 @@ codeRegionSources:
 ```
 
 加 1 或减 1 非常常见，所以 Java 专门提供了运算符。
-`++` 通过加 1 来 <strong>increments（自增）</strong>一个变量，`--` 通过减 1 来 <strong>decrements（自减）</strong>一个变量。
+`++` 会让变量加 1，称为 <strong>increments（自增）</strong>；`--` 会让变量减 1，称为 <strong>decrements（自减）</strong>。
 在本阶段后面的[循环](/learning-course/stage0/loops/)里，你会经常看到 `++`。
 
 <table class="Increment/Decrement Operators">
@@ -298,13 +298,13 @@ System.out.println(6 == 8);
     <tbody>
         <tr>
             <td>`&&`</td>
-            <td>与：两个语句都为 true 时结果为 true</td>
+            <td>与：两个条件都为 true 时结果为 true</td>
             <td>`true && true`</td>
             <td>`true`</td>
         </tr>
         <tr>
             <td>`||`</td>
-            <td>或：至少一个语句为 true 时结果为 true</td>
+            <td>或：至少一个条件为 true 时结果为 true</td>
             <td>`true || false`</td>
             <td>`true`</td>
         </tr>

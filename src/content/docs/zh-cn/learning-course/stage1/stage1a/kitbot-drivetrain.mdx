@@ -175,7 +175,7 @@ WPILib 提供了一个 `CANPort` 枚举。
 底盘驱动系统每一侧各有两个电机，因此必须确保同一侧的电机彼此同步转动。
 可以让其中一个电机控制器跟随另一个来实现这一点。
 这就是为什么一个电机叫 Leader（主电机），另一个叫 Follower（跟随电机）。
-代码会让 Follower 听从发给 Leader 的指令。
+代码会让跟随电机执行发给主电机的指令。
 
 电机控制器的配置将在 Robot 类的构造函数中完成。
 配置电机控制器时，首先要创建一个电机控制器配置对象。
@@ -305,8 +305,8 @@ WPILib 提供了一个名为 `DifferentialDrive` 的类，用来把摇杆输入�
 这样，当 `DifferentialDrive` 实例收到摇杆输入时，就可以用正确的占空比调用所提供电机控制器的 `setThrottle()` 函数。
 
 <Aside type="note" title="Note（备注）">
-    `DifferentialDrive` 实例只需要拿到 Leader 电机控制器的 `setThrottle()`
-    函数，因为 Follower 电机会自动跟随。
+    `DifferentialDrive` 实例只需要主电机控制器的 `setThrottle()`
+    函数，因为跟随电机会自动跟随。
 </Aside>
 
 # IMU

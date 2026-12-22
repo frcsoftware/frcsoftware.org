@@ -74,7 +74,7 @@ double motor4Speed = 0.5;
 
 <Aside type="caution" title="数组边界">
     每个索引都必须介于 `0` 和 `length - 1` 之间。 访问
-    `motorSpeeds[4]`，或任何超出这个范围的索引，都会导致异常。
+    `motorSpeeds[4]`，或任何超出这个范围的索引，都会抛出异常。
     程序将无法继续执行。
 </Aside>
 
@@ -130,7 +130,7 @@ double motor4Speed = 0.5;
 ```
 
 循环条件 `i < motorSpeeds.length` 让这段代码可以适配任意长度的数组：
-无论 `motorSpeeds` 有4个元素还是40个元素，它都会在最后一个有效索引之后停止。
+无论 `motorSpeeds` 有 4 个元素还是 40 个元素，它都会在最后一个有效索引之后停止。
 
 ## for-each 循环
 
@@ -156,7 +156,7 @@ for (ElementType element : array) {
 `waypoint` 会按顺序依次变成 `path` 中的每个 `Point` 对象，每个元素对应一次循环。
 
 但有些场景必须用带索引的普通 for 循环，因为需要的不只是“当前元素”。
-例如，要计算路径的总距离，需要每个路径点以及它上一个路径点，而for-each 循环无法表达这一点：
+例如，要计算路径的总距离，需要每个路径点以及它上一个路径点，而 for-each 循环无法表达这一点：
 
 ```java #pathLength
 

@@ -18,7 +18,6 @@ import org.wpilib.drive.DifferentialDrive;
 import org.wpilib.framework.OpModeRobot;
 import org.wpilib.hardware.bus.CANPort;
 
-
 // [FullRobot]
 // [RobotWithSimPart1]
 // [RobotTop]

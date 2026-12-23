@@ -29,8 +29,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 
 1. 把四个电机初始化为类的私有成员变量：`leftLeader`、`leftFollower`、`rightLeader` 和 `rightFollower`，它们位于 CANBus 0，CAN ID 依次为 0 到 3。
 2. 用左右两侧的主电机初始化一个名为 `differentialDrive` 的 `DifferentialDrive` 对象。
-3. 初始化一个名为 `imu` 的 `OnboardIMU` 对象。
-4. 初始化一个名为 `drivetrainSim` 的 `DrivetrainSim` 对象，并编写一个名为 `periodic()` 的方法，在其中运行底盘驱动系统仿真的 `periodic()` 方法。
+3. 初始化一个名为 `drivetrainSim` 的 `DrivetrainSim` 对象，并编写一个名为 `periodic()` 的方法，在其中运行底盘驱动系统仿真的 `periodic()` 方法。
 
 <Aside type="hint" title="Hint（解题提示）">
     这些步骤的做法可以回顾阶段 1A。

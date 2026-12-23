@@ -309,33 +309,6 @@ WPILib 提供了一个名为 `DifferentialDrive` 的类，用来把摇杆输入�
     函数，因为 Follower 电机会自动跟随。
 </Aside>
 
-# IMU
-
-IMU（Inertial Measurement Unit，惯性测量单元）是一种传感器，能让机器人在场地上移动时准确跟踪自己的三维旋转，即 roll（横滚）、pitch（俯仰）和 yaw（偏航）。
-虽然有多家厂商出售非常精确的 IMU，但本阶段使用 Systemcore 内置的 IMU。
-Systemcore 的 IMU 实例应该创建在 `differentialDrive` 的下方。
-
-<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
-    <TabItem label="CTRE">
-
-        ```java {ctreRobot}#IMU
-        ```
-
-    </TabItem>
-    <TabItem label="REV">
-
-        ```java {revRobot}#IMU
-        ```
-
-    </TabItem>
-
-</Tabs>
-
-<Aside type="note" title="Note（备注）">
-    IMU 虽然精确，但只能测量相对于机器人通电时初始朝向的旋转。 因此，要充分利用
-    IMU，机器人要么从已知朝向开始，要么通过视觉系统获取初始朝向。
-</Aside>
-
 # 检查
 
 到这里，`Robot.java` 中的 `Robot` 类应该如下所示，并且 VS Code 不应该再提示任何错误。

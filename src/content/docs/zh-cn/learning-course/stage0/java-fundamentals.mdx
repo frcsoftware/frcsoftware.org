@@ -11,14 +11,14 @@ codeRegionSources:
 ## Syntax（语法）
 
 <strong>Syntax（语法）</strong>是一门编程语言中所有代码都必须遵守的规则。
-可以把它理解成语法规则，就像英文句子以大写字母开头、以句号结尾一样，Java
+可以把它类比成英语等自然语言的语法：英文句子以大写字母开头、以句号结尾，Java
 代码也有类似的规则，并且 Java 对这些规则要求严格，违反规则的代码完全无法运行。
 这类错误称为 <strong>syntax errors（语法错误）</strong>，也是你最常遇到的错误。
 每当本课程介绍一种新语法时，都要仔细留意。
 
 ## Variables（变量）
 
-<strong>Variable（变量）</strong>是程序中有名字的容器，用来保存一条信息。
+<strong>variable（变量）</strong>是程序中有名字的容器，用来保存一条信息。
 变量可以保存温度、电机速度，或料斗里的球数。
 
 **声明**一个变量，也就是创建它，需要五个部分：
@@ -58,12 +58,16 @@ FRC 编程中常用的一些数据类型包括：
 除此之外，变量的命名由你决定，只要它能说明这个变量保存的是什么。
 有描述性的名字会让你自己和帮助你的人更容易看懂代码。
 
-Java 代码常用两种命名风格：
+Java 代码常用三种命名风格：
 
-- <strong>Camel case（驼峰命名法）</strong>
+- <strong>Lower camel case（小驼峰命名法）</strong>
   ：除第一个单词外，其余每个单词的首字母大写，例如
   `frontLeftDrive`、`currentTemperature` 和 `targetPosition`。
-  大多数变量使用驼峰命名法。
+  大多数变量和函数使用小驼峰命名法。
+- <strong>Pascal case（帕斯卡命名法）</strong>，也叫
+  <strong>upper camel case（大驼峰命名法）</strong>
+  ：包括第一个单词在内，每个单词的首字母都大写，例如 `Elevator` 和 `Turret`。
+  类名和接口名通常使用帕斯卡命名法。
 - <strong>Upper snake case（大写下划线命名法）</strong>
   ：每个字母都大写，单词之间用下划线分隔，例如 `BACK_LEFT_DRIVE` 和
   `GEAR_RATIO`。 这种写法用于 <strong>constants（常量）</strong>
@@ -117,7 +121,7 @@ Java 代码常用两种命名风格：
 
 ### 分号
 
-在 Java 中，分号（`;`）用来标记一条 <strong>statement（语句）</strong>的结束。语句就是一条指令，就像句号用来结束一个句子。
+在 Java 中，分号（`;`）用来标记一条 <strong>statement（语句）</strong>的结束，就像句号用来结束一个句子。语句就是一条指令。
 Java 不关心 <strong>whitespace（空白）</strong>，例如空格、换行和缩进；空白多一点或少一点，并不会改变代码的作用。
 Java 用分号来区分各条语句，所以漏写分号通常会导致错误。
 
@@ -189,7 +193,7 @@ Java 中的打印语句如下所示：
 
 ## Comments（注释）
 
-<strong>Comment（注释）</strong>
+<strong>comment（注释）</strong>
 是写在代码里的笔记，是写给人看的，不是写给计算机的。
 注释用来说明为什么要写这段代码，既给你的队友看，也给几周后的你自己看。
 编译器会忽略注释，因此也可以把代码变成注释，让它不再运行。
@@ -256,7 +260,7 @@ Java 中的注释有两种：单行注释和多行注释。
     会介绍这些步骤。
 </Aside>
 
-## Java 基础练习
+## Java基础练习
 
 <Aside type="caution" title="做练习前先阅读">
     阶段 0 的练习必须在 **2027 WPILib VS Code** 中打开才能运行。如果还没有安装
@@ -273,7 +277,7 @@ Java 中的注释有两种：单行注释和多行注释。
 
 如果还没有做，请先 fork（派生仓库），再 clone（克隆）[Stage 0 Template](https://github.com/frcsoftware/Stage0-Template)。
 
-如果需要设置 repository（仓库）方面的帮助，请阅读[派生仓库与克隆仓库指南](/learning-course/getting-started/forking-and-cloning/)。
+如果在设置 repository（仓库）时需要帮助，请阅读[派生仓库与克隆仓库指南](/learning-course/getting-started/forking-and-cloning/)。
 
 ### 任务 2：练习
 

@@ -9,7 +9,7 @@ import Aside from '@components/Aside.astro';
 
 ### 本节的目的
 
-通过阅读使用基于命令的编程、但存在 bug 的代码片段，希望你能更直观地发现常见 bug，并写出更好的代码。
+通过阅读使用基于命令的编程、但存在 bug 的代码片段，希望你能培养出发现常见 bug 的直觉，并写出更好的代码。
 如果你对自己的能力有信心，可以直接跳到阶段 1B 的练习，但课程作者仍然强烈建议你完成本节。
 
 <Aside type="note" title="Note（备注）">
@@ -29,7 +29,7 @@ import Aside from '@components/Aside.astro';
 你能找出错误吗？
 
 <Aside type="answer" title="Answer（答案）">
-    `onTrue()` 绑定只会在第一次按下肩键时调度一次命令。
+    `onTrue()` 绑定只会在刚按下肩键的那一刻调度一次命令。
     即使松开肩键，命令也会继续运行。
     应该改用 `whileTrue()`，它会在触发器激活期间一直运行命令：
 

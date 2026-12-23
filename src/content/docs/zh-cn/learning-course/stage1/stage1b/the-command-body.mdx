@@ -6,6 +6,7 @@ codeRegionSources:
 ---
 
 import Aside from '@components/Aside.astro';
+import AnimatedExecuter from '@components/AnimatedExecuter.astro';
 
 ### 似曾相识……
 
@@ -48,6 +49,75 @@ import Aside from '@components/Aside.astro';
 
 `coroutine` 对象还包含许多其他有用的方法，这些方法只能在命令内部调用。
 接下来的几节会介绍其中的一部分。
+
+下面的示例展示了命令调度器并行运行三个命令的过程，每个命令都有一个调用 `coroutine.yield()` 的 while 循环。
+
+<AnimatedExecuter
+    title={'调用 yield 时的命令调度器'}
+    animation={[
+        'HL-C1-L1-1000ms',
+        'HL-C1-L2-1000ms',
+        'HL-C1-L3-1000ms',
+        'HL-C2-L1-1000ms',
+        'HL-C2-L2-1000ms',
+        'HL-C2-L3-1000ms',
+        'HL-C3-L1-1000ms',
+        'HL-C3-L2-1000ms',
+        'HL-C3-L3-1000ms',
+    ]}
+>   
+    {/* rli:ignore */}
+    ```java
+    while (true) {
+        motor.setThrottle(1.0);
+        coroutine.yield();
+    }
+    ```
+    {/* rli:ignore */}
+    ```java 
+    while (true) {
+        intake.setThrottle(-.3);
+        coroutine.yield();
+    }
+    ``` 
+    {/* rli:ignore */}
+    ```java
+    while (true) {
+        shoot.setThrottle(.5);
+        coroutine.yield();
+    }
+    ```
+</AnimatedExecuter>
+
+如果去掉 `coroutine.yield()` 调用，命令调度器就无法并行运行这些命令；只有第一个命令会运行，程序会永远卡在那个 while 循环里。
+
+<AnimatedExecuter title={"不调用 yield 时的命令调度器"} animation={[
+    "HL-C1-L1-1000ms",
+    "HL-C1-L2-1000ms",
+]} >
+    {/* rli:ignore */}
+    ```java
+    while (true) {
+        motor.setThrottle(1.0);
+        // coroutine.yield();
+    }
+    ```
+    {/* rli:ignore */}
+    ```java
+    while (true) {
+        intake.setThrottle(-.3);
+        coroutine.yield();
+    }
+    ```
+    {/* rli:ignore */}
+    ```java
+    while (true) {
+        shoot.setThrottle(.5);
+        coroutine.yield();
+    }
+    
+    ```
+</AnimatedExecuter>
 
 <Aside type="note" title="Note（备注）">
     因为 `coroutine.yield()` 不能在命令外部调用，所以非常不建议在命令外部使用

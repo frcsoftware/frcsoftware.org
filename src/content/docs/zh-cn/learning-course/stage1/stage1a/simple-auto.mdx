@@ -19,7 +19,7 @@ import { REV_CTRE_CHOOSER_KEY } from '@data/tabsSyncKeys.ts';
 你还需要和联盟队友协调各自的自动程序，所以准备多个自动程序并能够调整它们非常重要。
 
 自动程序就是在比赛自动阶段运行的 OpMode。
-编写要在自动模式下运行的 OpMode 时，需要在类定义的正前方加上 `@Autonomous` 注解。
+编写要在自动模式下运行的 OpMode 时，需要紧接在类定义之前加上 `@Autonomous` 注解。
 这个注解会告诉 Driver Station（操控站）把该 OpMode 放到自动模式的选择列表中。
 这个 OpMode 会使用一个 `Timer`，根据自动阶段开始后经过的时间来决定行为。
 基于时间的自动程序以可靠性换取简单性，因为起始状态的细微差别可能会让机器人完成各个动作所需的时间变长或变短。

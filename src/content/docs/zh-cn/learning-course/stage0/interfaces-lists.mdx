@@ -15,7 +15,7 @@ import { FileTree } from '@astrojs/starlight/components';
 在前面的课程中，我们编写了 `Point` 和 `RobotTracker` 这样的类，用来表示程序中的事物。
 本节课我们将学习 <strong>interfaces（接口）</strong>。接口用来描述一个类能做什么，而不规定具体实现方式。
 还要学习 <strong>generics（泛型）</strong>，让同一段代码可以用于不止一种类型。
-以及 <strong>List</strong> 接口，它比数组更灵活。
+最后学习 **`List`** 接口，它比数组更灵活。
 
 ## 为什么使用接口？
 
@@ -108,7 +108,7 @@ import { FileTree } from '@astrojs/starlight/components';
 到目前为止，我们编写的每个类都没有指定包，所以各个类之间可以直接使用，完全不需要 `import` 语句。
 不过，大多数真实项目会把许多类组织到不同目录中，
 因此我们需要一种方式，告诉 Java 去哪里找到这些类，以及它们依赖的类。
-Java Development Kit（Java 开发工具包，JDK）内置的类、WPILib 等第三方库中的类，
+Java Development Kit (JDK)（Java 开发工具包）内置的类、WPILib 等第三方库中的类，
 以及你自己的机器人项目中的类，都被组织成 <strong>packages（包）</strong>：包就是一组相关类的命名集合。
 
 包名与类所在的目录对应，用 `.` 代替斜杠。
@@ -172,8 +172,8 @@ package first.robot.subsystems;
 
 ```
 
-<Aside type="caution" title="使用 `size()`，而不是 `length`">
-    `List` 的元素个数用方法 `size()` 读取，而不是数组中见过的成员变量`length`。
+<Aside type="caution" title="使用 size()，而不是 length">
+    `List` 的元素个数用方法 `size()` 读取，而不是数组中见过的成员变量 `length`。
 </Aside>
 
 如果一开始就知道每一个元素，例如上一课里那条固定的自动路径，`List.of` 可以用一行代码创建包含这些元素的 `List`：
@@ -198,7 +198,7 @@ package first.robot.subsystems;
   它的元素在创建时就固定了，对它调用 `add` 或 `remove` 会抛出 `UnsupportedOperationException`。
 
 编译器无法区分这两者，因为它们都被声明为 `List`。
-只有程序运行、`add` 抛出异常时，才会出现这个错误。
+只有程序运行、`add` 抛出异常时，你才会发现这个问题。
 
 不能把 immutable（不可变）列表变成 mutable（可变）列表，但可以基于它创建一份可变副本。
 把已有的列表传给 `new ArrayList<>(...)`，就能生成一个初始元素和原列表完全一致的新 `ArrayList`：
@@ -211,7 +211,7 @@ package first.robot.subsystems;
 
 ## 给 `RobotTracker` 增加历史记录功能
 
-[上一课](/learning-course/stage0/classes-methods/)中的 `RobotTracker` 会跟踪机器人的当前位置，但无法记录走过的轨迹。
+[前面的课程](/learning-course/stage0/classes-methods/)中的 `RobotTracker` 会跟踪机器人的当前位置，但无法记录走过的轨迹。
 现在我们借助 `List<Point>`，让它记录机器人到访过的每一个坐标，而不只是当前位置：
 
 ```java {tracker}#robotHistoryTrackerClass

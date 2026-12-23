@@ -13,7 +13,7 @@ codeRegionSources:
 
 ## 编写方法
 
-methods（方法）是定义在类内部的一段代码，用来定义这个类的行为。
+方法是定义在类内部的一段代码，用来定义这个类的行为。
 我们已经见过两个方法示例：`String` 类中的 `length()`，以及我们在 `Point` 上编写的 getter 方法。
 方法可以有参数，也就是调用方法时传入的值。
 
@@ -79,7 +79,7 @@ public ReturnType methodName(ParameterType1 param1, ParameterType2 param2, ...) 
 ```
 
 这个方法定义了一个 <strong>local variable（局部变量）</strong> `sumOfSquares`，用于储存 `x` 和 `y` 这两个成员变量（field）的平方和。
-局部变量只在当前的方法内部访问，
+局部变量只能在当前的方法内部访问，
 一般用来保存中间计算结果。
 这个方法还使用 `Math.sqrt()` 方法。
 它是 `Math` 类中的 static（静态）方法，
@@ -112,8 +112,8 @@ public ReturnType methodName(ParameterType1 param1, ParameterType2 param2, ...) 
 ## Mutable State（可变状态）
 
 我们定义的 `Point` 类是 <strong>immutable（不可变）</strong> 的。这意味着 `Point` 对象一旦被创建，
-它的 `x` 和 `y` 值就永远不能改变，因为这些成员变量（field）用了 `final` 修饰。
-不可变类型有很多好处，因为它让类更容易理解：不需要担心成员变量（field）的值会在意外的时候被改变。
+它的 `x` 和 `y` 值就永远不能改变，因为这些成员变量用了 `final` 修饰。
+不可变类型有很多好处，因为它让类更容易理解：不需要担心成员变量的值会在意外的时候被改变。
 
 不过，有时我们需要一个状态会随时间变化的类。接下来我们定义一个 `RobotTracker` 类，用来跟踪机器人在场地上的当前位置。
 位置从某个地方开始，并随着机器人移动而更新，因此它不能是 `final`：
@@ -122,11 +122,11 @@ public ReturnType methodName(ParameterType1 param1, ParameterType2 param2, ...) 
 
 ```
 
-注意，成员变量（field）的类型不一定非得是 <strong>primitive type（基本类型）</strong>，例如 `double`。
-就像 `x` 和 `y` 是 `double` 类型的成员变量（field）一样，`position` 也是一个成员变量（field），它的类型是我们自己写的 `Point` 类。
-任何类型，无论是 Java 内置的，还是我们自己定义的，都可以用作成员变量（field）的类型。
+注意，成员变量的类型不一定非得是 <strong>primitive type（基本类型）</strong>，例如 `double`。
+就像 `x` 和 `y` 是 `double` 类型的成员变量一样，`position` 也是一个成员变量，它的类型是我们自己写的 `Point` 类。
+任何类型，无论是 Java 内置的，还是我们自己定义的，都可以用作成员变量的类型。
 
-我们仍然使用 `private`，防止其他类直接修改这个成员变量（field），
+我们仍然使用 `private`，防止其他类直接修改这个成员变量，
 因此改变位置的唯一方式是通过我们定义的方法。
 这很重要，因为 `move`、`distanceTo` 和 `reset` 可以依赖 `position` 始终有效，
 而不用担心另一个类把它设成意外的值。
@@ -140,7 +140,7 @@ public ReturnType methodName(ParameterType1 param1, ParameterType2 param2, ...) 
 
 只要每个构造函数接收的参数组合不同，一个类就可以有多个构造函数。
 当存在合理的默认值时，这个特性非常好用：在这里不带参数的 `RobotTracker` 会默认从原点开始。
-我们不用重复写 `this.position = Point.ORIGIN`，而是使用 `this(...)` 的方法来调用另一个构造函数：
+我们不用重复写 `this.position = Point.ORIGIN`，而是使用 `this(...)` 来调用另一个构造函数：
 
 ```java {tracker}#constructorChaining
 

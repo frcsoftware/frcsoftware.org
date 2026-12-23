@@ -10,12 +10,16 @@ import static org.wpilib.units.Units.*;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.ParentConfiguration;
+import com.ctre.phoenix6.configs.Pigeon2Configuration;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.CANcoder;
+import com.ctre.phoenix6.hardware.Pigeon2;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 import com.ctre.phoenix6.swerve.*;
+import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants.PigeonArrangement;
+
 import java.util.Set;
 import java.util.function.Supplier;
 import org.wpilib.command3.*;
@@ -30,23 +34,23 @@ import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryTable;
 
 public class Drive implements Mechanism {
 
-  private final SwerveDrivetrain<TalonFX, TalonFX, CANcoder> swerve;
+  private final SwerveDrivetrain<TalonFX, TalonFX, CANcoder, Pigeon2> swerve;
 
-  private final SwerveDrivetrainConstants constants;
+  private final SwerveDrivetrainConstants<ParentConfiguration> constants;
   private final SwerveModuleConstantsFactory<
           ParentConfiguration, ParentConfiguration, ParentConfiguration>
       moduleConstantsFactory;
 
-  private final double DRIVE_WIDTH = Units.inchesToMeters(22.729228);
-  private final double DRIVE_LENGTH = Units.inchesToMeters(22.729228);
+  private final double DRIVE_WIDTH = UnitConversions.inchesToMeters(22.729228);
+  private final double DRIVE_LENGTH = UnitConversions.inchesToMeters(22.729228);
 
-  private static final double MAX_VELOCITY = Units.feetToMeters(14.9);
+  private static final double MAX_VELOCITY = UnitConversions.feetToMeters(14.9);
   private static final double MAX_ACCELERATION = 5;
 
   private Pose2d currentPose = new Pose2d();
@@ -56,14 +60,14 @@ public class Drive implements Mechanism {
 
   public Drive() {
     constants =
-        new SwerveDrivetrainConstants().withNetwork(new CANBus(CANPort.CAN_S0)).withPigeon2Id(4);
+        new SwerveDrivetrainConstants<>().withNetwork(new CANBus(CANPort.CAN_S0)).withPigeonId(4).withPigeonType(PigeonArrangement.Pigeon2);
 
     moduleConstantsFactory =
         new SwerveModuleConstantsFactory<>()
             .withDriveMotorGearRatio((54.0 / 12.0) * (25.0 / 35.0) * (30.0 / 15.0))
             .withSteerMotorGearRatio(287.0 / 11.0)
             .withCouplingGearRatio(3.857142857142857)
-            .withWheelRadius(Units.inchesToMeters(2))
+            .withWheelRadius(UnitConversions.inchesToMeters(2))
             .withSteerMotorGains(
                 new Slot0Configs()
                     .withKP(100)
@@ -79,8 +83,8 @@ public class Drive implements Mechanism {
             .withDriveMotorClosedLoopOutput(SwerveModuleConstants.ClosedLoopOutputType.Voltage)
             .withSlipCurrent(Amps.of(45))
             .withSpeedAt12Volts(MAX_VELOCITY)
-            .withDriveMotorType(SwerveModuleConstants.DriveMotorArrangement.TalonFX_Integrated)
-            .withSteerMotorType(SwerveModuleConstants.SteerMotorArrangement.TalonFX_Integrated)
+            .withDriveMotorType(SwerveModuleConstants.DriveMotorArrangement.TalonFX_Integrated_KrakenX60)
+            .withSteerMotorType(SwerveModuleConstants.SteerMotorArrangement.TalonFX_Integrated_KrakenX60)
             .withFeedbackSource(SwerveModuleConstants.SteerFeedbackType.RemoteCANcoder)
             .withDriveMotorInitialConfigs(new TalonFXConfiguration())
             .withSteerMotorInitialConfigs(new TalonFXConfiguration())
@@ -103,8 +107,8 @@ public class Drive implements Mechanism {
         };
 
     swerve =
-        new SwerveDrivetrain<>(
-            TalonFX::new, TalonFX::new, CANcoder::new, constants, moduleConstants);
+        new SwerveDrivetrain<TalonFX, TalonFX, CANcoder, Pigeon2>(
+            TalonFX::new, TalonFX::new, CANcoder::new, Pigeon2::new, constants, moduleConstants);
   }
 
   public void periodic() {
@@ -205,8 +209,8 @@ public class Drive implements Mechanism {
 
     private double accelerationLimit = MAX_ACCELERATION;
     private double velocityLimit = MAX_VELOCITY;
-    private double positionTolerance = Units.inchesToMeters(2);
-    private double angleTolerance = Units.degreesToRadians(3);
+    private double positionTolerance = UnitConversions.inchesToMeters(2);
+    private double angleTolerance = UnitConversions.degreesToRadians(3);
     private boolean runContinuously = false;
     private boolean ignoreRotation = false;
     private double targetVelocity = 0;

@@ -11,7 +11,7 @@ import java.util.function.Supplier;
 import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.math.geometry.Rotation3d;
 import org.wpilib.math.geometry.Transform3d;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.Distance;
@@ -42,7 +42,7 @@ public class RobotVisualization {
   public void periodic() {
     double elevatorHeight = Math.clamp(elevatorHeightSupplier.get().in(Meters), 0, 1.347);
     double intakeAngle =
-        Math.clamp(intakeAngleSupplier.get().in(Radians), 0, Units.degreesToRadians(138.469));
+        Math.clamp(intakeAngleSupplier.get().in(Radians), 0, UnitConversions.degreesToRadians(138.469));
 
     double firstStageHeight =
         elevatorHeight < ELEVATOR_CARRIAGE_TRAVEL ? 0 : elevatorHeight - ELEVATOR_CARRIAGE_TRAVEL;

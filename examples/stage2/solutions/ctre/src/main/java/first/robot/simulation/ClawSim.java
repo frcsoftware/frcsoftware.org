@@ -10,7 +10,7 @@ import com.ctre.phoenix6.sim.ChassisReference;
 import com.ctre.phoenix6.sim.TalonFXSimState;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.Models;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.simulation.FlywheelSim;
 
 public class ClawSim {
@@ -30,7 +30,7 @@ public class ClawSim {
 
     sim =
         new FlywheelSim(
-            Models.flywheelFromPhysicalConstants(DCMotor.getKrakenX44(1), J, GEAR_RATIO),
+            Models.angularVelocityFromPhysicalConstants(DCMotor.getKrakenX44(1), J, GEAR_RATIO),
             DCMotor.getKrakenX44(1));
   }
 
@@ -38,6 +38,6 @@ public class ClawSim {
     sim.setInputVoltage(motorSim.getMotorVoltage());
     sim.update(0.02);
 
-    motorSim.setRotorVelocity(Units.radiansToRotations(sim.getAngularVelocity()) * GEAR_RATIO);
+    motorSim.setRotorVelocity(UnitConversions.radiansToRotations(sim.getAngularVelocity()) * GEAR_RATIO);
   }
 }

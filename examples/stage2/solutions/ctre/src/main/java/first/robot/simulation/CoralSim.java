@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.function.Supplier;
 import org.wpilib.math.geometry.*;
 import org.wpilib.math.shape.Rectangle2d;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.simulation.DIOSim;
 import org.wpilib.system.Timer;
 import org.wpilib.telemetry.Telemetry;
@@ -48,10 +48,10 @@ public class CoralSim {
 
   private final Pose3d[] groundCoralPoses =
       new Pose3d[] {
-        new Pose3d(7, 3, Units.inchesToMeters(4.5 / 2), Rotation3d.fromDegrees(0, 0, -35)),
-        new Pose3d(7, -3, Units.inchesToMeters(4.5 / 2), Rotation3d.fromDegrees(0, 0, 35)),
-        new Pose3d(-7, -3, Units.inchesToMeters(4.5 / 2), Rotation3d.fromDegrees(0, 0, -35)),
-        new Pose3d(-7, 3, Units.inchesToMeters(4.5 / 2), Rotation3d.fromDegrees(0, 0, 35)),
+        new Pose3d(7, 3, UnitConversions.inchesToMeters(4.5 / 2), Rotation3d.fromDegrees(0, 0, -35)),
+        new Pose3d(7, -3, UnitConversions.inchesToMeters(4.5 / 2), Rotation3d.fromDegrees(0, 0, 35)),
+        new Pose3d(-7, -3, UnitConversions.inchesToMeters(4.5 / 2), Rotation3d.fromDegrees(0, 0, -35)),
+        new Pose3d(-7, 3, UnitConversions.inchesToMeters(4.5 / 2), Rotation3d.fromDegrees(0, 0, 35)),
       };
   private final Transform2d INTAKE_DETECTION_TRANSFORM = new Transform2d(0.6, 0, Rotation2d.ZERO);
   private final double INTAKE_TIME_THRESHOLD = 0.5;
@@ -214,11 +214,11 @@ public class CoralSim {
   private final Transform3d CORAL_RIGHT_TRANSFORM =
       new Transform3d(0, CORAL_Y_OFFSET, 0, new Rotation3d());
   private final Transform3d CORAL_L2_TRANSFORM =
-      new Transform3d(0.71, 0, 0.725, new Rotation3d(0, Units.degreesToRadians(-35), 0));
+      new Transform3d(0.71, 0, 0.725, new Rotation3d(0, UnitConversions.degreesToRadians(-35), 0));
   private final Transform3d CORAL_L3_TRANSFORM =
-      new Transform3d(0.71, 0, 1.13, new Rotation3d(0, Units.degreesToRadians(-35), 0));
+      new Transform3d(0.71, 0, 1.13, new Rotation3d(0, UnitConversions.degreesToRadians(-35), 0));
   private final Transform3d CORAL_L4_TRANSFORM =
-      new Transform3d(0.76, 0, 1.73, new Rotation3d(0, Units.degreesToRadians(90), 0));
+      new Transform3d(0.76, 0, 1.73, new Rotation3d(0, UnitConversions.degreesToRadians(90), 0));
 
   private Pose3d getCoralPose(boolean red, int branch, int level) {
     var reefCenter = red ? FieldConstants.RED_REEF_CENTER : FieldConstants.BLUE_REEF_CENTER;

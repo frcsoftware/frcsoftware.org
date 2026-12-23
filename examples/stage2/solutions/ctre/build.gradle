@@ -100,6 +100,7 @@ jar {
 }
 
 // Configure string concat to always inline compile
-tasks.withType(JavaCompile) {
+tasks.withType(JavaCompile).configureEach {
     options.compilerArgs.add '-XDstringConcat=inline'
+    notCompatibleWithConfigurationCache('GradleRIO 2027.1-1.0-beta captures Project in WPIModulesPlugin')
 }

@@ -323,35 +323,6 @@ This allows the `DifferentialDrive` instance to call the provided motors control
     automatically follow.
 </Aside>
 
-# IMU
-
-An IMU, Inertial Measurement Unit, is a sensor that allows the robot to accurately track its 3D rotation (roll, pitch, and yaw) as it moves around the field.
-While there are several vendors that sell very accurate IMUs, this stage will make use of Systemcore's built in IMU.
-An instance of Systemcore's IMU should be created beneath the `differentialDrive`.
-
-<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
-    <TabItem label="CTRE">
-
-        ```java {ctreRobot}#IMU
-        ```
-
-    </TabItem>
-    <TabItem label="REV">
-
-        ```java {revRobot}#IMU
-        ```
-
-    </TabItem>
-
-</Tabs>
-
-<Aside type="note">
-    While IMUs are accurate they can only measure rotation relative to the
-    initial orientation of the robot when powered on. Therefore, to make full
-    use of an IMU the robot must either start in a known orientation or receive
-    its initial orientation through a vision system.
-</Aside>
-
 # Check Up
 
 By now your `Robot` class in `Robot.java` should look like this and VS code should not be giving you any errors.

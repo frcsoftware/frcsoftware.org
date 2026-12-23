@@ -18,8 +18,6 @@ import org.wpilib.command3.Mechanism;
 import org.wpilib.drive.DifferentialDrive;
 import org.wpilib.framework.RobotBase;
 import org.wpilib.hardware.bus.CANPort;
-import org.wpilib.hardware.imu.OnboardIMU;
-import org.wpilib.hardware.imu.OnboardIMU.MountOrientation;
 
 // [CheckUpDrivetrain]
 public class Drivetrain implements Mechanism {
@@ -29,7 +27,6 @@ public class Drivetrain implements Mechanism {
   private final TalonFX rightLeader = new TalonFX(rightLeaderID, new CANBus(CANPort.CAN_S0));
   private final TalonFX rightFollower = new TalonFX(3, new CANBus(CANPort.CAN_S0));
 
-  private final OnboardIMU imu = new OnboardIMU(MountOrientation.FLAT);
   private final DifferentialDrive differentialDrive =
       new DifferentialDrive(leftLeader::setThrottle, rightLeader::setThrottle);
 

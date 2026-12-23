@@ -40,9 +40,12 @@ public class Drivetrain implements Mechanism {
   private final TalonFX rightLeader = new TalonFX(rightLeaderID, new CANBus(CANPort.CAN_S0));
   private final TalonFX rightFollower = new TalonFX(3, new CANBus(CANPort.CAN_S0));
 
-  private final OnboardIMU imu = new OnboardIMU(MountOrientation.FLAT);
   private final DifferentialDrive differentialDrive =
       new DifferentialDrive(leftLeader::setThrottle, rightLeader::setThrottle);
+
+  // [IMU]
+  private final OnboardIMU imu = new OnboardIMU(MountOrientation.FLAT);
+  // [/IMU]
 
   private final DrivetrainSim drivetrainSim = new DrivetrainSim(leftLeader, rightLeader);
 

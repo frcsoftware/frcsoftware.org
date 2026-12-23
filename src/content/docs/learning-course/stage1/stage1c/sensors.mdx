@@ -11,8 +11,8 @@ import { REV_CTRE_CHOOSER_KEY } from '@data/tabsSyncKeys.ts';
 
 ## What You’ll Accomplish
 
-Before PID is added to the Kitbot, code has to be added to use the drive train's encoders and IMU.
-In this page, you will add the encoders, and use both the encoders and IMU in `Drivetrain.java`.
+Before adding PID to the Kitbot, you need to add code to use the drivetrain's encoders and IMU.
+On this page, you will add the encoders and use both the encoders and IMU in `Drivetrain.java`.
 
 ## Set Up
 
@@ -44,14 +44,14 @@ We will add conversions to `Drivetrain.java` using the robot's wheel radius and 
     <TabItem label="CTRE">
         The first piece of information needed for the encoders is the wheel radius.
         By knowing the wheel radius, we can figure out how much the robot moves per wheel rotation.
-        Under the `drivetrainSim` object, a double named `WHEEL_RADIUS` can be created to hold the wheel radius.
+        In the `Drivetrain` class, create a double named `WHEEL_RADIUS` which will hold the wheel radius.
         The radius of a kitbot wheel is 3.0 inches.
 
         Since WPILib uses metric units, the units have to be converted to meters using `Units.inchesToMeters()`.
         Therefore, together `WHEEL_RADIUS` is set to `Units.inchesToMeters(3.0)`
         The following can be added underneath the `drivetrainSim` object.
 
-        
+        ```java {ctreRobot}#wheel
 
         ```
 
@@ -59,14 +59,14 @@ We will add conversions to `Drivetrain.java` using the robot's wheel radius and 
         <TabItem label="REV">
         The first piece of information needed for the encoders is the wheel radius.
         By knowing the wheel radius, we can figure out how much the robot moves per wheel rotation.
-        Under the `drivetrainSim` object, a double named `WHEEL_RADIUS` can be created to hold the wheel radius.
+       In the `Drivetrain` class, create a double named `WHEEL_RADIUS` which will hold the wheel radius.
         The radius of a kitbot wheel is 3.0 inches.
 
         Since WPILib uses metric units, the units have to be converted to meters using `Units.inchesToMeters()`.
         Therefore, together `WHEEL_RADIUS` is set to `Units.inchesToMeters(3.0)`
         The following can be added underneath the `drivetrainSim` object.
 
-        
+        ```java {revRobot}#wheel
 
         ```
 
@@ -86,7 +86,8 @@ The motor's shaft connects to the set of gears and, on the other side, the wheel
     src="/learning-course/stage1/stage1c/gearboxes.webp"
 />
 
-Gearboxes are used to convert rotational speed into torque, and vice versa. The drivetrain needs more torque, or rotational force, to move the entire robot, so the gearbox output runs slower than the motors that drive it, but gives the wheels more torque.
+Gearboxes are used to convert rotational speed into torque, and vice versa.
+The drivetrain needs more torque, or rotational force, to move the entire robot, so the gearbox output runs slower than the motors that drive it, but gives the wheels more torque.
 
 We can use a gearbox to make a motor spin less quickly in exchange for more torque.
 The kitbot's gearbox has a 10.71:1 ratio.
@@ -94,6 +95,12 @@ There are 2 ways to interpret this number:
 
 1. For every 10.71 rotations the motor makes, the gearbox's shaft spins once.
 2. The shaft spins 10.71x slower than the motor, but has 10.71x the torque of the motor.
+
+<Aside type="note">
+    This is only true because the encoder is measuring the motor shaft. If the
+    encoder were on the gearbox output, or some intermediary shaft, the ratio
+    would be different.
+</Aside>
 
 The gearboxes have to be represented in the drivetrain code so we can accurately calculate the kitbot's speed and distance.
 
@@ -104,7 +111,7 @@ The gearboxes have to be represented in the drivetrain code so we can accurately
          ```java {ctreRobot}#gearRatio
 
         ```
-        We want to measure how many rotations the wheel has completed in order to determine how far the robot has moved.
+        We want to measure how many rotations the wheel has completed to determine how far the robot has moved.
         The motors have built-in encoders, which measure the rotation of the motor's shaft.
         However, the wheel is connected to the gearbox's output shaft, which spins at a different speed than the motor's shaft.
         Therefore, we need to account for this reduction in the motor configs.
@@ -131,7 +138,6 @@ The gearboxes have to be represented in the drivetrain code so we can accurately
 ### Encoders
 
 Now that the wheel size and gearboxes are known in the code, encoders can be added.
-Encoders measure the total number of rotations a motor's shaft has traveled.
 We want to know what the wheels' current state is so we can figure out if the Kitbot drivetrain has reached the set point.
 To get this information, we will use the encoders built into the drivetrain motors.
 
@@ -154,7 +160,7 @@ To get this information, we will use the encoders built into the drivetrain moto
         The encoders are also helpful for tracking the drive motors' velocity.
         Similar to creating the position signals, two `StatusSignal` objects can be made to track `leftLeader` and `rightLeader`'s velocity.
         The `leftLeader`'s signal will be called `leftVelocitySignal` and will be set equal to `leftLeader.getVelocity()`.
-        `<AngularVelocity>` specifies that the unit is an angular velocity measurement.
+        `AngularVelocity` specifies that the unit is an angular velocity measurement.
         CTRE returns velocity as rotations per second.
         The two objects go under the two `StatusSignal`s that were created above.
 
@@ -165,7 +171,7 @@ To get this information, we will use the encoders built into the drivetrain moto
     </TabItem>
     <TabItem label="REV">
         REV uses `RelativeEncoder` objects to interact with and read data from built-in motor encoders.
-        Therefore, we will create two `RelativeEncoder` objects to track the motors positions, one for `leftLeader`'s encoder and one for `rightLeader`'s encoder.
+        Therefore, we will create two `RelativeEncoder` objects to track the motors' positions, one for `leftLeader`'s encoder and one for `rightLeader`'s encoder.
 
         ```java {revRobot}#sensors
 
@@ -179,7 +185,7 @@ To get this information, we will use the encoders built into the drivetrain moto
 ## Methods
 
 The encoders are now set up!
-Now methods can be added that will help us get information which will be used when creating an auto align.
+Now methods can be added that will help us get information that will be used when creating an auto align.
 The methods that will be created are:
 
 - getLeftDistance
@@ -190,7 +196,7 @@ The methods that will be created are:
 ### Getting Distance
 
 The first two methods are `getLeftDistance` and `getRightDistance`.
-These methods will get the distance that the left and right motor traveled.
+These methods will get the distance that the left and right motors traveled.
 
 <Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
     <TabItem label="CTRE"> 
@@ -211,7 +217,7 @@ These methods will get the distance that the left and right motor traveled.
         </Aside>
 
         `leftDistanceSignal.getValue()` reads the encoder's current angular position.
-        `leftDistanceSignal` uses angular units, but we need rotations to make the math easier. Therefore, `in(Rotation)` is used to convert the angle into wheel rotations.
+        `leftDistanceSignal` is in angular units, so .in(Rotation) is used to get the value in wheel rotations.
         Together, this is `leftDistanceSignal.getValue().in(Rotation)`
 
         Now, that value is multiplied by the wheel's circumference so that wheel rotations can be converted into distance traveled.
@@ -274,6 +280,7 @@ These methods will get the distance that the left and right motor traveled.
         ```java {revRobot}#getDistance
 
         ```
+
         </Aside>
     </TabItem>
 
@@ -282,7 +289,7 @@ These methods will get the distance that the left and right motor traveled.
 ### Getting Velocity
 
 The next two methods are `getLeftVelocity` and `getRightVelocity`.
-These methods will get the velocity that the left and right motor traveled.
+These methods will get the velocity that the left and right motors traveled.
 
 <Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
     <TabItem label="CTRE"> 
@@ -307,7 +314,7 @@ These methods will get the velocity that the left and right motor traveled.
         Together, this is `leftVelocitySignal.getValue().in(RotationsPerSecond)`.
 
         Now, that value is multiplied by the wheel's circumference to convert rotational speed into linear velocity.
-        This is done by multiplying `leftVelocitySignal.getValue().in(RotationsPerSecond)` by 2πr with r being `WHEEL_RADIUS`.
+        This is done by multiplying `leftVelocitySignal.getValue().in(RotationsPerSecond)` by 2πr, with r being `WHEEL_RADIUS`.
         In code, this looks like `* 2.0 * Math.PI * WHEEL_RADIUS`
 
         ```java {ctreRobot}#getLeftVelocity
@@ -348,7 +355,7 @@ These methods will get the velocity that the left and right motor traveled.
         `leftEncoder` is placed inside the parentheses.
         To get the latest velocity of the left encoder, `.getVelocity().get()` is used.
             - `.getVelocity()` gets the velocity of the left encoder.
-            - `.get()` gets the recent data.
+            - `.get()` gets the most recent data.
 
         Together, it's `Units.rotationsPerMinuteToRadiansPerSecond(leftEncoder.getVelocity().get())`.
         Next, we need to convert motor radians per second into linear velocity.
@@ -373,15 +380,33 @@ These methods will get the velocity that the left and right motor traveled.
 
 ## IMU
 
-An IMU (Inertial Measurement Unit) is a sensor that allows the robot to accurately track its 3D rotation (roll, pitch, and yaw) as it moves around the field.
+An IMU, Inertial Measurement Unit, is a sensor that allows the robot to accurately track its 3D rotation (roll, pitch, and yaw) as it moves around the field.
+While there are several vendors that sell very accurate IMUs, this stage will make use of Systemcore’s built-in IMU.
 
 <ContentFigure
     width="450px"
     alt="The roll, pitch, and yaw of a kitbot"
     src="/learning-course/stage1/stage1c/kitbot-axis.webp"
 />
-In Stage 1B, the Systemcore’s built-in IMU was declared but it was unused. 
+
 In this stage, the IMU will be used to allow the kitbot to auto-align to the hub.
+An instance of Systemcore’s IMU should be created beneath the differentialDrive by initializing an `OnboardIMU` object named `imu`.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+
+        ```java {ctreRobot}#IMU
+        ```
+
+    </TabItem>
+    <TabItem label="REV">
+
+        ```java {revRobot}#IMU
+        ```
+
+    </TabItem>
+
+</Tabs>
 
 ### Heading and Pose
 
@@ -390,11 +415,10 @@ The last two methods are `getHeading` and `setPose`.
 
 <Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
     <TabItem label="CTRE">        
-        Under the `getRightVelocity` method, create a public method named `getHeading` that returns a `Rotation2d`. 
+        Alongside the other methods, create a public method named `getHeading` that returns a `Rotation2d`. 
         A `Rotation2d` is an angle that represents the robot's rotation on a 2-dimensional coordinate system.
 
         Inside the method, add a `return` statement that gets the Kitbot's current rotation from the IMU.
-        In Stage 1B, the IMU object was named `imu`.
         `.getRotation2d()` gets the Kitbot's yaw as a `Rotation2d`.
 
 
@@ -402,7 +426,7 @@ The last two methods are `getHeading` and `setPose`.
 
         ```
 
-        Under the `getHeading` method, create an another public method named `setPose` that is `void`.
+        Under the `getHeading` method, create another public method named `setPose` that is `void`.
         This method takes in a `Pose2D` parameter called `pose`.
         A `Pose2D` is a combination of the translation (x and y position) and rotation of a robot on the 2 dimensional coordinate system.
 
@@ -418,15 +442,14 @@ The last two methods are `getHeading` and `setPose`.
         A `Rotation2d` is an angle that represents the robot's rotation on a 2-dimensional coordinate system.
 
         Inside the method, add a `return` statement that gets the Kitbot's current rotation from the IMU.
-        In Stage 1B, the IMU object was named `imu`.
         `.getRotation2d()` gets the Kitbot's yaw as a `Rotation2d`.
 
         ```java {revRobot}#getHeading
 
         ```
-        Under the `getHeading` method, create an another public method named `setPose` that is `void`.
+        Under the `getHeading` method, create another public method named `setPose` that is `void`.
         This method takes in a `Pose2D` parameter called `pose`.
-        A `Pose2D` is a combination of translational (the x and y position) and rotation of a robot on the 2 dimensional coordinate system.
+        A `Pose2D` is a combination of translation (the x and y position) and rotation of a robot on the 2 dimensional coordinate system.
 
         Inside the method, call `drivetrainSim.setPose(pose);` to update the drivetrain simulation so it knows the kitbot's position on the field.
 

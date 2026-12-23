@@ -52,7 +52,7 @@ public class Drivetrain implements Mechanism {
   // [wheel]
   private static final double WHEEL_RADIUS = Units.inchesToMeters(3.0);
   // [/wheel]
-  
+
   // [gearRatio]
   private static final double GEAR_RATIO = 10.71;
   // [/gearRatio]

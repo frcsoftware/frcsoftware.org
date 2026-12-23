@@ -389,6 +389,13 @@ While there are several vendors that sell very accurate IMUs, this stage will ma
     src="/learning-course/stage1/stage1c/kitbot-axis.webp"
 />
 
+<Aside type="note">
+    While IMUs are accurate they can only measure rotation relative to the
+    initial orientation of the robot when powered on. Therefore, to make full
+    use of an IMU the robot must either start in a known orientation or receive
+    its initial orientation through a vision system.
+</Aside>
+
 In this stage, the IMU will be used to allow the kitbot to auto-align to the hub.
 An instance of Systemcore’s IMU should be created beneath the differentialDrive by initializing an `OnboardIMU` object named `imu`.
 

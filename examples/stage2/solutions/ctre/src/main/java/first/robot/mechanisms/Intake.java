@@ -206,9 +206,15 @@ public class Intake implements Mechanism {
   }
 
   public Command setState(Voltage rollerVoltage, Angle pivotPosition) {
+    Angle pivotTarget =
+        Rotations.of(
+            Math.clamp(
+                pivotPosition.in(Rotations),
+                Constants.PIVOT_ARM_MIN_ANGLE.in(Rotations),
+                Constants.PIVOT_ARM_MAX_ANGLE.in(Rotations)));
     return run(coroutine -> {
           rollers.setControl(rollersVoltageRequest.withOutput(rollerVoltage));
-          pivot.setControl(pivotPositionRequest.withPosition(pivotPosition));
+          pivot.setControl(pivotPositionRequest.withPosition(pivotTarget));
           coroutine.park();
         })
         .named("Set Intake State");

@@ -456,6 +456,11 @@ const contribution: SidebarTopic = {
             slug: 'contribution/styleguide',
         },
         {
+            label: 'Translating',
+            translations: { 'zh-CN': '参与翻译' },
+            slug: 'contribution/translations',
+        },
+        {
             label: 'Contributors',
             translations: { 'zh-CN': '贡献者' },
             slug: 'contribution/contributors',

@@ -46,6 +46,9 @@ public class Elevator {
     static final Distance PULLEY_CIRCUMFERENCE =
         Meters.of(24 * 0.005); // Convert 24t pulley to circumference, in m
 
+    static final Distance MINIMUM_HEIGHT = Meters.zero();
+    static final Distance MAXIMUM_HEIGHT = Meters.of(1.347);
+
     static final double kS = 0;
     static final double kG = 0.294;
     static final double kV = 0.118;
@@ -162,6 +165,13 @@ public class Elevator {
    */
   // [SetPosition]
   public void setPosition(Distance position) {
+    position =
+        Meters.of(
+            Math.clamp(
+                position.in(Meters),
+                Constants.MINIMUM_HEIGHT.in(Meters),
+                Constants.MAXIMUM_HEIGHT.in(Meters)));
+
     leader.setControl(
         positionRequest.withPosition(position.div(Constants.PULLEY_CIRCUMFERENCE).in(Value)));
   }

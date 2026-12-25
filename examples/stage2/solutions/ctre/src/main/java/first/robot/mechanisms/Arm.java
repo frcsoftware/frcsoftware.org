@@ -43,6 +43,9 @@ public class Arm {
     static final double GEAR_RATIO =
         (56.0 / 16.0) * (84.0 / 10.0); // Two stage, 56:16, 84:10 reductions
 
+    static final Angle MINIMUM_ANGLE = Rotations.of(-1);
+    static final Angle MAXIMUM_ANGLE = Rotations.zero();
+
     static final double kS = 0;
     static final double kG = 0.78; // 0.756
     static final double kV = 3.464;
@@ -122,6 +125,13 @@ public class Arm {
    */
   // [SetPosition]
   public void setPosition(Angle position) {
+    position =
+        Rotations.of(
+            Math.clamp(
+                position.in(Rotations),
+                Constants.MINIMUM_ANGLE.in(Rotations),
+                Constants.MAXIMUM_ANGLE.in(Rotations)));
+
     motor.setControl(positionRequest.withPosition(position));
   }
 

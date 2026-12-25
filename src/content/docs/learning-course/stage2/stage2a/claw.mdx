@@ -1,0 +1,213 @@
+---
+title: Claw Mechanism
+description: Creating the claw mechanism
+codeRegionSources:
+    ctre: stage2/solutions/ctre/src/main/java/first/robot/mechanisms/Claw.java
+    enums: stage2/snippets/src/main/java/sources/Enums.java
+    robotSnippet: stage2/snippets/src/main/java/sources/Robot2.java
+---
+
+import { REV_CTRE_CHOOSER_KEY } from '@data/tabsSyncKeys.ts';
+import { TabItem, Tabs } from '@astrojs/starlight/components';
+
+The final mechanism we'll complete at this time is the claw mechanism.
+This is what's used to actually control the coral to score on the reef.
+It grabs the coral from the indexer.
+The intake and indexer mechanisms will be completed in a future substage.
+
+The instructions for creating the claw are shorter and more simplified than the equivalent instructions for the elevator, as your prior work will give you all of the answers you will need regarding the motor side of the mechanism.
+You're encouraged to try to create this mechanism on your own as much as possible, but you can refer to the code you created for the elevator or the instructions for that if you're having issues with any of the steps.
+
+## File Outline
+
+The claw is an extremely simple mechanism, consisting solely of one motor connected to two rollers with compliant wheels on them.
+
+- The claw doesn't need any sort of precise control of the wheel position or velocity, so simple voltage control will be sufficient.
+- We need methods to set the voltage and get the current applied voltage.
+- We want to output the current voltage and current draws to telemetry.
+- We want the ability to have "named" voltages so that commonly used values, like the voltage to hold a coral in, can all stem from one source, rather than having a number in each instance.
+  This will be accomplished with an enum, which will be explained when we get there.
+- The claw will also have a beam break sensor, which we'll need to instantiate, have a method to get the value of it, and output its value to telemetry.
+
+## Writing the Mechanism
+
+Create the Claw.java file, making the class extend Mechanism.
+
+Inside the Claw class, create the following:
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        1. `private static class Constants` to store any constants.
+        2. One `TalonFX` motor controller, named `motor`.
+        The CAN ID and `CANBus` should be stored as constants with appropriate variable names.
+        The motor should be CAN ID 23 on CAN bus S2.
+        3. An instance of `ClawSim` named `sim` which is constructed using the motor.
+        4. A periodic method and add logic to run the `ClawSim`'s `periodic()` method if the code is running in simulation.
+
+        <Aside type="note">
+            Remember that all variables in the `Constants` subclass should be `static final`!
+        </Aside>
+    </TabItem>
+    <TabItem label="REV">
+        // TODO
+    </TabItem>
+
+</Tabs>
+
+### Motor Configuration
+
+Next, we need to configure the motor.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        1. Create a constant variable for the neutral mode of the motor of type `NeutralModeValue` and give it the value `NeutralModeValue.Brake`;
+        2. Create a constant variable for the inversion of the motor of type `InvertedValue` and give it the value `InvertedValue.Clockwise_Positive`.
+        3. Create a constant variable for the current limit of the motors of type `double` and give it the value `60`.
+        4. In the Claw constructor, create a `new TalonFXConfiguration` named `configuration`.
+        5. Configure the `MotorOutput` group of parameters.
+        This will include configuring the neutral mode and the inversion, both of which should pull from their variable in `Constants`.
+        6. Configure the current limits, setting both the stator and supply current limit to the value in the constant created earlier.
+    </TabItem>
+    <TabItem label="REV">
+        // TODO
+    </TabItem>
+
+</Tabs>
+
+### Claw Methods and Telemetry
+
+Now, we can create the methods to interact with the claw from the rest of the robot code.
+Per the mechanism outline, we need a method to set the voltage of the motor and to get the currently applied voltage.
+
+1. Create a method setVoltage which accepts a Voltage as a parameter, applies it to a VoltageOut request, and applies that request to the motor.
+2. Create a variable for and store the status of the motor's applied voltage.
+3. Create a method getAppliedVoltage which returns the value of the aforementioned status signal as a Voltage.
+4. Create status signals for the stator and supply current.
+5. Create a TelemetryTable for all of the claw Telemetry to report to.
+6. In the periodic method, use Telemetry to record the applied voltage (obtained via the method just created), stator current draw, and supply current draws.
+
+### Named Voltages with Enums
+
+In the file outline, it was specified that it would be useful to have the ability to "name" voltages to make it easier to use the same value for the same action everywhere.
+For example, the voltage to hold a coral in may be needed in a number of files, but should always be the same value.
+
+The simplest way to achieve this would be through a constant value that is `public static`, allowing it to be accessed everywhere.
+This would enable the voltage to simply be set in that variable, and that variable fed into the existing setVoltage command.
+While this would work for a simple case such as the claw voltage, it falls apart if there's a desire to package multiple values into the named setting.
+Take for instance a position for the combined arm and elevator.
+This requires multiple values (the arm position and elevator position), but a simple variable could only store one of those.
+To work with that, multiple variables would need to be passed in, which is verbose and not sleek to use.
+The solution to this is to use an enum.
+
+#### Enums
+
+An enum in Java is a special type of "class" that represents a predefined set of constant values with unchangeable contents.
+You've actually already interacted with enums with CANPort to set the CAN bus that a motor is on.
+For CANPort, you're limited to just 25 possible options for the value, S0-S4 for Systemcore busses and D0-D19 for Motioncore busses.
+You aren't be able to provide any values that aren't in that predefined set.
+Internally, each of those values includes the information necessary to use that specific CAN bus.
+This is equivalent to our concept of "named" values for the claw voltages, where we want to give them easy-to-read names and package the numerical voltage with it.
+
+The most basic enum can be defined as follows:
+
+```java {enums}#EnumWithoutValues
+
+```
+
+This will create an enum with the values A, B, CAT, and DOG of type EnumWithoutValues.
+Anywhere that takes a class name, such as the type of a variable, method, or parameter could take the type EnumWithoutValues.
+To use the values anywhere, simply do `EnumWithoutValues.CAT`.
+
+To allow additional information to be packaged inside each instance of the Enum, a structure akin to that of a regular class may be used.
+
+```java {enums}#EnumWithValues
+
+```
+
+First, notice the semicolon separating the instances of the Enum from the "class" portion of it.
+The member variables of the Enum, the constructor, and methods function exactly as they do in a regular class, with the exception that member variables are always `static final`.
+In this case, the variable `number` could be accessed directly.
+The `private` modifier may be applied to member variables or methods, making it only accessible from the file in which the Enum is defined.
+
+#### Voltages Enum and Command
+
+Now, we'll create an Enum to represent named voltage values, to allow for easier reuse of values and for them to all be defined in one location.
+
+1. Create a `public` Enum inside the Claw class named Voltages.
+2. Place a semicolon and then create the "class" portion of the Enum, containing a single `private final` variable of type Voltage, with the constructor simply accepting a Voltage and assigning it to that variable.
+
+<Aside type="answer">
+```java {ctre}#ClassPortion
+```
+
+</Aside>
+
+3. Before the semicolon at the start of the enum, create three values for the Enum.
+   OFF, with a value of 0 Volts; HOLD_CORAL, with a value of 6 Volts; and SCORE_CORAL, with a value of -6 Volts.
+
+<Aside type="answer">
+```java {ctre}#Values
+```
+
+</Aside>
+
+This completes the Enum, which can be viewed in its entirety in the following block:
+
+<Aside type="answer">
+```java {ctre}#Voltages
+```
+
+</Aside>
+
+While the Enum itself is complete, we currently have no way to use it.
+To remedy this, we'll create an overload of the setPosition method which accepts a Voltages as its argument and returns the corresponding command.
+This will simply extract the value from the supplied Voltages instance and pass its value into the previously existing setVoltage method, returning the result.
+
+```java {ctre}#VoltagesCommand
+
+```
+
+### Beam Break Sensor
+
+The final portion of the claw is a beam-break sensor to detect the presence of coral inside the claw.
+Really, this could be any sort of sensor that can detect the presence of an object, such as a distance sensor or proximity sensor, however a beam-break sensor is the simplest from a software perspective.
+Sensors such as a beam-break have their output wired into the SmartIO ports on the Systemcore and provide a simple digital (binary) value as to whether the beam is broken or not.
+Individual sensors will vary as to whether a high (3.3V/true) value has the beam broken or whether that is for the beam being unbroken, but for the purpose of this stage, our beam-break sensors will function such that when the value goes high, the beam is broken and thus there is an object present.
+
+Now, we'll create and add the sensor to our Claw mechanism.
+
+1. Inside the Constants subclass, add an `int` value SENSOR_ID for the SmartIO port that the sensor is plugged into, with value 1.
+    <Aside type="caution">
+        The sensor must be set to port 1, otherwise the coral simulation code
+        will not work and your code will be unable to function.
+    </Aside>
+2. In the Claw class, create a DigitalInput with the sensor ID constant as the parameter in the constructor.
+
+```java {ctre}#DigitalInput
+
+```
+
+3. Create a public method, hasCoral, of type boolean that returns the value of the sensor via `sensor.get()`
+
+```java {ctre}#HasCoral
+
+```
+
+4. In the periodic method, record the current sensor value by calling the hasCoral() method.
+
+<Aside type="note">
+    Even for simple calls such as this, it's best practice to always route your
+    telemetry through the method that is normally used to obtain a value. This
+    ensures that the telemetry matches what the rest of the code will receive in
+    terms of the sensor value. For example, if the value needed to be inverted,
+    this would ensure that the inversion applies everywhere.
+</Aside>
+
+## Updating Robot.java for Coral Simulation
+
+The provided coral simulation code needs to be updated to be provided with the elevator position, arm position, and claw voltage.
+Update the constructor for CoralSim in Robot.java to the following:
+
+```java {robotSnippet}#CoralSim
+
+```

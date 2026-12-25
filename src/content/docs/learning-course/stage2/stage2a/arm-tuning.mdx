@@ -1,0 +1,39 @@
+---
+title: Tuning the Arm
+description: Tuning Midtide's Arm Mechanism
+codeRegionSources:
+    armTest: stage2/solutions/ctre/src/main/java/first/robot/opmode/ArmTest.java
+---
+
+import { REV_CTRE_CHOOSER_KEY } from '@data/tabsSyncKeys.ts';
+import { TabItem, Tabs } from '@astrojs/starlight/components';
+
+Just like with the elevator, we need to tune the arm's feedforward and PID constants.
+First, we'll create a tuning opmode to work with.
+
+## Creating the OpMode
+
+Like with the arm mechanism itself, the easiest way to create the tuning opmode is to copy the elevator's opmode.
+
+1. Make a copy of the ElevatorTest.java file named ArmTest.java, in the opmode package.
+2. Rename the class to ArmTest.java.
+3. Rename the Tunable to "Arm Voltage".
+4. For all of the commands, replace the calls to setElevatorVoltage or setElevatorPosition with their equivalent arm methods.
+5. For the calls to the setArmPosition method, change the units to be in Rotations.
+6. For the setpoints to test the arm with, use 0, -0.25, -0.5, and -0.75 rotations as the positions (this will require adding an additional command and trigger binding).
+7. Rename all of the commands to specify that they are for the arm.
+8. Add a call to setElevatorPosition to move the elevator to a position of 1 meter to move it to a safe position to allow the arm to move freely.
+
+```java {armTest}#ElevatorPosition
+
+```
+
+## Tuning the Arm
+
+To tune the arm, there are two components.
+First is the feedforward, which in this case is just the kG value.
+Next, the PID itself needs to be tuned.
+
+### Finding kG
+
+### Tuning PID

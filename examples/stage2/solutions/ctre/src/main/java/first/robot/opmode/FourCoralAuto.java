@@ -70,8 +70,7 @@ public class FourCoralAuto extends PeriodicOpMode {
                         coroutine.fork(
                             superstructure.setPosition(Superstructure.Positions.L4_SCORE));
                         coroutine.wait(Seconds.of(0.25));
-                        var clawCommand = claw.setVoltage(Claw.Voltages.SCORE_CORAL);
-                        coroutine.fork(clawCommand);
+                        coroutine.fork(claw.setVoltage(Claw.Voltages.SCORE_CORAL));
 
                         coroutine.fork(
                             new Drive.AutoAlignCommand(
@@ -90,17 +89,13 @@ public class FourCoralAuto extends PeriodicOpMode {
                         coroutine.fork(intake.setState(Intake.State.INTAKING));
                         coroutine.fork(indexer.setVoltage(Indexer.Voltages.INTAKE));
 
-                        var superstructureCommand =
-                            superstructure.setPosition(Superstructure.Positions.HANDOFF_PREP);
-                        coroutine.fork(superstructureCommand);
+                        coroutine.fork(superstructure.setPosition(Superstructure.Positions.HANDOFF_PREP));
                         coroutine.waitUntil(indexer::hasCoral);
                         coroutine.fork(
                             Command.noRequirements(
                                     coroutine2 -> {
                                       coroutine2.waitUntil(indexer::hasCoral);
-                                      Scheduler.getDefault().cancel(clawCommand);
                                       coroutine2.fork(claw.setVoltage(Claw.Voltages.HOLD_CORAL));
-                                      Scheduler.getDefault().cancel(superstructureCommand);
                                       coroutine2.fork(
                                           superstructure.setPosition(
                                               Superstructure.Positions.HANDOFF));

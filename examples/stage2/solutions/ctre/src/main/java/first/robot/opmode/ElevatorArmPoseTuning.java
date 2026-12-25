@@ -70,10 +70,4 @@ public class ElevatorArmPoseTuning extends PeriodicOpMode {
     RobotModeTriggers.utility().onTrue(intake.setState(Intake.State.INTAKING));
     robot.coralSim.setState(CoralSim.CoralState.CLAW);
   }
-
-  @Override
-  public void close() {
-    Tunables.remove("Elevator Setpoint");
-    Tunables.remove("Arm Setpoint");
-  }
 }

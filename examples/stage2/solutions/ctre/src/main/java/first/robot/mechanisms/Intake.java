@@ -26,7 +26,7 @@ import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.Models;
 import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.simulation.FlywheelSim;
 import org.wpilib.simulation.SingleJointedArmSim;
 import org.wpilib.telemetry.Telemetry;
@@ -88,7 +88,7 @@ public class Intake implements Mechanism {
           Constants.PIVOT_ARM_MAX_ANGLE.in(Radians));
   private final FlywheelSim rollersSim =
       new FlywheelSim(
-          Models.flywheelFromPhysicalConstants(
+          Models.angularVelocityFromPhysicalConstants(
               DCMotor.getKrakenX60(1), Constants.ROLLERS_J, Constants.ROLLERS_RATIO),
           DCMotor.getKrakenX60(1));
 
@@ -194,15 +194,15 @@ public class Intake implements Mechanism {
     pivotSim.update(0.02);
 
     pivotSimState.setRawRotorPosition(
-        Units.radiansToRotations(pivotSim.getAngle()) * Constants.PIVOT_RATIO);
+        UnitConversions.radiansToRotations(pivotSim.getAngle()) * Constants.PIVOT_RATIO);
     pivotSimState.setRotorVelocity(
-        Units.radiansToRotations(pivotSim.getVelocity()) * Constants.PIVOT_RATIO);
+        UnitConversions.radiansToRotations(pivotSim.getVelocity()) * Constants.PIVOT_RATIO);
 
     rollersSim.setInputVoltage(rollersSimState.getMotorVoltage());
     rollersSim.update(0.02);
 
     rollersSimState.setRotorVelocity(
-        Units.radiansToRotations(rollersSim.getAngularVelocity()) * Constants.ROLLERS_RATIO);
+        UnitConversions.radiansToRotations(rollersSim.getAngularVelocity()) * Constants.ROLLERS_RATIO);
   }
 
   public Command setState(Voltage rollerVoltage, Angle pivotPosition) {

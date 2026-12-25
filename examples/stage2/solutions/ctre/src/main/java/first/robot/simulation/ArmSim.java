@@ -9,7 +9,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.sim.ChassisReference;
 import com.ctre.phoenix6.sim.TalonFXSimState;
 import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.simulation.SingleJointedArmSim;
 
 public class ArmSim {
@@ -20,8 +20,8 @@ public class ArmSim {
 
   private final double GEAR_RATIO =
       (56.0 / 16.0) * (84.0 / 10.0); // Two stage, 56:16, 84:10 reductions
-  private final double J = SingleJointedArmSim.estimateMOI(Units.inchesToMeters(30.4), 3.6);
-  private final double ARM_LENGTH = Units.inchesToMeters(30.4);
+  private final double J = SingleJointedArmSim.estimateMOI(UnitConversions.inchesToMeters(30.4), 3.6);
+  private final double ARM_LENGTH = UnitConversions.inchesToMeters(30.4);
   private final double MAX_ANGLE = 0;
   private final double MIN_ANGLE = -1.5 * Math.PI * 2;
 

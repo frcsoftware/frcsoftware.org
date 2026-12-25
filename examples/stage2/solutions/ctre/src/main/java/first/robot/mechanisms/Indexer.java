@@ -20,7 +20,7 @@ import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.hardware.discrete.DigitalInput;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.Models;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.simulation.FlywheelSim;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryTable;
@@ -44,7 +44,7 @@ public class Indexer implements Mechanism {
 
   private final FlywheelSim sim =
       new FlywheelSim(
-          Models.flywheelFromPhysicalConstants(
+          Models.angularVelocityFromPhysicalConstants(
               DCMotor.getKrakenX44(2), Constants.J, Constants.GEAR_RATIO),
           DCMotor.getKrakenX44(1));
 
@@ -81,7 +81,7 @@ public class Indexer implements Mechanism {
     sim.update(0.02);
 
     simState.setRotorVelocity(
-        Units.radiansToRotations(sim.getAngularVelocity()) * Constants.GEAR_RATIO);
+        UnitConversions.radiansToRotations(sim.getAngularVelocity()) * Constants.GEAR_RATIO);
   }
 
   /**

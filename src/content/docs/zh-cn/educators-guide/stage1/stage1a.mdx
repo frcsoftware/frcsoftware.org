@@ -1,0 +1,53 @@
+---
+title: '阶段 1A：FRC 编程基础'
+description: 面向教师的阶段 1A 概览
+---
+
+阶段 1A 将通过为 2026 年 Kitbot 编程，介绍 FRC 编程特有的基本概念。
+
+<ContentFigure
+    width="650px"
+    alt="2026 年 Kitbot 的图片"
+    src="/learning-course/Kitbot.webp"
+/>
+
+# 目标
+
+本阶段将介绍：
+
+- 配置电机控制器
+- 使用 open loop control（开环控制）来控制电机
+- 在手动操控模式和自动模式中使用周期执行的 OpMode
+- 仿真
+
+# 阶段结构
+
+## 1. 底盘驱动系统
+
+学生将通过以下步骤为 Kitbot 底盘驱动系统编程：
+
+1. 实例化并配置底盘驱动系统的电机控制器。
+2. 创建一个 `DifferentialDrive` 实例。
+3. 在手动操控模式 OpMode 中，把控制器输入提供给 `DifferentialDrive` 实例。
+
+## 2. 底盘驱动系统仿真
+
+学生将使用提供的 `DifferentialDriveSim` 类，为底盘驱动系统添加仿真。
+然后，学生将使用 simGUI（仿真图形界面）和 AdvantageScope 控制自己的 Kitbot。
+
+## 3. 简单自动程序
+
+学生将使用计时器编写一个简单的自动模式 OpMode，让 Kitbot 向前行驶，然后停止。
+
+## 4. 额外电机
+
+学生将通过以下步骤完成 Kitbot 代码：
+
+1. 创建 `IntakeLauncher` 和 `Feeder` 电机。
+2. 在手动操控模式 OpMode 中，使用 `If/elseIf/else` 语句控制这些电机。
+3. 使用提供的 `SingleFlywheelSim` 类为这些电机添加仿真。
+4. 使用 AdvantageScope 的 Line Graph（折线图）和 Field3D（3D 场地）标签页，直观查看仿真代码的运行情况。
+
+# 拓展练习
+
+本阶段很容易扩展：可以让学生利用不同的底盘驱动系统动作和额外的电机，编写自己的自动程序。

@@ -48,7 +48,7 @@ class PIDKitbotCTRE {
 
     private final DrivetrainSim drivetrainSim = new DrivetrainSim(leftLeader, rightLeader);
     // [wheel]
-     private static final double WHEEL_RADIUS = Units.inchesToMeters(3.0);
+    private static final double WHEEL_RADIUS = Units.inchesToMeters(3.0);
     // [/wheel]
 
     // [gearRatio]

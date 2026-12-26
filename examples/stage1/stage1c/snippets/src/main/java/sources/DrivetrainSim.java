@@ -3,14 +3,15 @@
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
-package first.robot.simulation;
+package sources;
 
 import com.ctre.phoenix6.hardware.TalonFX;
+import edu.wpi.first.math.geometry.Pose2d;
 
-public final class DrivetrainSim {
+public class DrivetrainSim {
   public DrivetrainSim(TalonFX leftLeader, TalonFX rightLeader) {}
 
-  public void update() {
-    // Intentionally empty.
-  }
+  public void periodic() {}
+
+  public void setPose(Pose2d pose) {}
 }

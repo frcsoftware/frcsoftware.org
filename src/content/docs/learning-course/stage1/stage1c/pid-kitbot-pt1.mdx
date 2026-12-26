@@ -1,0 +1,246 @@
+---
+title: PID Kitbot
+description: An overview of Feedback Controllers and PID
+codeRegionSources:
+    ctreRobot: stage1/stage1c/snippets/src/main/java/sources/PIDKitbotCTRE.java
+    revRobot: stage1/stage1c/snippets/src/main/java/sources/PIDKitbotREV.java
+---
+
+import Aside from '@components/Aside.astro';
+import { REV_CTRE_CHOOSER_KEY } from '@data/tabsSyncKeys.ts';
+import { TabItem, Tabs } from '@astrojs/starlight/components';
+
+## What You'll Accomplish
+
+You will add code that steps up PID in Kitbot's drivetrain.
+Then you will add a driveDistance command that makes kitbot drive forward a desired distance.
+
+## Setting Up PID
+
+Now that information about the wheels, gearboxes, and encoders has been added, it's time to add PID.
+
+To implement PID, the WPILib `PIDController` class is used.
+We'll implement PID using WPILib's `PIDController` class.
+The `PIDController` lets you set `kp`, `ki`, and `kd` to calculate the corrections needed based on the sensor readings.
+We will be making two `PIDController` objects: `driveDistanceController` and `headingController`
+
+- `driveDistanceController` adjusts the robot's distance
+- `headingController` adjusts the robot's angle
+
+Under `GEAR_RATIO`, add the two objects.
+For now, the parameters can be all set to 0.
+These will be tuned later.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        ```java {ctreRobot}#pidController
+
+        ```
+    </TabItem>
+
+    <TabItem label="REV">
+        ```java {revRobot}#pidController
+
+        ```
+    </TabItem>
+
+</Tabs>
+
+To make the `PIDControllers` work, we have to add tolerance and enable continuous input.
+
+First, we need to add tolerances for both `driveDistanceController` and `headingController`.
+Setting the tolerance is important because it defines the margin of error around the setpoint that is considered "close enough" to stop adjusting.
+
+Now we have to enable continuous input on `headingController`.
+Enabling continuous input helps the `PIDController` to figure out the shortest turn to the target angle.
+This prevents the robot from taking the longer way around to turn towards the target angle.
+
+In the `Drivetrain()` constructor, under `setDefaultCommand(idle())` add the tolerance and continuous input settings.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        ```java {ctreRobot}#pidController2
+
+        ```
+    </TabItem>
+    <TabItem label="REV">
+        ```java {revRobot}#pidController2
+
+        ```
+    </TabItem>
+
+</Tabs>
+
+## Check Up
+
+Your `Drivetrain.java` file should look like this:
+
+<Aside type="answer" title="Solution">
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        ```java {ctreRobot}#checkin
+
+        ```
+        ```java {ctreRobot}#checkinHalf
+
+        ```
+    </TabItem>
+    <TabItem label="REV">
+        ```java {revRobot}#checkin
+
+        ```
+        ```java {revRobot}#checkinHalf
+
+        ```
+    </TabItem>
+
+</Tabs>
+</Aside>
+
+## Turn command
+
+With PID set up, it's time to add a command that lets the kitbot turn in place.
+This will be used to help the kitbot point towards the goal so it can score fuel.
+
+First, create a new `Command` called `turnInPlace`.
+This command will have a parameter that takes a `Rotation2d` called `target`.
+`target` is the number of degrees that the kitbot will turn.
+
+The `named` call will print out `Turn in place to angle` and the target in degrees, then `deg`.
+The target's degrees can be found by using `.getDegrees()`.
+
+<Aside type="hint" title="Command hint">
+    {/* rli:ignore */}
+    ``` java
+    public Command turnInPlace(Rotation2d target) {
+        return run(coroutine -> {
+   
+        coroutine.yield();
+        })
+        .named("Turn in Place to angle " + target.getDegrees() + "deg");
+    }
+    ```
+</Aside>
+
+Inside the command, we first need to tell the KitBot what its target angle is.
+
+This is done by using `.setSetpoint()` on the PID controller `headingController`.
+The setpoint that is being passed in is `target`.
+`.setSetpoint()` accepts `double`s, however, `target` is a Rotation2d.
+To convert `target` into a `double`, we can use `.getRadians()`
+Together, this sets `headingController`'s setpoint to a target.
+
+When turning to a certain angle, we want to make sure that `headingController` starts at zero.
+If there is old data, the new turns will not be accurate.
+To avoid this, `headingController.reset()` is used to clear out any old data.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+
+        ```java {ctreRobot}#headingController
+        ```
+
+    </TabItem>
+    <TabItem label="REV">
+
+        ```java {revRobot}#headingController
+        ```
+
+    </TabItem>
+
+</Tabs>
+
+The command knows what the setpoint is.
+Now it's time to tell the kitbot how to get there.
+To do this, a while loop can be added inside the command and under where the `headingController` is reset.
+
+We want the kitbot to keep adjusting until it reaches the setpoint.
+`.atSetpoint()` returns a boolean based on whether the setpoint has been reached or not.
+
+- If reached, it returns true.
+- If the setpoint hasn't been reached, it returns false.
+
+Adding the not operator `!` to `headingController.atSetpoint()` will be `!headingController.atSetpoint()`
+which means if the kitbot is _not_ at the setpoint, keep adjusting.
+Therefore, the while loop will look like:
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+  <TabItem label="CTRE">
+
+    ```java {ctreRobot}#whileloop
+
+    ```
+
+  </TabItem>
+  <TabItem label="REV">
+
+    ```java {revRobot}#whileloop
+
+    ```
+
+  </TabItem>
+</Tabs>
+
+When the kitbot is not at the setpoint, it needs to move to reach it.
+Now we can add the code inside the `while` loop.
+
+In Stage1A, the `DifferentialDrive` class was used to program the drivetrain.
+That gave access to `arcadeDrive(xSpeed, zRotation)`.
+The first parameter controls how fast the robot drives forward or backwards.
+The second parameter controls how fast the robot rotates.
+
+Since this command controls the kitbot's rotation, we want to adjust the rotation parameter.
+Inside the `while` loop, create a new double called `effort`.
+This variable will calculate how much effort or power is needed to get the kitbot to the target angle.
+
+The `PIDController` class has a `.calculate()` method which figures out the PID output based on information from sensors.
+To use `.calculate()`, it can be added to our headingController as `headingController.calculate()`.
+To get the kitbot's current angle, `getHeading().getRadians()` is passed into `.calculate()`.
+This gets the kitbot's current angle from the IMU and converts it into radians since `getHeading()` returns a Rotation2d and `.calculate()` takes in `double`s
+Together, `effort` calculates the PID output by using the robot's current angle.
+
+This gets applied to the kitbot's drivetrain by adding `effort` into the `arcadeDrive`'s zRotation parameter.
+Since the kitbot is turning and not driving forward or backwards, the y-axis parameter is at 0.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+
+        ```java {ctreRobot}#calculate
+        ```
+
+    </TabItem>
+    <TabItem label="REV">
+
+        ```java {revRobot}#calculate
+
+        ```
+
+    </TabItem>
+
+</Tabs>
+
+## Check Up
+
+The `turnInPlace` command should look like this:
+
+<Aside type="answer" title="Solution">
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        ```java {ctreRobot}#checkinTurnInPlace1
+
+        ```
+        ```java {ctreRobot}#checkinTurnInPlace2
+
+        ```
+    </TabItem>
+    <TabItem label="REV">
+        ```java {revRobot}#checkinTurnInPlace1
+
+        ```
+        ```java {revRobot}#checkinTurnInPlace2
+
+        ```
+    </TabItem>
+
+</Tabs>
+</Aside>

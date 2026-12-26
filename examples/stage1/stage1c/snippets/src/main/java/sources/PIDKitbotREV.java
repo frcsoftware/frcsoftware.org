@@ -36,21 +36,31 @@ class PIDKitbotREV {
     private final SparkMax rightLeader = new SparkMax(CANPort.CAN_S0, 2, MotorType.kBrushless);
     private final SparkMax rightFollower = new SparkMax(CANPort.CAN_S0, 3, MotorType.kBrushless);
 
-    private final OnboardIMU imu = new OnboardIMU(MountOrientation.FLAT);
     private final DifferentialDrive differentialDrive =
         new DifferentialDrive(leftLeader::setThrottle, rightLeader::setThrottle);
 
+    // [IMU]
+    private final OnboardIMU imu = new OnboardIMU(MountOrientation.FLAT);
+    // [/IMU]
     private final DrivetrainSim drivetrainSim = new DrivetrainSim(leftLeader, rightLeader);
 
+    // [wheel]
     private static final double WHEEL_RADIUS = Units.inchesToMeters(3.0);
+    // [/wheel]
+
+    // [gearRatio]
     private static final double GEAR_RATIO = 10.71;
+    // [/gearRatio]
+
     // [pidController]
     private final PIDController driveDistanceController = new PIDController(0, 0, 0);
     private final PIDController headingController = new PIDController(0, 0, 0);
     // [/pidController]
+
+    // [sensors]
     private final RelativeEncoder leftEncoder = leftLeader.getEncoder();
     private final RelativeEncoder rightEncoder = rightLeader.getEncoder();
-
+    // [/sensors]
     // [/checkin]
     private final TelemetryTable table = Telemetry.getTable("Drive");
     private final TelemetryTable driveDistanceTable = table.getTable("Drive Distance");
@@ -107,7 +117,9 @@ class PIDKitbotREV {
 
     public Command driveDistance(double distanceMeters) {
       return run(coroutine -> {
+            // [startingDistanceDriving]
             double startingDistance = (getLeftDistance() + getRightDistance()) / 2;
+            // [/startingDistanceDriving]
             double targetDistance = startingDistance + distanceMeters;
 
             driveDistanceController.setSetpoint(targetDistance);
@@ -176,32 +188,49 @@ class PIDKitbotREV {
       table.log("Active Commands", getRunningCommands().stream().map(Command::name).toArray());
     }
 
+    // [checkinEncoders]
+    // [getDistance]
+    // [getLeftDistance]
     public double getLeftDistance() {
       return Units.rotationsToRadians(leftEncoder.getPosition().get()) / GEAR_RATIO * WHEEL_RADIUS;
     }
+
+    // [/getLeftDistance]
 
     public double getRightDistance() {
       return Units.rotationsToRadians(rightEncoder.getPosition().get()) / GEAR_RATIO * WHEEL_RADIUS;
     }
 
+    // [/getDistance]
+
+    // [getVelocity]
+    // [getLeftVelocity]
     public double getLeftVelocity() {
       return Units.rotationsPerMinuteToRadiansPerSecond(leftEncoder.getVelocity().get())
           / GEAR_RATIO
           * WHEEL_RADIUS;
     }
 
+    // [/getLeftVelocity]
     public double getRightVelocity() {
       return Units.rotationsPerMinuteToRadiansPerSecond(rightEncoder.getVelocity().get())
           / GEAR_RATIO
           * WHEEL_RADIUS;
     }
 
+    // [/getVelocity]
+
+    // [getHeading]
     public Rotation2d getHeading() {
       return imu.getRotation2d();
     }
 
+    // [/getHeading]
+    // [setPose]
     public void setPose(Pose2d pose) {
       drivetrainSim.setPose(pose);
     }
+    // [/setPose]
   }
+  // [/checkinEncoders]
 }

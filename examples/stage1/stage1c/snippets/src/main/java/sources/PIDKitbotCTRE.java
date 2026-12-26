@@ -39,22 +39,34 @@ class PIDKitbotCTRE {
     private final TalonFX rightLeader = new TalonFX(rightLeaderID, new CANBus("can_s0"));
     private final TalonFX rightFollower = new TalonFX(3, new CANBus("can_s0"));
 
-    private final OnboardIMU imu = new OnboardIMU(MountOrientation.FLAT);
     private final DifferentialDrive differentialDrive =
         new DifferentialDrive(leftLeader::setThrottle, rightLeader::setThrottle);
 
-    private final DrivetrainSim drivetrainSim = new DrivetrainSim(leftLeader, rightLeader);
+    // [IMU]
+    private final OnboardIMU imu = new OnboardIMU(MountOrientation.FLAT);
+    // [/IMU]
 
+    private final DrivetrainSim drivetrainSim = new DrivetrainSim(leftLeader, rightLeader);
+    // [wheel]
     private static final double WHEEL_CIRCUMFERENCE = Units.inchesToMeters(6.0) * Math.PI;
+    // [/wheel]
+
+    // [gearRatio]
     private static final double GEAR_RATIO = 10.71;
+    // [/gearRatio]
+
     // [pidController]
     private final PIDController driveDistanceController = new PIDController(0, 0, 0);
     private final PIDController headingController = new PIDController(0, 0, 0);
     // [/pidController]
+    // [sensors]
     private final StatusSignal<Angle> leftDistanceSignal = leftLeader.getPosition();
     private final StatusSignal<Angle> rightDistanceSignal = rightLeader.getPosition();
+    // [/sensors]
+    // [sensorsTwo]
     private final StatusSignal<AngularVelocity> leftVelocitySignal = leftLeader.getVelocity();
     private final StatusSignal<AngularVelocity> rightVelocitySignal = rightLeader.getVelocity();
+    // [/sensorsTwo]
 
     // [/checkin]
     private final TelemetryTable table = Telemetry.getTable("Drive");
@@ -65,16 +77,16 @@ class PIDKitbotCTRE {
     public Drivetrain() {
       var leftConfig = new TalonFXConfiguration();
       leftConfig.MotorOutput.withInverted(InvertedValue.Clockwise_Positive);
-
-      leftConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
+      // [gearRatio2]
+      leftConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO); // GEAR_RATIO added
       leftLeader.getConfigurator().apply(leftConfig);
 
       var rightConfig = new TalonFXConfiguration();
       rightConfig.MotorOutput.withInverted(InvertedValue.CounterClockwise_Positive);
 
-      rightConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
+      rightConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO); // GEAR_RATIO added
       rightLeader.getConfigurator().apply(rightConfig);
-
+      // [/gearRatio2]
       leftFollower.setControl(new Follower(leftLeaderID, MotorAlignmentValue.Aligned));
       rightFollower.setControl(new Follower(rightLeaderID, MotorAlignmentValue.Aligned));
 
@@ -184,28 +196,43 @@ class PIDKitbotCTRE {
       table.log("Active Commands", getRunningCommands().stream().map(Command::name).toArray());
     }
 
+    // [checkinEncoders]
+    // [getDistance]
+    // [getLeftDistance]
     public double getLeftDistance() {
-      return leftDistanceSignal.getValue().in(Rotation) * WHEEL_CIRCUMFERENCE;
+      return leftDistanceSignal.getValue().in(Rotation) * 2.0 * Math.PI * WHEEL_RADIUS;
     }
 
+    // [/getLeftDistance]
     public double getRightDistance() {
-      return rightDistanceSignal.getValue().in(Rotation) * WHEEL_CIRCUMFERENCE;
+      return rightDistanceSignal.getValue().in(Rotation) * 2.0 * Math.PI * WHEEL_RADIUS;
     }
 
+    // [/getDistance]
+
+    // [getVelocity]
+    // [getLeftVelocity]
     public double getLeftVelocity() {
-      return leftVelocitySignal.getValue().in(RotationsPerSecond) * WHEEL_CIRCUMFERENCE;
+      return leftVelocitySignal.getValue().in(RotationsPerSecond) * 2.0 * Math.PI * WHEEL_RADIUS;
     }
 
+    // [/getLeftVelocity]
     public double getRightVelocity() {
-      return rightVelocitySignal.getValue().in(RotationsPerSecond) * WHEEL_CIRCUMFERENCE;
+      return rightVelocitySignal.getValue().in(RotationsPerSecond) * 2.0 * Math.PI * WHEEL_RADIUS;
     }
 
+    // [/getVelocity]
+    // [getHeading]
     public Rotation2d getHeading() {
       return imu.getRotation2d();
     }
 
+    // [/getHeading]
+    // [setPose]
     public void setPose(Pose2d pose) {
       drivetrainSim.setPose(pose);
     }
+    // [/setPose]
   }
+  // [/checkinEncoders]
 }

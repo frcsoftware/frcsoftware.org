@@ -19,7 +19,6 @@ import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.drive.DifferentialDrive;
 import org.wpilib.framework.RobotBase;
-import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.hardware.imu.OnboardIMU;
 import org.wpilib.hardware.imu.OnboardIMU.MountOrientation;
 import org.wpilib.math.controller.PIDController;
@@ -30,182 +29,183 @@ import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
-import src.main.java.sources.DrivetrainSim;
 
-// [checkin]
-public class Drivetrain implements Mechanism {
-  private static final int leftLeaderID = 0, rightLeaderID = 2;
-  private final TalonFX leftLeader = new TalonFX(leftLeaderID, new CANBus(CANPort.CAN_S0));
-  private final TalonFX leftFollower = new TalonFX(1, new CANBus(CANPort.CAN_S0));
-  private final TalonFX rightLeader = new TalonFX(rightLeaderID, new CANBus(CANPort.CAN_S0));
-  private final TalonFX rightFollower = new TalonFX(3, new CANBus(CANPort.CAN_S0));
+class PIDKitbotCTRE {
+  // [checkin]
+  public class Drivetrain implements Mechanism {
+    private static final int leftLeaderID = 0, rightLeaderID = 2;
+    private final TalonFX leftLeader = new TalonFX(leftLeaderID, new CANBus("can_s0"));
+    private final TalonFX leftFollower = new TalonFX(1, new CANBus("can_s0"));
+    private final TalonFX rightLeader = new TalonFX(rightLeaderID, new CANBus("can_s0"));
+    private final TalonFX rightFollower = new TalonFX(3, new CANBus("can_s0"));
 
-  private final OnboardIMU imu = new OnboardIMU(MountOrientation.FLAT);
-  private final DifferentialDrive differentialDrive =
-      new DifferentialDrive(leftLeader::setThrottle, rightLeader::setThrottle);
+    private final OnboardIMU imu = new OnboardIMU(MountOrientation.FLAT);
+    private final DifferentialDrive differentialDrive =
+        new DifferentialDrive(leftLeader::setThrottle, rightLeader::setThrottle);
 
-  private final DrivetrainSim drivetrainSim = new DrivetrainSim(leftLeader, rightLeader);
+    private final DrivetrainSim drivetrainSim = new DrivetrainSim(leftLeader, rightLeader);
 
-  private static final double WHEEL_CIRCUMFERENCE = Units.inchesToMeters(6.0) * Math.PI;
-  private static final double GEAR_RATIO = 10.71;
-  // [pidController]
-  private final PIDController driveDistanceController = new PIDController(0, 0, 0);
-  private final PIDController headingController = new PIDController(0, 0, 0);
-  // [/pidController]
-  private final StatusSignal<Angle> leftDistanceSignal = leftLeader.getPosition();
-  private final StatusSignal<Angle> rightDistanceSignal = rightLeader.getPosition();
-  private final StatusSignal<AngularVelocity> leftVelocitySignal = leftLeader.getVelocity();
-  private final StatusSignal<AngularVelocity> rightVelocitySignal = rightLeader.getVelocity();
+    private static final double WHEEL_CIRCUMFERENCE = Units.inchesToMeters(6.0) * Math.PI;
+    private static final double GEAR_RATIO = 10.71;
+    // [pidController]
+    private final PIDController driveDistanceController = new PIDController(0, 0, 0);
+    private final PIDController headingController = new PIDController(0, 0, 0);
+    // [/pidController]
+    private final StatusSignal<Angle> leftDistanceSignal = leftLeader.getPosition();
+    private final StatusSignal<Angle> rightDistanceSignal = rightLeader.getPosition();
+    private final StatusSignal<AngularVelocity> leftVelocitySignal = leftLeader.getVelocity();
+    private final StatusSignal<AngularVelocity> rightVelocitySignal = rightLeader.getVelocity();
 
-  // [/checkin]
-  private final TelemetryTable table = Telemetry.getTable("Drive");
-  private final TelemetryTable driveDistanceTable = table.getTable("Drive Distance");
-  private final TelemetryTable turnTable = table.getTable("Turn in Place");
+    // [/checkin]
+    private final TelemetryTable table = Telemetry.getTable("Drive");
+    private final TelemetryTable driveDistanceTable = table.getTable("Drive Distance");
+    private final TelemetryTable turnTable = table.getTable("Turn in Place");
 
-  // [checkinHalf]
-  public Drivetrain() {
-    var leftConfig = new TalonFXConfiguration();
-    leftConfig.MotorOutput.withInverted(InvertedValue.Clockwise_Positive);
+    // [checkinHalf]
+    public Drivetrain() {
+      var leftConfig = new TalonFXConfiguration();
+      leftConfig.MotorOutput.withInverted(InvertedValue.Clockwise_Positive);
 
-    leftConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
-    leftLeader.getConfigurator().apply(leftConfig);
+      leftConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
+      leftLeader.getConfigurator().apply(leftConfig);
 
-    var rightConfig = new TalonFXConfiguration();
-    rightConfig.MotorOutput.withInverted(InvertedValue.CounterClockwise_Positive);
+      var rightConfig = new TalonFXConfiguration();
+      rightConfig.MotorOutput.withInverted(InvertedValue.CounterClockwise_Positive);
 
-    rightConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
-    rightLeader.getConfigurator().apply(rightConfig);
+      rightConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
+      rightLeader.getConfigurator().apply(rightConfig);
 
-    leftFollower.setControl(new Follower(leftLeaderID, MotorAlignmentValue.Aligned));
-    rightFollower.setControl(new Follower(rightLeaderID, MotorAlignmentValue.Aligned));
+      leftFollower.setControl(new Follower(leftLeaderID, MotorAlignmentValue.Aligned));
+      rightFollower.setControl(new Follower(rightLeaderID, MotorAlignmentValue.Aligned));
 
-    setDefaultCommand(idle());
+      setDefaultCommand(idle());
 
-    // [pidController2]
-    driveDistanceController.setTolerance(0.05, 0.05);
-    headingController.setTolerance(0.05, 0.2);
-    headingController.enableContinuousInput(-Math.PI, Math.PI);
-    // [/pidController2]
-  }
-
-  // [/checkinHalf]
-
-  public Command idle() {
-    return run(coroutine -> {
-          while (true) {
-            differentialDrive.arcadeDrive(0.0, 0.0);
-            coroutine.yield();
-          }
-        })
-        .named("Idle");
-  }
-
-  public Command arcadeDrive(DoubleSupplier forwardThrottle, DoubleSupplier rotationThrottle) {
-    return run(coroutine -> {
-          while (true) {
-            differentialDrive.arcadeDrive(
-                forwardThrottle.getAsDouble(), -rotationThrottle.getAsDouble());
-            coroutine.yield();
-          }
-        })
-        .named("Drive");
-  }
-
-  public Command driveDistance(double distanceMeters) {
-    return run(coroutine -> {
-          double startingDistance = (getLeftDistance() + getRightDistance()) / 2;
-          double targetDistance = startingDistance + distanceMeters;
-
-          driveDistanceController.setSetpoint(targetDistance);
-          driveDistanceController.reset();
-
-          while (!driveDistanceController.atSetpoint()) {
-            double currentDistance = (getLeftDistance() + getRightDistance()) / 2;
-
-            double effort = driveDistanceController.calculate(currentDistance);
-            differentialDrive.arcadeDrive(effort, 0);
-
-            driveDistanceTable.log("Target", Meters.of(targetDistance));
-            driveDistanceTable.log("Current", Meters.of(currentDistance));
-            driveDistanceTable.log("Error", Meters.of(driveDistanceController.getError()));
-            driveDistanceTable.log("Effort", effort);
-
-            coroutine.yield();
-          }
-        })
-        .named("Drive Distance " + distanceMeters + "m");
-  }
-
-  // [checkinTurnInPlace1]
-  public Command turnInPlace(Rotation2d target) {
-    return run(coroutine -> {
-          // [headingController]
-          headingController.setSetpoint(target.getRadians());
-          headingController.reset();
-          // [/headingController]
-
-          // [whileloop]
-          while (!headingController.atSetpoint()) {
-            // [/whileloop]
-
-            // [calculate]
-            double effort = headingController.calculate(getHeading().getRadians());
-
-            differentialDrive.arcadeDrive(0, effort);
-            // [/calculate]
-
-            // [/checkinTurnInPlace1]
-            turnTable.log("Target", target);
-            turnTable.log("Current", getHeading());
-            turnTable.log("Error", Radians.of(headingController.getError()));
-            turnTable.log("Effort", effort);
-
-            // [checkinTurnInPlace2]
-            coroutine.yield();
-          }
-        })
-        .named("Turn in Place to angle " + target.getDegrees() + "deg");
-  }
-
-  // [/checkinTurnInPlace2]
-
-  public void periodic() {
-    if (RobotBase.isSimulation()) {
-      drivetrainSim.periodic();
+      // [pidController2]
+      driveDistanceController.setTolerance(0.05, 0.05);
+      headingController.setTolerance(0.05, 0.2);
+      headingController.enableContinuousInput(-Math.PI, Math.PI);
+      // [/pidController2]
     }
 
-    StatusSignal.refreshAll(
-        leftDistanceSignal, rightDistanceSignal, leftVelocitySignal, rightVelocitySignal);
+    // [/checkinHalf]
 
-    table.log("Left Distance", Meters.of(getLeftDistance()));
-    table.log("Left Velocity", MetersPerSecond.of(getLeftVelocity()));
-    table.log("Right Distance", Meters.of(getRightDistance()));
-    table.log("Right Velocity", MetersPerSecond.of(getRightVelocity()));
-    table.log("Heading", getHeading());
-    table.log("Active Commands", getRunningCommands().stream().map(Command::name).toArray());
-  }
+    public Command idle() {
+      return run(coroutine -> {
+            while (true) {
+              differentialDrive.arcadeDrive(0.0, 0.0);
+              coroutine.yield();
+            }
+          })
+          .named("Idle");
+    }
 
-  public double getLeftDistance() {
-    return leftDistanceSignal.getValue().in(Rotation) * WHEEL_CIRCUMFERENCE;
-  }
+    public Command arcadeDrive(DoubleSupplier forwardThrottle, DoubleSupplier rotationThrottle) {
+      return run(coroutine -> {
+            while (true) {
+              differentialDrive.arcadeDrive(
+                  forwardThrottle.getAsDouble(), -rotationThrottle.getAsDouble());
+              coroutine.yield();
+            }
+          })
+          .named("Drive");
+    }
 
-  public double getRightDistance() {
-    return rightDistanceSignal.getValue().in(Rotation) * WHEEL_CIRCUMFERENCE;
-  }
+    public Command driveDistance(double distanceMeters) {
+      return run(coroutine -> {
+            double startingDistance = (getLeftDistance() + getRightDistance()) / 2;
+            double targetDistance = startingDistance + distanceMeters;
 
-  public double getLeftVelocity() {
-    return leftVelocitySignal.getValue().in(RotationsPerSecond) * WHEEL_CIRCUMFERENCE;
-  }
+            driveDistanceController.setSetpoint(targetDistance);
+            driveDistanceController.reset();
 
-  public double getRightVelocity() {
-    return rightVelocitySignal.getValue().in(RotationsPerSecond) * WHEEL_CIRCUMFERENCE;
-  }
+            while (!driveDistanceController.atSetpoint()) {
+              double currentDistance = (getLeftDistance() + getRightDistance()) / 2;
 
-  public Rotation2d getHeading() {
-    return imu.getRotation2d();
-  }
+              double effort = driveDistanceController.calculate(currentDistance);
+              differentialDrive.arcadeDrive(effort, 0);
 
-  public void setPose(Pose2d pose) {
-    drivetrainSim.setPose(pose);
+              driveDistanceTable.log("Target", Meters.of(targetDistance));
+              driveDistanceTable.log("Current", Meters.of(currentDistance));
+              driveDistanceTable.log("Error", Meters.of(driveDistanceController.getError()));
+              driveDistanceTable.log("Effort", effort);
+
+              coroutine.yield();
+            }
+          })
+          .named("Drive Distance " + distanceMeters + "m");
+    }
+
+    // [checkinTurnInPlace1]
+    public Command turnInPlace(Rotation2d target) {
+      return run(coroutine -> {
+            // [headingController]
+            headingController.setSetpoint(target.getRadians());
+            headingController.reset();
+            // [/headingController]
+
+            // [whileloop]
+            while (!headingController.atSetpoint()) {
+              // [/whileloop]
+
+              // [calculate]
+              double effort = headingController.calculate(getHeading().getRadians());
+
+              differentialDrive.arcadeDrive(0, effort);
+              // [/calculate]
+
+              // [/checkinTurnInPlace1]
+              turnTable.log("Target", target);
+              turnTable.log("Current", getHeading());
+              turnTable.log("Error", Radians.of(headingController.getError()));
+              turnTable.log("Effort", effort);
+
+              // [checkinTurnInPlace2]
+              coroutine.yield();
+            }
+          })
+          .named("Turn in Place to angle " + target.getDegrees() + "deg");
+    }
+
+    // [/checkinTurnInPlace2]
+
+    public void periodic() {
+      if (RobotBase.isSimulation()) {
+        drivetrainSim.periodic();
+      }
+
+      StatusSignal.refreshAll(
+          leftDistanceSignal, rightDistanceSignal, leftVelocitySignal, rightVelocitySignal);
+
+      table.log("Left Distance", Meters.of(getLeftDistance()));
+      table.log("Left Velocity", MetersPerSecond.of(getLeftVelocity()));
+      table.log("Right Distance", Meters.of(getRightDistance()));
+      table.log("Right Velocity", MetersPerSecond.of(getRightVelocity()));
+      table.log("Heading", getHeading());
+      table.log("Active Commands", getRunningCommands().stream().map(Command::name).toArray());
+    }
+
+    public double getLeftDistance() {
+      return leftDistanceSignal.getValue().in(Rotation) * WHEEL_CIRCUMFERENCE;
+    }
+
+    public double getRightDistance() {
+      return rightDistanceSignal.getValue().in(Rotation) * WHEEL_CIRCUMFERENCE;
+    }
+
+    public double getLeftVelocity() {
+      return leftVelocitySignal.getValue().in(RotationsPerSecond) * WHEEL_CIRCUMFERENCE;
+    }
+
+    public double getRightVelocity() {
+      return rightVelocitySignal.getValue().in(RotationsPerSecond) * WHEEL_CIRCUMFERENCE;
+    }
+
+    public Rotation2d getHeading() {
+      return imu.getRotation2d();
+    }
+
+    public void setPose(Pose2d pose) {
+      drivetrainSim.setPose(pose);
+    }
   }
 }

@@ -11,15 +11,15 @@ codeRegionSources:
 ## Syntax（语法）
 
 <strong>Syntax（语法）</strong>是一门编程语言中所有代码都必须遵守的规则。
-可以把它理解成语法规则，就像英文句子以大写字母开头、以句号结尾一样，Java
+可以把它类比成英语等自然语言的语法：英文句子以大写字母开头、以句号结尾，Java
 代码也有类似的规则，并且 Java 对这些规则要求严格，违反规则的代码完全无法运行。
 这类错误称为 <strong>syntax errors（语法错误）</strong>，也是你最常遇到的错误。
 每当本课程介绍一种新语法时，都要仔细留意。
 
 ## Variables（变量）
 
-<strong>Variable（变量）</strong>是程序中有名字的容器，用来保存一条信息。
-变量可以保存温度、电机速度，或储球仓里的球数。
+<strong>variable（变量）</strong>是程序中有名字的容器，用来保存一条信息。
+变量可以保存温度、电机速度，或料斗里的球数。
 
 **声明**一个变量，也就是创建它，需要五个部分：
 
@@ -58,16 +58,20 @@ FRC 编程中常用的一些数据类型包括：
 除此之外，变量的命名由你决定，只要它能说明这个变量保存的是什么。
 有描述性的名字会让你自己和帮助你的人更容易看懂代码。
 
-Java 代码常用两种命名风格：
+Java 代码常用三种命名风格：
 
-- <strong>Camel case（驼峰命名法）</strong>
+- <strong>Lower camel case（小驼峰命名法）</strong>
   ：除第一个单词外，其余每个单词的首字母大写，例如
   `frontLeftDrive`、`currentTemperature` 和 `targetPosition`。
-  大多数变量使用驼峰命名法。
+  大多数变量和函数使用小驼峰命名法。
+- <strong>Pascal case（帕斯卡命名法）</strong>，也叫
+  <strong>upper camel case（大驼峰命名法）</strong>
+  ：包括第一个单词在内，每个单词的首字母都大写，例如 `Elevator` 和 `Turret`。
+  类名和接口名通常使用帕斯卡命名法。
 - <strong>Upper snake case（大写下划线命名法）</strong>
   ：每个字母都大写，单词之间用下划线分隔，例如 `BACK_LEFT_DRIVE` 和
   `GEAR_RATIO`。 这种写法用于 <strong>constants（常量）</strong>
-  ，也就是整个程序共用的固定值，例如齿轮比。
+  ，也就是整个程序共用的固定值，例如传动比。
 
 <Aside type="note" title="Case sensitivity（区分大小写）">
     Java 是 <strong>case-sensitive（区分大小写）</strong>
@@ -117,7 +121,7 @@ Java 代码常用两种命名风格：
 
 ### 分号
 
-在 Java 中，分号（`;`）用来标记一条 <strong>statement（语句）</strong>的结束。语句就是一条指令，就像句号用来结束一个句子。
+在 Java 中，分号（`;`）用来标记一条 <strong>statement（语句）</strong>的结束，就像句号用来结束一个句子。语句就是一条指令。
 Java 不关心 <strong>whitespace（空白）</strong>，例如空格、换行和缩进；空白多一点或少一点，并不会改变代码的作用。
 Java 用分号来区分各条语句，所以漏写分号通常会导致错误。
 
@@ -145,17 +149,17 @@ Java 中的打印语句如下所示：
 
 ```
 
-这会把文本 `hello!` 打印到终端。
+这会把文本 `hello!` 输出到终端。
 `"hello!"` 两侧的引号告诉 Java 把它当作文本，按原样处理。
 如果没有引号，Java 会把 `hello!` 当作代码，并且报错，因为它不是一个有效的变量名或值。
 
 <Aside type="note" title="Did you know?（你知道吗？）">
-    打印 "Hello, World!" 是人们用一门新语言编写第一个程序时的传统。 它可以追溯到
+    输出 "Hello, World!" 是人们用一门新语言编写第一个程序时的传统。 它可以追溯到
     Bell Labs 的 Brian Kernighan 在 1972 年编写的一份教程，并在他与 Dennis
     Ritchie 于 1978 年出版的 C 语言著作中广为人知。 下面的示例里也会出现它。
 </Aside>
 
-要打印变量的值，去掉引号，使用变量名即可：
+要输出变量的值，去掉引号，使用变量名即可：
 
 ```java #printVariable
 
@@ -163,33 +167,33 @@ Java 中的打印语句如下所示：
 
 ### 组合文字和值
 
-当程序打印很多信息时，给每个值加上标签会更清楚。
+当程序输出很多信息时，给每个值加上标签会更清楚。
 可以用 `+` 运算符把一个 `String` 和一个值组合起来，这称为 **字符串拼接**：
 
 ```java #stringConcatenation1
 
 ```
 
-这会打印 `Left Motor Speed 1.0`。
-因为 `speed` 是 `double`，即使我们写成 `1`，打印出来也会带小数点。
+这会输出 `Left Motor Speed 1.0`。
+因为 `speed` 是 `double`，即使我们写成 `1`，输出时也会带小数点。
 注意 `"Left Motor Speed "` 末尾的空格。
-如果没有这个空格，打印结果会是 `Left Motor Speed1.0`。
+如果没有这个空格，输出结果会是 `Left Motor Speed1.0`。
 
 也可以在一条打印语句里组合多个值。
-不运行代码的话，下面这行会打印出什么？
+不运行代码的话，下面这行会输出什么？
 
 ```java #stringConcatenation2
 
 ```
 
 <Aside type="tip" title="Answer（答案）" collapse>
-    会打印 `6 12.5`。因为 `" "` 是一个 `String`，Java
+    会输出 `6 12.5`。因为 `" "` 是一个 `String`，Java
     会把它两侧的值都转成文本，再用一个空格把所有内容连在一起。
 </Aside>
 
 ## Comments（注释）
 
-<strong>Comment（注释）</strong>
+<strong>comment（注释）</strong>
 是写在代码里的笔记，是写给人看的，不是写给计算机的。
 注释用来说明为什么要写这段代码，既给你的队友看，也给几周后的你自己看。
 编译器会忽略注释，因此也可以把代码变成注释，让它不再运行。
@@ -256,19 +260,24 @@ Java 中的注释有两种：单行注释和多行注释。
     会介绍这些步骤。
 </Aside>
 
-## Java 基础练习
+## Java基础练习
 
 <Aside type="caution" title="做练习前先阅读">
-    阶段 0 的练习必须在 WPILib VS Code 中打开才能运行。如果还没有安装 WPILib VS
-    Code，请按照[开发必备工具](/learning-course/getting-started/required-tools)中的说明操作。
+    阶段 0 的练习必须在 **2027 WPILib VS Code** 中打开才能运行。如果还没有安装
+    **2027 WPILib VS Code**，请按照[开发必备工具](/learning-course/getting-started/required-tools)中的说明操作。
+
+    在 macOS 上，VS Code 的图标没有改成 WPILib 图标，名称仍然显示为 Visual Studio Code。
+    [VS Code 概述](/learning-course/getting-started/vscode-overview/)中也提到了这一点。
+    因此，开始之前，请确认你使用的是 **2027 WPILib VS Code**。
+
 </Aside>
 
 <Aside type="exercise" title="Exercise（练习）">
   ### 任务 1：准备工作
 
-如果还没有做，请先 Fork（派生仓库），再 Clone（克隆）[Stage 0 Template](https://github.com/frcsoftware/Stage0-Template)。
+如果还没有做，请先 fork（派生仓库），再 clone（克隆）[Stage 0 Template](https://github.com/frcsoftware/Stage0-Template)。
 
-如果需要设置 repository（仓库）方面的帮助，请阅读[派生仓库与克隆仓库指南](/learning-course/getting-started/forking-and-cloning/)。
+如果在设置 repository（仓库）时需要帮助，请阅读[派生仓库与克隆仓库指南](/learning-course/getting-started/forking-and-cloning/)。
 
 ### 任务 2：练习
 

@@ -13,7 +13,7 @@ import com.revrobotics.spark.SparkMax;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.simulation.DifferentialDrivetrainSim;
 import org.wpilib.simulation.OnboardIMUSim;
 import org.wpilib.telemetry.Telemetry;
@@ -31,7 +31,7 @@ public class DrivetrainSim {
 
   private final DifferentialDrivetrainSim m_driveSim =
       new DifferentialDrivetrainSim(
-          DCMotor.getNEO(2), // 2 NEO motors on each side of the drivetrain.
+          DCMotor.getNeo(2), // 2 NEO motors on each side of the drivetrain.
           kGearRatio,
           2.1, // MOI of 2.1 kg m^2 (from CAD model).
           26.5, // Mass of the robot is 26.5 kg.
@@ -47,8 +47,8 @@ public class DrivetrainSim {
     this.leftSpark = leftSpark;
     this.rightSpark = rightSpark;
 
-    this.leftSparkSim = new SparkMaxSim(leftSpark, DCMotor.getNEO(2));
-    this.rightSparkSim = new SparkMaxSim(rightSpark, DCMotor.getNEO(2));
+    this.leftSparkSim = new SparkMaxSim(leftSpark, DCMotor.getNeo(2));
+    this.rightSparkSim = new SparkMaxSim(rightSpark, DCMotor.getNeo(2));
 
     this.leftEncoderSim = leftSparkSim.getRelativeEncoderSim();
     this.rightEncoderSim = rightSparkSim.getRelativeEncoderSim();
@@ -67,14 +67,16 @@ public class DrivetrainSim {
     OnboardIMUSim.setYaw(m_driveSim.getHeading().getRadians());
 
     leftEncoderSim.setPosition(
-        Units.radiansToRotations(m_driveSim.getLeftPosition() / kWheelRadiusMeters * kGearRatio));
+        UnitConversions.radiansToRotations(
+            m_driveSim.getLeftPosition() / kWheelRadiusMeters * kGearRatio));
     leftEncoderSim.setVelocity(
-        Units.radiansPerSecondToRotationsPerMinute(
+        UnitConversions.radiansPerSecondToRotationsPerMinute(
             m_driveSim.getLeftVelocity() / kWheelRadiusMeters * kGearRatio));
     rightEncoderSim.setPosition(
-        Units.radiansToRotations(m_driveSim.getRightPosition() / kWheelRadiusMeters * kGearRatio));
+        UnitConversions.radiansToRotations(
+            m_driveSim.getRightPosition() / kWheelRadiusMeters * kGearRatio));
     rightEncoderSim.setVelocity(
-        Units.radiansPerSecondToRotationsPerMinute(
+        UnitConversions.radiansPerSecondToRotationsPerMinute(
             m_driveSim.getRightVelocity() / kWheelRadiusMeters * kGearRatio));
 
     table.log("Pose", m_driveSim.getPose(), Pose2d.struct);

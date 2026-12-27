@@ -27,7 +27,7 @@ public class SingleFlywheelSim {
   private final double gearRatio = 1.0;
   private final FlywheelSim flywheelSim =
       new FlywheelSim(
-          Models.flywheelFromPhysicalConstants(DCMotor.getKrakenX60(1), 0.001, gearRatio),
+          Models.angularVelocityFromPhysicalConstants(DCMotor.getKrakenX60(1), 0.001, gearRatio),
           DCMotor.getKrakenX60(1));
 
   private final TelemetryTable table;

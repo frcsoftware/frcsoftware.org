@@ -29,7 +29,6 @@ import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.util.Units;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryTable;
-import org.wpilib.tunable.Tunables;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 
@@ -72,7 +71,9 @@ public class Drivetrain implements Mechanism {
 
   // [/checkin]
   private final TelemetryTable table = Telemetry.getTable("Drive");
+  // [driveDistTable]
   private final TelemetryTable driveDistanceTable = table.getTable("Drive Distance");
+  // [/driveDistTable]
   private final TelemetryTable turnTable = table.getTable("Turn in Place");
 
   // [checkinHalf]
@@ -146,10 +147,12 @@ public class Drivetrain implements Mechanism {
             double effort = driveDistanceController.calculate(currentDistance);
             differentialDrive.arcadeDrive(effort, 0);
             // [/effort]
+            // [driveDistTableAll]
             driveDistanceTable.log("Target", Meters.of(targetDistance));
             driveDistanceTable.log("Current", Meters.of(currentDistance));
             driveDistanceTable.log("Error", Meters.of(driveDistanceController.getError()));
             driveDistanceTable.log("Effort", effort);
+            // [/driveDistTableAll]
 
             coroutine.yield();
           }

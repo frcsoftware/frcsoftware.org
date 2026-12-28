@@ -122,18 +122,13 @@ public class Drivetrain implements Mechanism {
         .named("Drive");
   }
 
-
   public Command driveDistance(double distanceMeters) {
     return run(coroutine -> {
-        
           double startingDistance = (getLeftDistance() + getRightDistance()) / 2;
           double targetDistance = startingDistance + distanceMeters;
-      
 
-     
           driveDistanceController.setSetpoint(targetDistance);
           driveDistanceController.reset();
-     
 
           while (!driveDistanceController.atSetpoint()) {
             double currentDistance = (getLeftDistance() + getRightDistance()) / 2;
@@ -240,4 +235,3 @@ public class Drivetrain implements Mechanism {
   // [/setPose]
 }
   // [/checkinEncoders]
-  

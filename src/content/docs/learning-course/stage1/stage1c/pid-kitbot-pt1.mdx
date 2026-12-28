@@ -33,13 +33,19 @@ These will be tuned later.
 
 <Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
     <TabItem label="CTRE">
-        ```java {ctreRobot}#pidController
+    {/* rli:ignore */}
+        ```java 
+        private final PIDController driveDistanceController = new PIDController(0, 0, 0);
+        private final PIDController headingController = new PIDController(0, 0, 0);
 
         ```
     </TabItem>
 
     <TabItem label="REV">
-        ```java {revRobot}#pidController
+    {/* rli:ignore */}
+        ```java
+        private final PIDController driveDistanceController = new PIDController(0, 0, 0);
+        private final PIDController headingController = new PIDController(0, 0, 0);
 
         ```
     </TabItem>

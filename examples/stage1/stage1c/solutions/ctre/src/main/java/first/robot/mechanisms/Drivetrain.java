@@ -56,10 +56,9 @@ public class Drivetrain implements Mechanism {
   private static final double GEAR_RATIO = 10.71;
   // [/gearRatio]
 
-  // [pidController]
-  private final PIDController driveDistanceController = new PIDController(0, 0, 0);
-  private final PIDController headingController = new PIDController(0, 0, 0);
-  // [/pidController]
+  private final PIDController driveDistanceController = new PIDController(4, 0, 0.5);
+  private final PIDController headingController = new PIDController(1.5, 0, 0.1);
+
   // [sensors]
   private final StatusSignal<Angle> leftDistanceSignal = leftLeader.getPosition();
   private final StatusSignal<Angle> rightDistanceSignal = rightLeader.getPosition();
@@ -159,8 +158,6 @@ public class Drivetrain implements Mechanism {
         })
         .named("Drive Distance " + distanceMeters + "m");
   }
-
-  // [/driveDistanceCheckup]
 
   // [checkinTurnInPlace1]
   public Command turnInPlace(Rotation2d target) {

@@ -1,0 +1,130 @@
+---
+title: Telemetry Intro
+description: An overview of logging robot data with WPILib Telemetry
+codeRegionSources:
+    drivetrain: stage1/stage1c/snippets/src/main/java/sources/PIDKitbotCTRE.java
+    drivetrainSim: stage1/stage1c/snippets/src/main/java/sources/DrivetrainSim.java
+---
+
+Imagine your robot runs autonomous during a match, drives forward, and suddenly drifts off to the left.
+Now you're back in the pits trying to figure out why.
+In Stage 0, you used `System.out.println()` to check what your code was doing.
+That works when a program runs once and exits, but a robot runs its main loop 50 times every second.
+
+If you print half a dozen sensor readings on every loop, the console fills up with thousands of lines before your robot even finishes crossing the starting line.
+Even if you catch the right line, a wall of numbers can't easily show you whether a wheel slipped, a motor stalled, or a sensor oscillated past its target.
+
+**Telemetry** solves this by recording robot data as named, timestamped entries instead of dumping text to the console.
+You can watch those entries live while driving, plot them on a graph over time, and open the saved log file later to replay a match or simulation run.
+WPILib provides the `Telemetry` API to handle this for you.
+
+<Aside type="tip">
+    The simulation classes in the Stage 1A, 1B, and 1C templates used the
+    Telemetry API to log and display all of the simulated data! You can look at
+    those classes if you ever need a refresher on how to use it.
+</Aside>
+
+In its simplest form, you can log a single value right from anywhere in your code with `Telemetry.log(name, value)`:
+
+{/* rli:ignore */}
+
+```java
+Telemetry.log("name", value);
+```
+
+That entry shows up at `/Telemetry/name` in NetworkTables and in AdvantageScope.
+
+<Aside type="note">
+    `System.out.println()` is still useful for rare, one-off messages like
+    startup checks or error alerts. Use telemetry for values that change
+    continuously or help you understand how a mechanism behaved.
+</Aside>
+
+## Organizing Data with `TelemetryTable`
+
+Before logging lots of data, you need somewhere to organize it.
+Calling `Telemetry.log(...)` for every reading from the entire robot dumps them all into one flat list, which gets messy once you have a drivetrain, an intake, a feeder, and a shooter all reporting data at once.
+
+Instead, WPILib lets you group related entries into a `TelemetryTable`.
+Here is how we create one for the drivetrain:
+
+```java {drivetrain}#telemetryTable
+
+```
+
+All entries logged to `table` appear under `/Telemetry/Drive` in NetworkTables and in AdvantageScope.
+To use these classes, import them from `org.wpilib.telemetry`:
+
+{/* rli:ignore */}
+
+```java
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryTable;
+```
+
+### Subtables
+
+One mechanism often tracks several separate things.
+For example, the drivetrain tracks both the left and right motor controllers.
+
+In the simulation template, we used `TelemetryTable.getTable` to create _subtables_ of the main `Drive` table for both sides:
+
+```java {drivetrainSim}#subtables
+
+```
+
+This builds a tree:
+
+- `/Telemetry/Drive` holds general drivetrain state like wheel distances, velocities, and heading.
+- `/Telemetry/Drive/LeftMotor` holds the voltage and current data from just the left motor.
+- `/Telemetry/Drive/LeftMotor` holds the voltage eand current data from just the right motor.
+
+When you open AdvantageScope later, you can expand just the table you care about instead of scrolling past dozens of unrelated values.
+You already saw this in Stage 1A and Stage 1B, where `DrivetrainSim` created `LeftMotor` and `RightMotor` subtables inside `/Telemetry/Drivetrain` to keep each side's velocity, voltage, and current separate from the chassis data.
+
+## Logging Values
+
+Once you have a table, call `.log(key, value)` to record an entry.
+The first argument is the name that shows up in AdvantageScope, and the second is the value you want to log.
+
+Let's look at how the kitbot drivetrain logs its sensors and active commands:
+
+```java {drivetrain}#telemetryLog
+
+```
+
+Notice that these six lines log a few different types of data.
+
+First, the distances and velocities are wrapped with `Meters.of(...)` and `MetersPerSecond.of(...)`.
+These helpers come from `import static org.wpilib.units.Units.*;` and attach the unit right to the logged value.
+That way, when you look at a log a week later, you don't have to guess whether `Left Distance` is in inches or meters, or whether a velocity is in feet per second or meters per second.
+
+Second, `getHeading()` returns a `Rotation2d`, which is serializable as a struct.
+Struct-serializable types have **schemas** that WPILib uses to encode (serialize) the value, and then AdvantageScope uses the same schema to decode (deserialize) the value for display.
+Many WPILib types have struct schemas to make logging them easier.
+
+Third, you can log plain values like `double`, `int`, `boolean`, and `String`, as well as arrays of those primitives and structs.
+The last line above logs an array of the names of every command currently running on the drivetrain, which makes it much easier to tell why a mechanism moved when you're debugging.
+
+## Viewing Telemetry in AdvantageScope
+
+From Stage 1A, you already know how to open AdvantageScope and connect it to the simulation.
+If you need a refresher, check back on [Drivetrain Simulation](/learning-course/stage1/stage1a/drivetrain-sim/).
+
+Once AdvantageScope is connected, expand `/Telemetry` in the sidebar.
+Right alongside the simulation tables you already know from Stage 1A and Stage 1B (`Drivetrain`, `IntakeLauncher`, `Feeder`, and `FuelSim`), you'll see a table for every mechanism where you call `Telemetry.getTable(...)`, including `/Telemetry/Drive` once you finish the next exercise.
+
+From there, drag entries into whichever tab fits what you're trying to see:
+
+- For numbers like `Left Distance` or `Left Velocity`, open a **Line Graph** tab and drag them onto the left or right axis.
+- For the robot's field position, expand `/Telemetry/Drivetrain` and drag `Pose` onto a **2D Field** or **3D Field** tab.
+- For text or arrays like `Active Commands`, drag them into a **Table** tab or the discrete section of a **Line Graph**.
+
+<ContentFigure
+    width="650px"
+    alt="AdvantageScope Line Graph tab showing plotted telemetry data"
+    src="/learning-course/stage1/stage1c/graph.webp"
+/>
+
+Being able to see sensor readings update live makes it much easier to catch wiring, unit, or sign mistakes before you add PID.
+In the next exercise, you will add the drivetrain sensors and telemetry logging to `Drivetrain.java` and watch them update in simulation.

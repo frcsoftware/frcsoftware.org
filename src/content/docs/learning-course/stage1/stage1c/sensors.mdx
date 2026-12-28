@@ -2,8 +2,8 @@
 title: Sensors
 description: An overview of sensors and how to program them
 codeRegionSources:
-    ctreRobot: stage1/stage1c/snippets/src/main/java/sources/PIDKitbotCTRE.java
-    revRobot: stage1/stage1c/snippets/src/main/java/sources/PIDKitbotREV.java
+    ctreRobot: stage1/stage1c/solutions/ctre/src/main/java/first/robot/mechanisms/Drivetrain.java
+    revRobot: stage1/stage1c/solutions/rev/src/main/java/first/robot/mechanisms/Drivetrain.java
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
@@ -106,7 +106,7 @@ The gearboxes have to be represented in the drivetrain code so we can accurately
 
 <Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
     <TabItem label="CTRE">
-    The `GEAR_RATIO` double can be added under the `WHEEL_CIRCUMFERENCE` variable.
+    The `GEAR_RATIO` double can be added under the `WHEEL_RADIUS` variable.
 
          ```java {ctreRobot}#gearRatio
 

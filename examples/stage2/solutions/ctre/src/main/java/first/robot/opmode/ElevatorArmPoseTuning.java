@@ -49,8 +49,8 @@ public class ElevatorArmPoseTuning extends PeriodicOpMode {
                     (coroutine) -> {
                       coroutine.fork(
                           superstructure.setPosition(
-                              Meters.of(Math.clamp(elevatorPositionTunable.get(), -0, 1.347)),
-                              Rotations.of(Math.clamp(armPositionTunable.get(), -1.5, 0))));
+                              Meters.of(elevatorPositionTunable.get()),
+                              Rotations.of(armPositionTunable.get())));
                     })
                 .named("Set Superstructure Position from Tunables"));
 

@@ -1,0 +1,140 @@
+---
+title: Contributing Translations
+description: Guide to translating pages and adding new languages to FRCSoftware.org.
+---
+
+If you want to help translate FRCSoftware.org, check open issues or [open a new issue](https://github.com/frcsoftware/frcsoftware.org/issues/new) on GitHub first so nobody duplicates your work.
+You can also ask in the [development Discord](/discord).
+
+If you haven't contributed to the repository before, follow [Methods of Contributing](/contribution/methodsofcontributing/) to set up Git, fork and clone the repository, run a local preview with `pnpm dev`, and open a pull request.
+
+## Translating Pages For an Existing Language
+
+Translated pages go in `src/content/docs/<locale>/` using the same file paths as the English pages in `src/content/docs/`.
+For example, the Simplified Chinese version of `src/content/docs/best-practices/git-usage.mdx` is `src/content/docs/zh-cn/best-practices/git-usage.mdx`.
+
+We recommend translating pages in chunks instead of all at once.
+
+<Aside type="tip">
+Keep internal links written the same way as the English page (like `/best-practices/git-usage/`), without adding the locale prefix.
+The site adds the locale prefix automatically when it builds, including inside `HomeCard` and `CourseSection`.
+
+</Aside>
+
+Keep these details in mind while translating:
+
+- Keep code region references like ` ```java path/to/file#regionName ` and frontmatter `codeRegionSources` the same as the English page.
+  If a translated copy of that file exists in `examples/<locale>/`, the site uses it; otherwise it uses the file in `examples/`.
+- `ContentFigure`, `Aside`, `Slides`, `LinkButton`, and `Glossary` are imported automatically in `.mdx` files.
+  For `Aside` boxes, you can either pass a translated `title="..."` prop or let it use the locale's strings from `src/content/i18n/`.
+- Inline code blocks that don't pull from `examples/` need `{/* rli:ignore */}` on the line before them.
+- Put every sentence on its own line.
+  ESLint checks this in locale folders too.
+
+## Adding a New Language
+
+To add a new language, follow these steps:
+
+### 1. Register the Locale
+
+Add your language to `configuredLocales` in `src/config/locales.ts`.
+Use a lowercase directory key (Starlight converts route IDs to lowercase, so region codes like `zh-cn` need to be lowercase), the language's name for `label`, and a BCP-47 tag for `lang`.
+
+{/* rli:ignore */}
+
+```ts
+const configuredLocales: Record<string, LocaleConfig> = {
+    root: { label: 'English', lang: defaultLang },
+    'zh-cn': { label: '简体中文', lang: 'zh-CN' },
+    // es: { label: 'Español', lang: 'es' },
+};
+```
+
+### 2. Create the Docs Folder
+
+Make a `src/content/docs/<locale>/` folder and add translated `.mdx` files at the same paths as the English ones.
+You can start with `index.mdx` and a few pages; anything you haven't translated yet falls back to English.
+
+### 3. Translate UI Strings
+
+Create `src/content/i18n/<lang>.json` using the BCP-47 `lang` tag as the filename (for example `zh-CN.json`, not `zh-cn.json`).
+Copy the keys from `src/content/i18n/en.json` and translate the values.
+You can also translate Starlight's built-in UI strings like `search.label` or `i18n.untranslatedContent`.
+Check `src/content/i18n/zh-CN.json` to see all of the keys we override.
+
+<Aside type="note">
+Leave placeholders like `{link}` in `banner.development` and `{number}` in `slides.goTo` alone.
+The header splits `banner.development` on `{link}` so each language can put the link where it fits in the sentence.
+
+</Aside>
+
+### 4. Translate the Sidebar
+
+In `src/config/sidebarConfig.ts`, add a `translations` map keyed by the BCP-47 `lang` tag to each topic, group, and page.
+
+{/* rli:ignore */}
+
+```ts
+{
+    label: 'Overview',
+    translations: { 'zh-CN': '概览' },
+    slug: 'contribution',
+}
+```
+
+### 5. Translate the Glossary (Optional)
+
+To translate the glossary, create `src/data/glossary.<locale>.yaml` using the lowercase directory key (for example `glossary.zh-cn.yaml`).
+
+{/* rli:ignore */}
+
+```yaml
+Repository:
+    term: 仓库
+    definition: 用于存放代码及相关资源的位置。
+```
+
+Every key has to match an exact term from `src/data/glossary.yaml` or the build will fail.
+You can leave out any field or term you haven't translated yet, and it'll fall back to English:
+
+- `term` is the word matched in text and shown on the glossary page.
+- `definition` is the translated definition.
+- `caseSensitive` overrides the English casing setting when matching.
+- `matchEnglish` defaults to `true`, so both the English and translated terms get matched on translated pages.
+  Set it to `false` if the English letters happen to spell a normal word in that language.
+
+On your glossary page (`src/content/docs/<locale>/resources/glossary.mdx`), pass the BCP-47 tag to `GlossaryList` so it doesn't show the English list:
+
+{/* rli:ignore */}
+
+```mdx
+import GlossaryList from '@components/GlossaryList.astro';
+
+<GlossaryList lang="zh-CN" />
+```
+
+### 6. Translate Code Examples (Optional)
+
+If you want translated comments or strings in code snippets, copy the file to the same path under `examples/<locale>/`.
+Keep the `[regionName]` and `[/regionName]` markers the same.
+Both `remark-code-region` and `scripts/validate-regions.ts` check `examples/<locale>/` first and fall back to `examples/`.
+
+## Running Checks
+
+Before opening a pull request, run the formatter, lint checks, and build:
+
+{/* rli:ignore */}
+
+```bash
+pnpm format
+pnpm lint
+pnpm format:check
+pnpm build
+```
+
+`pnpm lint` skips Vale on translated folders since its rules and dictionary are for English.
+ESLint still checks `.mdx` files in translated folders for sentence-per-line formatting.
+
+## Contributors List
+
+Feel free to add yourself to the Translations section on the [Website Contributors](/contribution/contributors/) page in your PR or in a follow-up.

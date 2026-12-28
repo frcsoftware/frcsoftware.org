@@ -1,0 +1,48 @@
+---
+title: '阶段 1B：基于命令的编程入门'
+description: 面向教师的阶段 1B 概览
+---
+
+阶段 1B 介绍基于命令的编程。
+学生将把阶段 1A 的 Kitbot 代码重构为 `Command`、`Trigger` 和 `Mechanism`，学习代码结构和基于供给器的输入，并利用 IMU 反馈编写基本的自动程序。
+
+## Commands v3 与 2027 框架
+
+本阶段使用 Commands v3，它的语法与 Commands v2（2020 至 2026 年间主流的命令框架）不同。
+Commands v3 使用基于协程的命令体，而不是把 `Commands.run()` 和 `Commands.runOnce()` 代码块串联起来。
+
+因此，强烈建议教师先自己完成阶段 1B，再教给学生。
+
+学生和教师还应该查阅 Commands v3 的 [API 文档](https://github.wpilib.org/allwpilib/docs/beta/java/wpilib.command3/org/wpilib/command3/package-summary.html)和 [WPILib 文档](https://docs.wpilib.org/en/latest/docs/software/commandbased/commands-v3/index.html)，了解更多信息。
+
+## 仍然是 Kitbot
+
+练习沿用阶段 1A 的 Kitbot 硬件、电机和模板。
+要向学生强调，实体机器人并没有改变；本阶段的目标是学习软件架构。
+
+## 学习目标
+
+完成阶段 1B 后，学生应该能够：
+
+- 说明 `Command`、`Trigger`、`Mechanism` 和 `Scheduler` 各自的作用。
+- 把硬件封装在 `Mechanism` 类中，由这些类对外提供命令，并定义默认命令。
+- 使用 `Trigger` 以及用于实时输入的 `DoubleSupplier`，把控制器的按键和摇杆轴绑定到命令。
+- 使用顺序执行、超时和条件来组合命令。
+- 实现简单的自动程序，包括利用 IMU 反馈转向某个角度。
+
+## 需要留意的常见问题
+
+- 需要在按住期间持续运行（`whileTrue`）时，却使用了 `onTrue`（只触发一次）。
+- 没有为机构设置默认命令，导致电机保持最后一次收到的指令值。
+- 在 `Robot.java` 中漏掉 `mechanism.periodic()` 或底盘驱动系统仿真的调用。
+- 在机构的方法中直接调用硬件，而不是返回一个 `Command`。
+- 混淆等待子命令完成（`coroutine.await(Command)`）和延时执行（`coroutine.wait(Time)`）。
+- 在构造函数中而不是在 `start()` 中调度命令，或者留下了 `MyAuto.java` 这类多余的模板文件。
+
+## 成功教学的建议
+
+- **先讲模型，再讲语法**：在编写代码之前，先讲清命令、触发器和机构之间的关系。
+- **把阶段 1A 的代码放在手边**：参考之前可以正常工作的配置，把注意力放在架构重构上。
+- **用打印语句调试**：在课程的这个阶段，引导学生使用 `System.out.println` 进行简单的日志记录。
+  阶段 1C 会介绍 `Telemetry` API，强烈建议用它代替基本的打印语句。
+- **循序渐进地使用提示**：鼓励学生先尝试完成练习，再展开提示框和代码片段。

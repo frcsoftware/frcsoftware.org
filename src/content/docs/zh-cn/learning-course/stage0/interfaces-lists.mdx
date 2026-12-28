@@ -15,12 +15,12 @@ import { FileTree } from '@astrojs/starlight/components';
 在前面的课程中，我们编写了 `Point` 和 `RobotTracker` 这样的类，用来表示程序中的事物。
 本节课我们将学习 <strong>interfaces（接口）</strong>。接口用来描述一个类能做什么，而不规定具体实现方式。
 还要学习 <strong>generics（泛型）</strong>，让同一段代码可以用于不止一种类型。
-以及 <strong>List</strong> 接口，它比数组更灵活。
+最后学习 **`List`** 接口，它比数组更灵活。
 
 ## 为什么使用接口？
 
 假设机器人需要在 autonomous（自动模式）期间测量自己与墙壁的距离。
-某一年，队伍可能使用超声波传感器；下一年，可能换成激光测距传感器。
+某一年，队伍可能使用超声波传感器；下一年，可能换成 LiDAR（激光雷达）传感器。
 两者都测量距离，但它们是不同的硬件，由不同的代码控制。
 
 如果机器人的其余代码只能配合某一个具体的传感器类工作，更换硬件就意味着重写所有使用它的代码。
@@ -66,7 +66,7 @@ import { FileTree } from '@astrojs/starlight/components';
 
 ```
 
-如果队伍在下个赛季更换传感器，这个方法完全不需要修改，因为它只依赖 `DistanceSensor` 接口。
+如果队伍在下个赛季更换传感器，这个方法完全不需要修改。
 
 ## 泛型方法
 
@@ -105,10 +105,10 @@ import { FileTree } from '@astrojs/starlight/components';
 
 ## 包与导入
 
-到目前为止，我们编写的每个类都没有制定包，所以各个类之间可以直接使用，完全不需要 `import` 语句。
+到目前为止，我们编写的每个类都没有指定包，所以各个类之间可以直接使用，完全不需要 `import` 语句。
 不过，大多数真实项目会把许多类组织到不同目录中，
 因此我们需要一种方式，告诉 Java 去哪里找到这些类，以及它们依赖的类。
-Java Development Kit（Java 开发工具包，JDK）内置的类、WPILib 等第三方库中的类，
+Java Development Kit (JDK)（Java 开发工具包）内置的类、WPILib 等第三方库中的类，
 以及你自己的机器人项目中的类，都被组织成 <strong>packages（包）</strong>：包就是一组相关类的命名集合。
 
 包名与类所在的目录对应，用 `.` 代替斜杠。
@@ -172,8 +172,8 @@ package first.robot.subsystems;
 
 ```
 
-<Aside type="caution" title="使用 `size()`，而不是 `length`">
-    `List` 的元素个数用方法 `size()` 读取，而不是数组中见过的成员变量`length`。
+<Aside type="caution" title="使用 size()，而不是 length">
+    `List` 的元素个数用方法 `size()` 读取，而不是数组中见过的成员变量 `length`。
 </Aside>
 
 如果一开始就知道每一个元素，例如上一课里那条固定的自动路径，`List.of` 可以用一行代码创建包含这些元素的 `List`：
@@ -184,7 +184,7 @@ package first.robot.subsystems;
 
 `List.of` 返回一个 `List<Point>`，但不会告诉你是哪个类实现了它。
 它返回的对象并不是 `ArrayList`。
-这里它是 `ImmutableCollections$ListN`。这是 JDK 内部的一个类，类名不需要自己输入。
+这里它是 `ImmutableCollections$ListN`。这是深藏在 JDK 内部的一个类，名字长到没人想手动输入。
 这样是可以的，因为我们只通过 `List` 接口使用它，就像 `isTooClose` 只使用 `DistanceSensor` 接口一样。
 
 ### `List` 的可变性
@@ -198,7 +198,7 @@ package first.robot.subsystems;
   它的元素在创建时就固定了，对它调用 `add` 或 `remove` 会抛出 `UnsupportedOperationException`。
 
 编译器无法区分这两者，因为它们都被声明为 `List`。
-只有程序运行、`add` 抛出异常时，才会出现这个错误。
+只有程序运行、`add` 抛出异常时，你才会发现这个问题。
 
 不能把 immutable（不可变）列表变成 mutable（可变）列表，但可以基于它创建一份可变副本。
 把已有的列表传给 `new ArrayList<>(...)`，就能生成一个初始元素和原列表完全一致的新 `ArrayList`：
@@ -207,12 +207,12 @@ package first.robot.subsystems;
 
 ```
 
-`editablePath` 是和 `autoPath` 两个相互独立的对象，往 `editablePath` 里新增路径点，不会改变 `autoPath`。
+`editablePath` 和 `autoPath` 是两个相互独立的对象，所以往 `editablePath` 里新增路径点不会改变 `autoPath`。
 
 ## 给 `RobotTracker` 增加历史记录功能
 
-[上一课](/learning-course/stage0/classes-methods/)中的 `RobotTracker` 会跟踪机器人的当前位置，但无法记录走过的轨迹。
-。现在我们借助 `List<Point>`，让它记录机器人到访过的每一个坐标，而不只是当前位置：
+[前面的课程](/learning-course/stage0/classes-methods/)中的 `RobotTracker` 会跟踪机器人的当前位置，但无法记录走过的轨迹。
+现在我们借助 `List<Point>`，让它记录机器人到访过的每一个坐标，而不只是当前位置：
 
 ```java {tracker}#robotHistoryTrackerClass
 

@@ -16,8 +16,6 @@ import first.robot.simulation.SingleFlywheelSim;
 import org.wpilib.drive.DifferentialDrive;
 import org.wpilib.framework.OpModeRobot;
 import org.wpilib.hardware.bus.CANPort;
-import org.wpilib.hardware.imu.OnboardIMU;
-import org.wpilib.hardware.imu.OnboardIMU.MountOrientation;
 
 // [FullRobot]
 // [RobotWithSimPart1]
@@ -45,9 +43,6 @@ public class Robot extends OpModeRobot {
       new DifferentialDrive(leftLeader::setThrottle, rightLeader::setThrottle);
   // [/DrivetrainInstance]
 
-  // [IMU]
-  private final OnboardIMU imu = new OnboardIMU(MountOrientation.FLAT);
-  // [/IMU]
   // [/RobotTop]
 
   // [DrivetrainSim]

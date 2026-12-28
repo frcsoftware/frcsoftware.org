@@ -101,20 +101,20 @@ CAN Bus refers to which of the 5 Systemcore CAN ports, or which CANivore, the de
 CAN ID is an integer that each CAN device is configured to have.
 All devices on a given CAN Bus must have a unique ID.
 Using the combination of CAN Bus and CAN ID Systemcore can give commands to the correct motor controller.
-WPILib has a CANPort enum.
+WPILib has a `CANPort` `enum`.
 
 <Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
     <TabItem label = "CTRE">
-        CTRE uses a `CANBus` object that is constructed using a `CANPort` value to specify which of Systemcore's CANBuses the device is connected to.
+        CTRE uses a `CANBus` object that is constructed using a `CANPort` value to specify which of Systemcore's CAN buses the device is connected to.
 
     </TabItem>
     <TabItem label = "REV">
-        REV uses `CANPort` to specify which of Systemcore's CANBuses the device is connected to.
+        REV uses `CANPort` to specify which of Systemcore's CAN buses the device is connected to.
 
  </TabItem>
 
 </Tabs>
-Only `CAN_S0` through `CAN_S4` will ever be used since Systemcore only has five CAN Busses.
+Only `CAN_S0` through `CAN_S4` will ever be used since Systemcore only has five CAN buses.
 
 For this exercise the motor controllers will have the IDs:
 
@@ -321,35 +321,6 @@ This allows the `DifferentialDrive` instance to call the provided motors control
     The `DifferentialDrive` instance only needs to be provided with the Lead
     motor controller's `setThrottle()` functions since the Follower motors will
     automatically follow.
-</Aside>
-
-# IMU
-
-An IMU, Inertial Measurement Unit, is a sensor that allows the robot to accurately track its 3D rotation (roll, pitch, and yaw) as it moves around the field.
-While there are several vendors that sell very accurate IMUs, this stage will make use of Systemcore's built in IMU.
-An instance of Systemcore's IMU should be created beneath the `differentialDrive`.
-
-<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
-    <TabItem label="CTRE">
-
-        ```java {ctreRobot}#IMU
-        ```
-
-    </TabItem>
-    <TabItem label="REV">
-
-        ```java {revRobot}#IMU
-        ```
-
-    </TabItem>
-
-</Tabs>
-
-<Aside type="note">
-    While IMUs are accurate they can only measure rotation relative to the
-    initial orientation of the robot when powered on. Therefore, to make full
-    use of an IMU the robot must either start in a known orientation or receive
-    its initial orientation through a vision system.
 </Aside>
 
 # Check Up

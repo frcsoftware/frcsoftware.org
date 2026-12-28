@@ -5,6 +5,7 @@ import {
     copyFileSync,
     existsSync,
     mkdirSync,
+    rmSync,
 } from 'fs';
 import { resolve } from 'path';
 import { fileURLToPath } from 'url';
@@ -20,6 +21,10 @@ const AFF_PATH = resolve(DICT_DIR, 'en_US.aff');
 
 const ACCEPT_WORDS_PATH = resolve(ROOT, 'vale-accept-words.txt');
 const SPELLING_RULE_PATH = resolve(ROOT, 'scripts/vale-spelling-rule.yml');
+const STAGE_CAPITALIZATION_RULE_PATH = resolve(
+    ROOT,
+    'scripts/vale-stage-capitalization-rule.yml',
+);
 
 const VOCABS_DIR = resolve(ROOT, '.styles/config/vocabularies');
 const STYLE_DIR = resolve(ROOT, '.styles/Frcsoftware');
@@ -172,4 +177,10 @@ for (const lang of glossaryLangs) {
 }
 
 mkdirSync(STYLE_DIR, { recursive: true });
+
+rmSync(resolve(STYLE_DIR, 'Banned.yml'), { force: true });
 copyFileSync(SPELLING_RULE_PATH, resolve(STYLE_DIR, 'Spelling.yml'));
+copyFileSync(
+    STAGE_CAPITALIZATION_RULE_PATH,
+    resolve(STYLE_DIR, 'StageCapitalization.yml'),
+);

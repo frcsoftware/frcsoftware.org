@@ -17,7 +17,7 @@ import rehypeTargetBlank from './src/plugins/rehype-external-links';
 // Pages that belong to no sidebar topic. starlight-sidebar-topics matches these
 // against the route id, which carries the locale prefix, so each needs a
 // per-locale variant or the build fails on the localized copy of the page.
-const topicLessPaths = ['/', '/test-content-figure'];
+const topicLessPaths = ['/'];
 const excludedFromTopics = topicLessPaths.flatMap((path) => [
     path,
     ...localeDirs.map((dir) => (path === '/' ? `/${dir}` : `/${dir}${path}`)),
@@ -100,6 +100,7 @@ export default defineConfig({
                 }),
                 // untranslated pages are fallbacks and we don't want to error if a translation isn't complete yet
                 starlightLinksValidator({
+                    sameSitePolicy: 'validate',
                     errorOnFallbackPages: false,
                     // exclude the discord link since it's created in cloudflare
                     exclude: ['/discord'],

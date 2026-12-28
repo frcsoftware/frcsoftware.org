@@ -1,5 +1,10 @@
 // localization configuration; all locales must live here
 
+type LocaleConfig = {
+    label: string;
+    lang: string;
+};
+
 /** BCP-47 tag of the content that lives at unprefixed URLs. */
 export const defaultLang = 'en';
 
@@ -7,7 +12,7 @@ export const defaultLang = 'en';
 // adding an entry here. The directory name must match the locale key; `lang`
 // is the BCP-47 tag written to the page. Starlight lowercases route IDs, so
 // region-tagged locales should use a lowercase key such as `zh-cn`.
-const configuredLocales: Record<string, { label: string; lang: string }> = {
+const configuredLocales: Record<string, LocaleConfig> = {
     root: { label: 'English', lang: defaultLang },
     'zh-cn': { label: '简体中文', lang: 'zh-CN' },
 };

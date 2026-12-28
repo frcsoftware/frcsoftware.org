@@ -1,0 +1,6 @@
+extends: existence
+message: "Write stage names as 'Stage 2', and 'Stage 2A'."
+level: error
+scope: raw
+raw:
+    - "\\b(?!(?:Stage\\s+\\d+(?:[A-Z])?)\\b)(?i:stage)\\s+\\d+[A-Za-z]?\\b"

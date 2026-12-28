@@ -13,7 +13,6 @@ import com.revrobotics.spark.SparkLowLevel;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
-import first.robot.Robot;
 import first.robot.simulation.ClawSim;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
@@ -51,11 +50,6 @@ public class Claw implements Mechanism {
   }
 
   public void periodic() {
-    // Update simulation
-    if (Robot.isSimulation()) {
-      sim.periodic();
-    }
-
     table.log("Applied Voltage", getAppliedVoltage());
     table.log("Output Current", getOutputCurrent());
     table.log("Active Commands", getRunningCommands().toString());

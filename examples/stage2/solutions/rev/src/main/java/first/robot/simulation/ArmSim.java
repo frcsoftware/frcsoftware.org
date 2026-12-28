@@ -5,50 +5,31 @@
  */
 package first.robot.simulation;
 
+import static org.wpilib.units.Units.*;
+
+import com.revrobotics.sim.REVPlant;
 import com.revrobotics.sim.SparkMaxSim;
 import com.revrobotics.spark.SparkMax;
 import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.util.Units;
-import org.wpilib.simulation.SingleJointedArmSim;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.Mass;
 
 public class ArmSim {
 
   private final SparkMaxSim motorSim;
 
-  private final SingleJointedArmSim sim;
-
   private final double GEAR_RATIO =
       (56.0 / 16.0) * (84.0 / 10.0); // Two stage, 56:16, 84:10 reductions
-  private final double J = SingleJointedArmSim.estimateMOI(Units.inchesToMeters(30.4), 3.6);
-  private final double ARM_LENGTH = Units.inchesToMeters(30.4);
-  private final double MAX_ANGLE = 0;
-  private final double MIN_ANGLE = -1.5 * Math.PI * 2;
-  private final double BUS_VOLTAGE = 12;
+  private final Mass ARM_MASS = Kilograms.of(3.6);
+  private final Distance ARM_LENGTH = Inches.of(30.4);
+  private final Angle MIN_ANGLE = Rotations.of(-1.0);
+  private final Angle MAX_ANGLE = Rotations.zero();
+  private final Angle INITIAL_ANGLE = Rotations.of(-0.75);
 
   public ArmSim(SparkMax motor) {
-    DCMotor gearbox = DCMotor.getNEO(1);
-    motorSim = new SparkMaxSim(motor, gearbox);
-
-    sim =
-        new SingleJointedArmSim(
-            gearbox, GEAR_RATIO, J, ARM_LENGTH, MIN_ANGLE, MAX_ANGLE, true, -Math.PI * 1.5);
-
-    motorSim.setPosition(getMotorPosition());
-  }
-
-  public void periodic() {
-    sim.setInputVoltage(motorSim.getAppliedOutput() * BUS_VOLTAGE);
-    sim.update(0.02);
-
-    double motorVelocity = sim.getVelocity() / (Math.PI * 2) * GEAR_RATIO * 60; // RPM
-    motorSim.iterate(motorVelocity, BUS_VOLTAGE, 0.02);
-    motorSim.setPosition(getMotorPosition());
-  }
-
-  /**
-   * @return the arm angle, in motor rotations
-   */
-  private double getMotorPosition() {
-    return sim.getAngle() / (Math.PI * 2) * GEAR_RATIO;
+    motorSim = new SparkMaxSim(motor, DCMotor.getNeo(1));
+    motorSim.setPlant(REVPlant.arm(ARM_MASS, ARM_LENGTH, GEAR_RATIO, MIN_ANGLE, MAX_ANGLE));
+    motorSim.getRelativeEncoderSim().setPosition(INITIAL_ANGLE.in(Rotations) * GEAR_RATIO);
   }
 }

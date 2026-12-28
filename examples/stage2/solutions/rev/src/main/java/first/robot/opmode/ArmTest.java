@@ -23,7 +23,7 @@ public class ArmTest extends PeriodicOpMode {
     controller.x().onTrue(robot.superstructure.setArmPosition(Rotations.of(-0.25)));
     controller.y().onTrue(robot.superstructure.setArmPosition(Rotations.of(-0.75)));
 
-    controller.leftBumper().onTrue(robot.superstructure.setArmVoltage(Volts.of(-0.756)));
+    controller.leftBumper().onTrue(robot.superstructure.setArmVoltage(Volts.of(-2.14)));
     controller.rightBumper().onTrue(robot.superstructure.setArmVoltage(Volts.of(0)));
   }
 }

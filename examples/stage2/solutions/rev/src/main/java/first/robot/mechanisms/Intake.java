@@ -10,22 +10,18 @@ import static org.wpilib.units.Units.*;
 import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
+import com.revrobotics.sim.REVPlant;
 import com.revrobotics.sim.SparkMaxSim;
 import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkLowLevel;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
-import first.robot.Robot;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.system.Models;
 import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.util.Units;
-import org.wpilib.simulation.FlywheelSim;
-import org.wpilib.simulation.SingleJointedArmSim;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.units.measure.*;
@@ -64,9 +60,7 @@ public class Intake implements Mechanism {
 
     static final double ROLLERS_RATIO = (42.0 / 12.0); // Single stage, 42:12 reduction
 
-    static final double ROLLERS_J = 0.0002;
-
-    static final double SIM_BUS_VOLTAGE = 12;
+    static final MomentOfInertia ROLLERS_J = KilogramSquareMeters.of(0.0002);
   }
 
   private final SparkMax pivot =
@@ -81,25 +75,8 @@ public class Intake implements Mechanism {
   private Angle pivotSetpoint = Rotations.of(0);
 
   // Sim stuff
-  private final SparkMaxSim pivotSimState = new SparkMaxSim(pivot, DCMotor.getNEO(1));
-  private final SparkMaxSim rollersSimState = new SparkMaxSim(rollers, DCMotor.getNEO(1));
-
-  private final SingleJointedArmSim pivotSim =
-      new SingleJointedArmSim(
-          DCMotor.getNEO(1),
-          Constants.PIVOT_RATIO,
-          SingleJointedArmSim.estimateMOI(
-              Constants.PIVOT_ARM_LENGTH.in(Meters), Constants.PIVOT_ARM_MASS.in(Kilogram)),
-          Constants.PIVOT_ARM_LENGTH.in(Meters),
-          Constants.PIVOT_ARM_MIN_ANGLE.in(Radians),
-          Constants.PIVOT_ARM_MAX_ANGLE.in(Radians),
-          true,
-          Constants.PIVOT_ARM_MAX_ANGLE.in(Radians));
-  private final FlywheelSim rollersSim =
-      new FlywheelSim(
-          Models.flywheelFromPhysicalConstants(
-              DCMotor.getNEO(1), Constants.ROLLERS_J, Constants.ROLLERS_RATIO),
-          DCMotor.getNEO(1));
+  private final SparkMaxSim pivotSimState = new SparkMaxSim(pivot, DCMotor.getNeo(1));
+  private final SparkMaxSim rollersSimState = new SparkMaxSim(rollers, DCMotor.getNeo(1));
 
   private final TelemetryTable table = Telemetry.getTable("Intake");
   private final TelemetryTable pivotTable = table.getTable("Pivot");
@@ -132,16 +109,20 @@ public class Intake implements Mechanism {
         rollersConfiguration, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
     // Setup sim
-
-    pivotSimState.setPosition(getPivotSimMotorPosition());
+    pivotSimState.setPlant(
+        REVPlant.arm(
+            Constants.PIVOT_ARM_MASS,
+            Constants.PIVOT_ARM_LENGTH,
+            Constants.PIVOT_RATIO,
+            Constants.PIVOT_ARM_MIN_ANGLE,
+            Constants.PIVOT_ARM_MAX_ANGLE));
+    pivotSimState
+        .getRelativeEncoderSim()
+        .setPosition(Constants.PIVOT_ARM_MAX_ANGLE.in(Rotations) * Constants.PIVOT_RATIO);
+    rollersSimState.setPlant(REVPlant.flywheel(Constants.ROLLERS_J, Constants.ROLLERS_RATIO));
   }
 
   public void periodic() {
-    // Update simulation
-    if (Robot.isSimulation()) {
-      simPeriodic();
-    }
-
     pivotTable.log("Applied Voltage", getPivotAppliedVoltage());
     pivotTable.log("Output Current", Amps.of(pivot.getOutputCurrent().get()));
     pivotTable.log("Target Position", pivotSetpoint);
@@ -155,33 +136,6 @@ public class Intake implements Mechanism {
     rollersTable.log("Velocity", getRollersVelocity());
 
     table.log("Active Commands", getRunningCommands().toString());
-  }
-
-  public void simPeriodic() {
-    pivotSim.setInputVoltage(
-        Math.clamp(pivotSimState.getAppliedOutput() * Constants.SIM_BUS_VOLTAGE, -12, 12));
-    pivotSim.update(0.02);
-
-    double pivotMotorVelocity =
-        Units.radiansToRotations(pivotSim.getVelocity()) * Constants.PIVOT_RATIO * 60; // RPM
-    pivotSimState.iterate(pivotMotorVelocity, Constants.SIM_BUS_VOLTAGE, 0.02);
-    pivotSimState.setPosition(getPivotSimMotorPosition());
-
-    rollersSim.setInputVoltage(rollersSimState.getAppliedOutput() * Constants.SIM_BUS_VOLTAGE);
-    rollersSim.update(0.02);
-
-    double rollersMotorVelocity =
-        Units.radiansToRotations(rollersSim.getAngularVelocity())
-            * Constants.ROLLERS_RATIO
-            * 60; // RPM
-    rollersSimState.iterate(rollersMotorVelocity, Constants.SIM_BUS_VOLTAGE, 0.02);
-  }
-
-  /**
-   * @return the simulated pivot angle, in motor rotations
-   */
-  private double getPivotSimMotorPosition() {
-    return Units.radiansToRotations(pivotSim.getAngle()) * Constants.PIVOT_RATIO;
   }
 
   public Command setState(Voltage rollerVoltage, Angle pivotPosition) {

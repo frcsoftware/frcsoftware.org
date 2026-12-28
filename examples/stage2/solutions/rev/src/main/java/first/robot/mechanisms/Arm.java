@@ -14,7 +14,6 @@ import com.revrobotics.spark.*;
 import com.revrobotics.spark.config.FeedForwardConfig;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
-import first.robot.Robot;
 import first.robot.simulation.ArmSim;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.util.MathUtil;
@@ -46,7 +45,7 @@ public class Arm {
 
     // Gains in volts and arm rotations
     static final double kS = 0;
-    static final double kG = 0.78; // 0.756
+    static final double kG = 2.14; // 1 NEO, uniform rod (0.777 V for Kraken X60)
     static final double kP = 40;
     static final double kI = 0;
     static final double kD = 6;
@@ -86,11 +85,6 @@ public class Arm {
   }
 
   public void periodic() {
-    // Update simulation
-    if (Robot.isSimulation()) {
-      sim.periodic();
-    }
-
     table.log("Applied Voltage", getAppliedVoltage());
     table.log("Position", getPosition());
     table.log("Velocity", getVelocity());

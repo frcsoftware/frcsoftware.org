@@ -7,21 +7,19 @@ package first.robot.mechanisms;
 
 import static org.wpilib.units.Units.*;
 
+import com.revrobotics.sim.REVPlant;
 import com.revrobotics.sim.SparkMaxSim;
 import com.revrobotics.spark.SparkLowLevel;
 import com.revrobotics.spark.SparkMax;
-import first.robot.Robot;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.hardware.discrete.DigitalInput;
 import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.system.Models;
-import org.wpilib.math.util.Units;
-import org.wpilib.simulation.FlywheelSim;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.MomentOfInertia;
 import org.wpilib.units.measure.Voltage;
 
 public class Indexer implements Mechanism {
@@ -31,45 +29,27 @@ public class Indexer implements Mechanism {
 
     static final double GEAR_RATIO = (48.0 / 12.0); // One stage, 48:12 reduction
 
-    static final double J = 0.00001;
-
-    static final double SIM_BUS_VOLTAGE = 12;
+    static final MomentOfInertia J = KilogramSquareMeters.of(0.00001);
   }
 
   private final SparkMax motor =
       new SparkMax(Constants.BUS, Constants.MOTOR_ID, SparkLowLevel.MotorType.kBrushless);
   private final DigitalInput sensor = new DigitalInput(0);
 
-  private final SparkMaxSim simState = new SparkMaxSim(motor, DCMotor.getNEO(1));
-
-  private final FlywheelSim sim =
-      new FlywheelSim(
-          Models.flywheelFromPhysicalConstants(
-              DCMotor.getNEO(1), Constants.J, Constants.GEAR_RATIO),
-          DCMotor.getNEO(1));
+  private final SparkMaxSim simState = new SparkMaxSim(motor, DCMotor.getNeo(1));
 
   private final TelemetryTable table = Telemetry.getTable("Indexer");
 
-  public void periodic() {
-    // Update simulation
-    if (Robot.isSimulation()) {
-      simPeriodic();
-    }
+  public Indexer() {
+    simState.setPlant(REVPlant.flywheel(Constants.J, Constants.GEAR_RATIO));
+  }
 
+  public void periodic() {
     table.log("Applied Voltage", getAppliedVoltage());
     table.log("Output Current", getOutputCurrent());
     table.log("Active Commands", getRunningCommands().toString());
 
     table.log("Has Coral", sensor.get());
-  }
-
-  public void simPeriodic() {
-    sim.setInputVoltage(simState.getAppliedOutput() * Constants.SIM_BUS_VOLTAGE);
-    sim.update(0.02);
-
-    double motorVelocity =
-        Units.radiansToRotations(sim.getAngularVelocity()) * Constants.GEAR_RATIO * 60; // RPM
-    simState.iterate(motorVelocity, Constants.SIM_BUS_VOLTAGE, 0.02);
   }
 
   /**

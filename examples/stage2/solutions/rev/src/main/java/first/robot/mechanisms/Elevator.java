@@ -16,7 +16,6 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.FeedForwardConfig;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
-import first.robot.Robot;
 import first.robot.simulation.ElevatorSim;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.util.MathUtil;
@@ -48,7 +47,7 @@ public class Elevator {
 
     // Gains in volts and pulley rotations
     static final double kS = 0;
-    static final double kG = 0.294;
+    static final double kG = 0.810; // 2 NEOs (0.294 V for 2 Kraken X60s)
     static final double kP = 25;
     static final double kI = 0;
     static final double kD = 3.2;
@@ -99,11 +98,6 @@ public class Elevator {
   }
 
   public void periodic() {
-    // Update simulation
-    if (Robot.isSimulation()) {
-      sim.periodic();
-    }
-
     table.log("Applied Voltage", getAppliedVoltage());
     table.log("Position", getPosition());
     table.log("Velocity", getVelocity());

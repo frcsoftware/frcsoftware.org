@@ -37,6 +37,9 @@ public class Arm {
     static final double GEAR_RATIO =
         (56.0 / 16.0) * (84.0 / 10.0); // Two stage, 56:16, 84:10 reductions
 
+    static final Angle MINIMUM_ANGLE = Rotations.of(-1);
+    static final Angle MAXIMUM_ANGLE = Rotations.zero();
+
     // The SPARK's PID output is a duty cycle [-1, 1] and its error is in motor rotations,
     // so PID gains in volts per arm rotation are divided by this voltage and the gear ratio
     static final double NOMINAL_VOLTAGE = 12;
@@ -106,6 +109,13 @@ public class Arm {
    * @param position the position for the arm to target
    */
   public void setPosition(Angle position) {
+    position =
+        Rotations.of(
+            Math.clamp(
+                position.in(Rotations),
+                Constants.MINIMUM_ANGLE.in(Rotations),
+                Constants.MAXIMUM_ANGLE.in(Rotations)));
+
     setpoint = position;
     controller.setSetpoint(
         position.in(Rotations) * Constants.GEAR_RATIO, SparkLowLevel.ControlType.kPosition);

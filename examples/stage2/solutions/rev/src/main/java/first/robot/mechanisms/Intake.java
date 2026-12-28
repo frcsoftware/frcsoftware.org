@@ -185,11 +185,17 @@ public class Intake implements Mechanism {
   }
 
   public Command setState(Voltage rollerVoltage, Angle pivotPosition) {
+    Angle pivotTarget =
+        Rotations.of(
+            Math.clamp(
+                pivotPosition.in(Rotations),
+                Constants.PIVOT_ARM_MIN_ANGLE.in(Rotations),
+                Constants.PIVOT_ARM_MAX_ANGLE.in(Rotations)));
     return run(coroutine -> {
           rollers.setVoltage(rollerVoltage);
-          pivotSetpoint = pivotPosition;
+          pivotSetpoint = pivotTarget;
           pivotController.setSetpoint(
-              pivotPosition.in(Rotations) * Constants.PIVOT_RATIO,
+              pivotTarget.in(Rotations) * Constants.PIVOT_RATIO,
               SparkLowLevel.ControlType.kPosition);
           coroutine.park();
         })

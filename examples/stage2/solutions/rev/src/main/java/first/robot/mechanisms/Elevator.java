@@ -39,6 +39,9 @@ public class Elevator {
     static final Distance PULLEY_CIRCUMFERENCE =
         Meters.of(24 * 0.005); // Convert 24t pulley to circumference, in m
 
+    static final Distance MINIMUM_HEIGHT = Meters.zero();
+    static final Distance MAXIMUM_HEIGHT = Meters.of(1.347);
+
     // The SPARK's PID output is a duty cycle [-1, 1] and its error is in motor rotations,
     // so PID gains in volts per pulley rotation are divided by this voltage and the gear ratio
     static final double NOMINAL_VOLTAGE = 12;
@@ -119,6 +122,13 @@ public class Elevator {
    * @param position the position for the elevator to target, in meters
    */
   public void setPosition(Distance position) {
+    position =
+        Meters.of(
+            Math.clamp(
+                position.in(Meters),
+                Constants.MINIMUM_HEIGHT.in(Meters),
+                Constants.MAXIMUM_HEIGHT.in(Meters)));
+
     setpoint = position;
     controller.setSetpoint(
         position.div(Constants.PULLEY_CIRCUMFERENCE).in(Value) * Constants.GEAR_RATIO,

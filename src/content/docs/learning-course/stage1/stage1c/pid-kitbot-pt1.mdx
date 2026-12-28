@@ -13,7 +13,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 ## What You'll Accomplish
 
 You will add code that steps up PID in Kitbot's drivetrain.
-Then you will add a driveDistance command that makes kitbot drive forward a desired distance.
+Then you will add a turnInPlace command that makes kitbot drive forward a desired distance.
 
 ## Setting Up PID
 
@@ -244,3 +244,53 @@ The `turnInPlace` command should look like this:
 
 </Tabs>
 </Aside>
+
+## Adding Logging
+
+When logging and tuning the `turnInPlace` command, we want to log the kitbot's:
+
+- target angle
+- current angle
+- error (how far off the kitbot is from the target angle)
+- effort (how much power is needed to get to the target angle)
+
+First, create a `TelemetryTable` in the `Drivetrain` class.
+Since this table will be used for the `turnInPlace` command,
+name the object `turnTable` and set the table's name to `"Turn in Place"`.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        ```java {revRobot}#checkinTurnInPlace2
+
+        ```
+    </TabItem>
+    <TabItem label="REV">
+
+    </TabItem>
+
+</Tabs>
+
+Next, we have to add logging to `turnTable`.
+As mentioned in a previous lesson, `log(key, value)` is used to record an entry.
+The first argument is the name that shows up in AdvantageScope, and the second is the value that is logged.
+
+Let's log `target`.
+The label will be `"Target"` and the value is `target`.
+Together, it should look like `turnTable.log("Target", target);`.
+
+For logging the current angle, use the label `"Current Angle"` and `getHeading()`, which gets the yaw angle of the kitbot using the IMU.
+
+When logging error, `headingController.getError()` is used because it returns the difference between the target angle (setpoint) and the robot's current angle.
+This will be wrapped in `Radians.of(...)` so we always know what the unit is.
+
+Similar to logging `Target`, `effort` is logged with the label `"Effort"`.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+
+    </TabItem>
+    <TabItem label="REV">
+
+    </TabItem>
+
+</Tabs>

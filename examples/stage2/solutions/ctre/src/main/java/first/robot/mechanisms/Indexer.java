@@ -45,7 +45,7 @@ public class Indexer implements Mechanism {
   private final FlywheelSim sim =
       new FlywheelSim(
           Models.flywheelFromPhysicalConstants(
-              DCMotor.getKrakenX44(2), Constants.J, Constants.GEAR_RATIO),
+              DCMotor.getKrakenX44(1), Constants.J, Constants.GEAR_RATIO),
           DCMotor.getKrakenX44(1));
 
   private final VoltageOut voltageRequest = new VoltageOut(0);

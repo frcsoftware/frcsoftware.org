@@ -1,0 +1,328 @@
+{
+  "battery": {
+    "nominalVolts": 12,
+    "resistanceOhms": 0.019999999552965164
+  },
+  "bus": {"fidelity": "realistic"},
+  "devices": [{
+    "bus": 1,
+    "canId": 20,
+    "config": {
+      "links": [],
+      "noise": {
+        "absoluteEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "altEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "analog": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "primaryEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        }
+      },
+      "plant": {
+        "gearRatio": 6,
+        "inertiaKgM2": 0,
+        "lengthM": 0.5,
+        "load": 0,
+        "massKg": 5.619999885559082,
+        "model": "elevator",
+        "radiusM": 0.019098592922091484,
+        "travelLimits": {
+          "enabled": true,
+          "max": 1.347000002861023,
+          "min": 0
+        }
+      },
+      "simulateHeating": false,
+      "window": {
+        "poppedOutTabs": [],
+        "sensorLinksOpen": false,
+        "visualization": true
+      }
+    },
+    "windowOpen": true
+  }, {
+    "bus": 1,
+    "canId": 21,
+    "config": {
+      "links": [],
+      "noise": {
+        "absoluteEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "altEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "analog": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "primaryEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        }
+      },
+      "plant": {
+        "gearRatio": 1,
+        "inertiaKgM2": 0,
+        "lengthM": 0.5,
+        "load": 0,
+        "massKg": 1,
+        "model": "none",
+        "radiusM": 0.05000000074505806,
+        "travelLimits": {
+          "enabled": false,
+          "max": 1,
+          "min": 0
+        }
+      },
+      "simulateHeating": false,
+      "window": {
+        "poppedOutTabs": [],
+        "sensorLinksOpen": false,
+        "visualization": true
+      }
+    },
+    "windowOpen": true
+  }, {
+    "bus": 1,
+    "canId": 22,
+    "config": {
+      "links": [],
+      "noise": {
+        "absoluteEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "altEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "analog": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "primaryEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        }
+      },
+      "plant": {
+        "gearRatio": 29.399999618530273,
+        "inertiaKgM2": 0,
+        "lengthM": 0.772159993648529,
+        "load": 0,
+        "massKg": 3.5999999046325684,
+        "model": "arm",
+        "radiusM": 0.05000000074505806,
+        "travelLimits": {
+          "enabled": true,
+          "max": 0,
+          "min": -360
+        }
+      },
+      "simulateHeating": false,
+      "window": {
+        "poppedOutTabs": [],
+        "sensorLinksOpen": false,
+        "visualization": true
+      }
+    },
+    "windowOpen": true
+  }, {
+    "bus": 1,
+    "canId": 30,
+    "config": {
+      "links": [],
+      "noise": {
+        "absoluteEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "altEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "analog": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "primaryEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        }
+      },
+      "plant": {
+        "gearRatio": 61.25,
+        "inertiaKgM2": 0,
+        "lengthM": 0.13383768498897552,
+        "load": 0,
+        "massKg": 5.577367305755615,
+        "model": "arm",
+        "radiusM": 0.05000000074505806,
+        "travelLimits": {
+          "enabled": true,
+          "max": 138.468994140625,
+          "min": -3.2060000896453857
+        }
+      },
+      "simulateHeating": false,
+      "window": {
+        "poppedOutTabs": [],
+        "sensorLinksOpen": false,
+        "visualization": true
+      }
+    },
+    "windowOpen": true
+  }, {
+    "bus": 1,
+    "canId": 31,
+    "config": {
+      "links": [],
+      "noise": {
+        "absoluteEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "altEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "analog": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "primaryEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        }
+      },
+      "plant": {
+        "gearRatio": 3.5,
+        "inertiaKgM2": 0.00019999999494757503,
+        "lengthM": 0.5,
+        "load": 0,
+        "massKg": 1,
+        "model": "flywheel",
+        "radiusM": 0.05000000074505806,
+        "travelLimits": {
+          "enabled": false,
+          "max": 1,
+          "min": 0
+        }
+      },
+      "simulateHeating": false,
+      "window": {
+        "poppedOutTabs": [],
+        "sensorLinksOpen": false,
+        "visualization": true
+      }
+    },
+    "windowOpen": true
+  }, {
+    "bus": 1,
+    "canId": 35,
+    "config": {
+      "links": [],
+      "noise": {
+        "absoluteEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "altEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "analog": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "primaryEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        }
+      },
+      "plant": {
+        "gearRatio": 4,
+        "inertiaKgM2": 0.000009999999747378752,
+        "lengthM": 0.5,
+        "load": 0,
+        "massKg": 1,
+        "model": "flywheel",
+        "radiusM": 0.05000000074505806,
+        "travelLimits": {
+          "enabled": false,
+          "max": 1,
+          "min": 0
+        }
+      },
+      "simulateHeating": false,
+      "window": {
+        "poppedOutTabs": [],
+        "sensorLinksOpen": false,
+        "visualization": true
+      }
+    },
+    "windowOpen": true
+  }, {
+    "bus": 2,
+    "canId": 23,
+    "config": {
+      "links": [],
+      "noise": {
+        "absoluteEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "altEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "analog": {
+          "mode": "default",
+          "stdDev": 0
+        },
+        "primaryEncoder": {
+          "mode": "default",
+          "stdDev": 0
+        }
+      },
+      "plant": {
+        "gearRatio": 6.722222328186035,
+        "inertiaKgM2": 0.000009999999747378752,
+        "lengthM": 0.5,
+        "load": 0,
+        "massKg": 1,
+        "model": "flywheel",
+        "radiusM": 0.05000000074505806,
+        "travelLimits": {
+          "enabled": false,
+          "max": 1,
+          "min": 0
+        }
+      },
+      "simulateHeating": false,
+      "window": {
+        "poppedOutTabs": [],
+        "sensorLinksOpen": false,
+        "visualization": true
+      }
+    },
+    "windowOpen": true
+  }],
+  "noise": {
+    "onByDefault": true,
+    "seedSetByUser": false
+  },
+  "version": 2
+}

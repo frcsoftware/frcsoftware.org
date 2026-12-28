@@ -1,0 +1,389 @@
+---
+title: Exercise - Sensors and Telemetry
+description: Adding encoders, an IMU, and telemetry logging to the kitbot drivetrain
+codeRegionSources:
+    ctreRobot: stage1/stage1c/snippets/src/main/java/sources/PIDKitbotCTRE.java
+    revRobot: stage1/stage1c/snippets/src/main/java/sources/PIDKitbotREV.java
+---
+
+import Aside from '@components/Aside.astro';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import { REV_CTRE_CHOOSER_KEY } from '@data/tabsSyncKeys.ts';
+
+## What You'll Accomplish
+
+Before adding PID to the kitbot, you need to read measurements from the drivetrain's encoders and IMU and log them with telemetry so you can verify they work.
+On this page, you will add encoder and IMU code to `Drivetrain.java` and log the sensor data in `periodic()`.
+
+If you haven't read [Sensors Intro](/learning-course/stage1/stage1c/sensors-intro/) and [Telemetry Intro](/learning-course/stage1/stage1c/telemetry-intro/) yet, review those pages first.
+
+## Task 1: Set Up
+
+Use Git to fork and clone the Stage 1C template code.
+If you need help, read over [the Forking and Cloning guide](/learning-course/getting-started/forking-and-cloning/).
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        Fork, then clone the [CTRE
+        Template](https://github.com/frcsoftware/Stage1C-Template-CTRE).
+    </TabItem>
+    <TabItem label="REV">
+        Fork, then clone the [REV
+        Template](https://github.com/frcsoftware/Stage1C-Template-REV).
+    </TabItem>
+</Tabs>
+
+## Task 2: Wheel Radius and Gear Ratio
+
+First, add the wheel radius and gear ratio constants to `Drivetrain.java` so your code can convert motor rotations into linear wheel distance and speed.
+
+### Wheel Radius
+
+In the `Drivetrain` class, create a `double` named `WHEEL_RADIUS` underneath the `drivetrainSim` object.
+The radius of a kitbot wheel is 3.0 inches, converted to meters with `Units.inchesToMeters(3.0)`.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        ```java {ctreRobot}#wheel
+
+        ```
+    </TabItem>
+    <TabItem label="REV">
+        ```java {revRobot}#wheel
+
+        ```
+    </TabItem>
+
+</Tabs>
+
+### Gear Ratio
+
+Add the `GEAR_RATIO` constant (`10.71`) underneath `WHEEL_RADIUS`.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        ```java {ctreRobot}#gearRatio
+
+        ```
+
+        Because the built-in encoders measure the motor shaft rather than the wheel shaft, you need to account for the gear reduction in your motor configurations using `Feedback.withSensorToMechanismRatio(GEAR_RATIO)`.
+        In `Drivetrain()`, update both `leftConfig` and `rightConfig` to apply `GEAR_RATIO`:
+
+        ```java {ctreRobot}#gearRatio2
+
+        ```
+    </TabItem>
+    <TabItem label="REV">
+        ```java {revRobot}#gearRatio
+
+        ```
+    </TabItem>
+
+</Tabs>
+
+## Task 3: Encoders
+
+Next, set up objects to read from the encoders built into `leftLeader` and `rightLeader`.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        CTRE uses `StatusSignal` objects to read data from sensors such as encoders.
+        Underneath `GEAR_RATIO`, create two `StatusSignal<Angle>` objects called `leftDistanceSignal` and `rightDistanceSignal`:
+
+        ```java {ctreRobot}#sensors
+
+        ```
+
+        Create two more `StatusSignal<AngularVelocity>` objects underneath them to track each side's velocity:
+
+        ```java {ctreRobot}#sensorsTwo
+
+        ```
+    </TabItem>
+    <TabItem label="REV">
+        REV uses `RelativeEncoder` objects to read data from built-in motor encoders.
+        Underneath `GEAR_RATIO`, create `leftEncoder` and `rightEncoder`:
+
+        ```java {revRobot}#sensors
+
+        ```
+    </TabItem>
+
+</Tabs>
+
+## Task 4: Distance and Velocity Methods
+
+Now add four helper methods to `Drivetrain.java`:
+
+- `getLeftDistance`
+- `getRightDistance`
+- `getLeftVelocity`
+- `getRightVelocity`
+
+### Getting Distance
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        Create a public method named `getLeftDistance` that returns a `double`.
+
+        <Aside type="hint">
+            {/* rli:ignore */}
+
+            ```java
+            public double getLeftDistance() {
+                // return statement goes here
+            }
+            ```
+        </Aside>
+
+        `leftDistanceSignal.getValue()` reads the encoder's current angular position, and `.in(Rotation)` converts it to wheel rotations.
+        Because `withSensorToMechanismRatio(GEAR_RATIO)` is already configured, this reading is in wheel rotations.
+        Multiply by the wheel circumference (`2.0 * Math.PI * WHEEL_RADIUS`) to get meters traveled:
+
+        ```java {ctreRobot}#getLeftDistance
+
+        ```
+
+        Add `getRightDistance` using `rightDistanceSignal`.
+
+        <Aside type="answer">
+            ```java {ctreRobot}#getDistance
+
+            ```
+        </Aside>
+    </TabItem>
+    <TabItem label="REV">
+        Create a public method named `getLeftDistance` that returns a `double`.
+
+        <Aside type="hint">
+            {/* rli:ignore */}
+
+            ```java
+            public double getLeftDistance() {
+                // return statement goes here
+            }
+            ```
+        </Aside>
+
+        `leftEncoder.getPosition().get()` returns the motor's latest position in rotations.
+        Convert rotations to radians with `Units.rotationsToRadians(...)`, divide by `GEAR_RATIO` to get wheel radians, and multiply by `WHEEL_RADIUS` to get meters traveled:
+
+        ```java {revRobot}#getLeftDistance
+
+        ```
+
+        Add `getRightDistance` using `rightEncoder`.
+
+        <Aside type="answer">
+            ```java {revRobot}#getDistance
+
+            ```
+        </Aside>
+    </TabItem>
+
+</Tabs>
+
+### Getting Velocity
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        Create a public method named `getLeftVelocity` that returns a `double`.
+
+        <Aside type="hint">
+            {/* rli:ignore */}
+
+            ```java
+            public double getLeftVelocity() {
+                // return statement goes here
+            }
+            ```
+        </Aside>
+
+        `leftVelocitySignal.getValue().in(RotationsPerSecond)` returns the wheel's angular velocity in rotations per second.
+        Multiply by the wheel circumference (`2.0 * Math.PI * WHEEL_RADIUS`) to get linear velocity in meters per second:
+
+        ```java {ctreRobot}#getLeftVelocity
+
+        ```
+
+        Add `getRightVelocity` using `rightVelocitySignal`.
+
+        <Aside type="answer">
+            ```java {ctreRobot}#getVelocity
+
+            ```
+        </Aside>
+    </TabItem>
+    <TabItem label="REV">
+        Create a public method named `getLeftVelocity` that returns a `double`.
+
+        <Aside type="hint">
+            {/* rli:ignore */}
+
+            ```java
+            public double getLeftVelocity() {
+                // return statement goes here
+            }
+            ```
+        </Aside>
+
+        `leftEncoder.getVelocity().get()` returns the motor's latest velocity in RPM.
+        Convert RPM to radians per second with `Units.rotationsPerMinuteToRadiansPerSecond(...)`, divide by `GEAR_RATIO`, and multiply by `WHEEL_RADIUS` to get meters per second:
+
+        ```java {revRobot}#getLeftVelocity
+
+        ```
+
+        Add `getRightVelocity` using `rightEncoder`.
+
+        <Aside type="answer">
+            ```java {revRobot}#getVelocity
+
+            ```
+        </Aside>
+    </TabItem>
+
+</Tabs>
+
+## Task 5: IMU, Heading, and Pose
+
+Create an `OnboardIMU` object named `imu` underneath `differentialDrive` to use Systemcore's built-in IMU.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        ```java {ctreRobot}#IMU
+
+        ```
+    </TabItem>
+    <TabItem label="REV">
+        ```java {revRobot}#IMU
+
+        ```
+    </TabItem>
+
+</Tabs>
+
+Next, add `getHeading` and `setPose` alongside your other methods.
+`getHeading` returns the robot's current yaw as a `Rotation2d` via `imu.getRotation2d()`.
+`setPose` takes a `Pose2d` parameter named `pose` and passes it to `drivetrainSim.setPose(pose)` so the simulation knows the kitbot's position on the field.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        ```java {ctreRobot}#getHeading
+
+        ```
+
+        ```java {ctreRobot}#setPose
+
+        ```
+    </TabItem>
+    <TabItem label="REV">
+        ```java {revRobot}#getHeading
+
+        ```
+
+        ```java {revRobot}#setPose
+
+        ```
+    </TabItem>
+
+</Tabs>
+
+## Task 6: Log Sensor Data with Telemetry
+
+Now that your getters are in place, log them in `Drivetrain.java` so you can verify your sensor readings in simulation and AdvantageScope.
+
+First, create a `TelemetryTable` named `table` for the drivetrain using `Telemetry.getTable("Drive")`.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        ```java {ctreRobot}#telemetryTable
+
+        ```
+    </TabItem>
+    <TabItem label="REV">
+        ```java {revRobot}#telemetryTable
+
+        ```
+    </TabItem>
+
+</Tabs>
+
+<Aside type="note">
+    Make sure you have the static units import `import static
+    org.wpilib.units.Units.*;` at the top of `Drivetrain.java` so you can use
+    `Meters.of(...)` and `MetersPerSecond.of(...)`.
+</Aside>
+
+Next, update `periodic()` to log the drivetrain's distances, velocities, heading, and active commands.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        Before reading the `StatusSignal` values in `periodic()`, call `StatusSignal.refreshAll(...)` so all four encoder signals update with the latest data from the motor controllers:
+
+        ```java {ctreRobot}#refreshSignals
+
+        ```
+
+        Then log the sensor values and active command names to `table`:
+
+        ```java {ctreRobot}#telemetryLog
+
+        ```
+    </TabItem>
+    <TabItem label="REV">
+        Log the sensor values and active command names to `table` inside `periodic()`:
+
+        ```java {revRobot}#telemetryLog
+
+        ```
+    </TabItem>
+
+</Tabs>
+
+Run the robot simulation and drive the kitbot around.
+In AdvantageScope, open the `/Telemetry/Drive` table and confirm that the distances, velocities, heading, and active commands update as expected.
+
+## Check Up
+
+The code you added to `Drivetrain.java` should look like the following:
+
+<Aside type="answer">
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        ```java {ctreRobot}#checkin
+
+        ```
+
+        ```java {ctreRobot}#telemetryTable
+
+        ```
+
+        ```java {ctreRobot}#periodic
+
+        ```
+
+        ```java {ctreRobot}#checkinEncoders
+
+        ```
+    </TabItem>
+    <TabItem label="REV">
+        ```java {revRobot}#checkin
+
+        ```
+
+        ```java {revRobot}#telemetryTable
+
+        ```
+
+        ```java {revRobot}#periodic
+
+        ```
+
+        ```java {revRobot}#checkinEncoders
+
+        ```
+    </TabItem>
+
+</Tabs>
+</Aside>

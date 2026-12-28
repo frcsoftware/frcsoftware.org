@@ -33,6 +33,7 @@ brushless
 checkboxes
 codebase
 codebases
+deserialize
 drivetrain
 dropdown
 dropdowns
@@ -66,14 +67,19 @@ repo
 reselect
 roadmap
 roadmaps
+schemas
 selectable
 setpoint
 spinup
 squoosh
 src
+struct
+structs
 subfolders
 substage
 substages
+subtable
+subtables
 subteam
 supersection
 teleop

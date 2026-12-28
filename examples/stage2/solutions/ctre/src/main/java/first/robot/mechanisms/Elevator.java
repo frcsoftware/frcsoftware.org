@@ -104,7 +104,11 @@ public class Elevator {
 
     leader.getConfigurator().apply(leaderConfiguration);
 
-    follower.getConfigurator().apply(currentLimitsConfigs);
+    TalonFXConfiguration followerConfiguration = new TalonFXConfiguration();
+    followerConfiguration.MotorOutput.withNeutralMode(NeutralModeValue.Brake);
+    followerConfiguration.withCurrentLimits(currentLimitsConfigs);
+
+    follower.getConfigurator().apply(followerConfiguration);
 
     follower.setControl(new Follower(leader.getDeviceID(), Constants.FOLLOWER_ALIGNMENT));
   }
@@ -196,6 +200,6 @@ public class Elevator {
    * @return whether the elevator is at its current setpoint
    */
   public boolean isAtSetpoint() {
-    return isAtPosition(getPosition());
+    return isAtPosition(getSetpoint());
   }
 }

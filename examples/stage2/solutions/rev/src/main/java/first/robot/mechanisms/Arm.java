@@ -30,7 +30,7 @@ public class Arm {
     static final int MOTOR_ID = 22;
     static final CANPort BUS = CANPort.CAN_S1;
 
-    static final boolean MOTOR_INVERSION = false;
+    static final boolean MOTOR_INVERSION = true;
 
     static final SparkBaseConfig.IdleMode NEUTRAL_MODE = SparkBaseConfig.IdleMode.kBrake;
 

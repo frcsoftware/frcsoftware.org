@@ -177,6 +177,6 @@ public class Elevator {
    * @return whether the elevator is at its current setpoint
    */
   public boolean isAtSetpoint() {
-    return isAtPosition(getPosition());
+    return isAtPosition(getSetpoint());
   }
 }

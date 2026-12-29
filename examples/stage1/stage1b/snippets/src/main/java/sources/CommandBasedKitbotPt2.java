@@ -16,11 +16,13 @@ import org.wpilib.command3.Scheduler;
 import org.wpilib.drive.DifferentialDrive;
 import org.wpilib.hardware.imu.OnboardIMU;
 import org.wpilib.hardware.imu.OnboardIMU.MountOrientation;
+import org.wpilib.opmode.Autonomous;
 import org.wpilib.opmode.PeriodicOpMode;
 
 class CommandBasedKitbotPt2 {
   // [opModeSkeleton]
-  class MyOpModeName extends PeriodicOpMode {
+  @Autonomous(name = "My Auto", group = "Group 1")
+  public class MyOpModeName extends PeriodicOpMode {
     private final Robot robot;
 
     public MyOpModeName(Robot robot) {

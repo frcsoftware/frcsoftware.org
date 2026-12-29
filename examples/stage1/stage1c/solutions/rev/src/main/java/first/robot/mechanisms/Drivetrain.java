@@ -60,7 +60,9 @@ public class Drivetrain implements Mechanism {
   private final RelativeEncoder rightEncoder = rightLeader.getEncoder();
   // [/sensors]
   // [/checkin]
+  // [telemetryTable]
   private final TelemetryTable table = Telemetry.getTable("Drive");
+  // [/telemetryTable]
   private final TelemetryTable driveDistanceTable = table.getTable("Drive Distance");
   private final TelemetryTable turnTable = table.getTable("Turn in Place");
 
@@ -171,18 +173,23 @@ public class Drivetrain implements Mechanism {
 
   // [/checkinTurnInPlace2]
 
+  // [periodic]
   public void periodic() {
     if (RobotBase.isSimulation()) {
       drivetrainSim.periodic();
     }
 
+    // [telemetryLog]
     table.log("Left Distance", Meters.of(getLeftDistance()));
     table.log("Left Velocity", MetersPerSecond.of(getLeftVelocity()));
     table.log("Right Distance", Meters.of(getRightDistance()));
     table.log("Right Velocity", MetersPerSecond.of(getRightVelocity()));
     table.log("Heading", getHeading());
     table.log("Active Commands", getRunningCommands().stream().map(Command::name).toArray());
+    // [/telemetryLog]
   }
+
+  // [/periodic]
 
   // [checkinEncoders]
   // [getDistance]

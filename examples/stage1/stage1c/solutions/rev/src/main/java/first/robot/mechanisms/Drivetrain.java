@@ -28,32 +28,45 @@ import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.util.Units;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryTable;
-import org.wpilib.tunable.Tunables;
 
+// [checkin]
 public class Drivetrain implements Mechanism {
   private final SparkMax leftLeader = new SparkMax(CANPort.CAN_S0, 0, MotorType.kBrushless);
   private final SparkMax leftFollower = new SparkMax(CANPort.CAN_S0, 1, MotorType.kBrushless);
   private final SparkMax rightLeader = new SparkMax(CANPort.CAN_S0, 2, MotorType.kBrushless);
   private final SparkMax rightFollower = new SparkMax(CANPort.CAN_S0, 3, MotorType.kBrushless);
 
-  private final OnboardIMU imu = new OnboardIMU(MountOrientation.FLAT);
   private final DifferentialDrive differentialDrive =
       new DifferentialDrive(leftLeader::setThrottle, rightLeader::setThrottle);
 
+  // [IMU]
+  private final OnboardIMU imu = new OnboardIMU(MountOrientation.FLAT);
+  // [/IMU]
   private final DrivetrainSim drivetrainSim = new DrivetrainSim(leftLeader, rightLeader);
 
+  // [wheel]
   private static final double WHEEL_RADIUS = Units.inchesToMeters(3.0);
+  // [/wheel]
+
+  // [gearRatio]
   private static final double GEAR_RATIO = 10.71;
+  // [/gearRatio]
+
   private final PIDController driveDistanceController = new PIDController(4, 0, 0.5);
   private final PIDController headingController = new PIDController(1.5, 0, 0.1);
 
+  // [sensors]
   private final RelativeEncoder leftEncoder = leftLeader.getEncoder();
   private final RelativeEncoder rightEncoder = rightLeader.getEncoder();
-
+  // [/sensors]
+  // [/checkin]
+  // [telemetryTable]
   private final TelemetryTable table = Telemetry.getTable("Drive");
+  // [/telemetryTable]
   private final TelemetryTable driveDistanceTable = table.getTable("Drive Distance");
   private final TelemetryTable turnTable = table.getTable("Turn in Place");
 
+  // [checkinHalf]
   public Drivetrain() {
     var leftConfig = new SparkMaxConfig().inverted(true);
     leftLeader.configure(
@@ -73,14 +86,14 @@ public class Drivetrain implements Mechanism {
 
     setDefaultCommand(idle());
 
+    // [pidController2]
     driveDistanceController.setTolerance(0.05, 0.05);
     headingController.setTolerance(0.05, 0.2);
     headingController.enableContinuousInput(-Math.PI, Math.PI);
-
-    Tunables.publish("Drive/DriveDistanceController", driveDistanceController);
-    Tunables.publish("Drive/HeadingController", headingController);
+    // [/pidController2]
   }
 
+  // [/checkinHalf]
   public Command idle() {
     return run(coroutine -> {
           while (true) {
@@ -127,65 +140,99 @@ public class Drivetrain implements Mechanism {
         .named("Drive Distance " + distanceMeters + "m");
   }
 
+  // [checkinTurnInPlace1]
   public Command turnInPlace(Rotation2d target) {
     return run(coroutine -> {
+          // [headingController]
           headingController.setSetpoint(target.getRadians());
           headingController.reset();
+          // [/headingController]
 
+          // [whileloop]
           while (!headingController.atSetpoint()) {
+            // [/whileloop]
+
+            // [calculate]
             double effort = headingController.calculate(getHeading().getRadians());
 
             differentialDrive.arcadeDrive(0, effort);
+            // [/calculate]
 
+            // [/checkinTurnInPlace1]
             turnTable.log("Target", target);
             turnTable.log("Current", getHeading());
             turnTable.log("Error", Radians.of(headingController.getError()));
             turnTable.log("Effort", effort);
 
+            // [checkinTurnInPlace2]
             coroutine.yield();
           }
         })
         .named("Turn in Place to angle " + target.getDegrees() + "deg");
   }
 
+  // [/checkinTurnInPlace2]
+
+  // [periodic]
   public void periodic() {
     if (RobotBase.isSimulation()) {
       drivetrainSim.periodic();
     }
 
+    // [telemetryLog]
     table.log("Left Distance", Meters.of(getLeftDistance()));
     table.log("Left Velocity", MetersPerSecond.of(getLeftVelocity()));
     table.log("Right Distance", Meters.of(getRightDistance()));
     table.log("Right Velocity", MetersPerSecond.of(getRightVelocity()));
     table.log("Heading", getHeading());
     table.log("Active Commands", getRunningCommands().stream().map(Command::name).toArray());
+    // [/telemetryLog]
   }
 
+  // [/periodic]
+
+  // [checkinEncoders]
+  // [getDistance]
+  // [getLeftDistance]
   public double getLeftDistance() {
     return Units.rotationsToRadians(leftEncoder.getPosition().get()) / GEAR_RATIO * WHEEL_RADIUS;
   }
+
+  // [/getLeftDistance]
 
   public double getRightDistance() {
     return Units.rotationsToRadians(rightEncoder.getPosition().get()) / GEAR_RATIO * WHEEL_RADIUS;
   }
 
+  // [/getDistance]
+
+  // [getVelocity]
+  // [getLeftVelocity]
   public double getLeftVelocity() {
     return Units.rotationsPerMinuteToRadiansPerSecond(leftEncoder.getVelocity().get())
         / GEAR_RATIO
         * WHEEL_RADIUS;
   }
 
+  // [/getLeftVelocity]
   public double getRightVelocity() {
     return Units.rotationsPerMinuteToRadiansPerSecond(rightEncoder.getVelocity().get())
         / GEAR_RATIO
         * WHEEL_RADIUS;
   }
 
+  // [/getVelocity]
+
+  // [getHeading]
   public Rotation2d getHeading() {
     return imu.getRotation2d();
   }
 
+  // [/getHeading]
+  // [setPose]
   public void setPose(Pose2d pose) {
     drivetrainSim.setPose(pose);
   }
+  // [/setPose]
 }
+  // [/checkinEncoders]

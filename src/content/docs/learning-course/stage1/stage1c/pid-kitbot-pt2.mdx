@@ -37,7 +37,7 @@ The `named` call will print out `Drive Distance` and the distanceMeters paramete
     ```
 </Aside>
 
-Before the kitbot starts moving, record its current position so we know where it started.
+Before the kitbot starts moving, we need to record its current position so we know where it started.
 We can find this by averaging the left and right encoder distances.
 Create a `double` called `startingDistance` and set it equal to the average of `getLeftDistance()` and `getRightDistance()`.
 This can be done by adding them together and dividing the total by 2.
@@ -61,7 +61,7 @@ This variable will hold the sum of `startingDistance` and `distanceMeters` to ca
 
 </Tabs>
 Similar to `turnInPlace`, we need to pass in a setpoint.
-This is done by using `.setSetpoint()` on the PID controller `driveDistanceController`.
+This is done by calling `.setSetpoint()` on the PID controller `driveDistanceController`.
 The setpoint that is being passed in is `targetDistance`.
 To ensure that `driveDistanceController` starts with new data, `driveDistanceController.reset()` is used to clear out any old data.
 

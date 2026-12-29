@@ -18,12 +18,6 @@ Even if you catch the right line, a wall of numbers can't easily show you whethe
 You can watch those entries live while driving, plot them on a graph over time, and open the saved log file later to replay a match or simulation run.
 WPILib provides the `Telemetry` API to handle this for you.
 
-<Aside type="tip">
-    The simulation classes in the Stage 1A, 1B, and 1C templates used the
-    Telemetry API to log and display all of the simulated data! You can look at
-    those classes if you ever need a refresher on how to use it.
-</Aside>
-
 In its simplest form, you can log a single value right from anywhere in your code with `Telemetry.log(name, value)`:
 
 {/* rli:ignore */}
@@ -33,11 +27,15 @@ Telemetry.log("name", value);
 ```
 
 That entry shows up at `/Telemetry/name` in NetworkTables and in AdvantageScope.
+NetworkTables is WPILib's system for sharing live, named values between the robot and tools on your computer, like AdvantageScope or a driver dashboard.
+Entries use nested paths like folders and files, so `/Telemetry/name` refers to the `name` entry inside the `Telemetry` table.
 
 <Aside type="note">
     `System.out.println()` is still useful for rare, one-off messages like
-    startup checks or error alerts. Use telemetry for values that change
-    continuously or help you understand how a mechanism behaved.
+    startup checks. For errors or warnings that the drive team should see on the
+    Driver Station, use `DriverStationErrors.reportError(...)` or
+    `DriverStationErrors.reportWarning(...)`. Use telemetry for values that
+    change continuously or help you understand how a mechanism behaved.
 </Aside>
 
 ## Organizing Data with `TelemetryTable`
@@ -67,7 +65,7 @@ import org.wpilib.telemetry.TelemetryTable;
 One mechanism often tracks several separate things.
 For example, the drivetrain tracks both the left and right motor controllers.
 
-In the simulation template, we used `TelemetryTable.getTable` to create _subtables_ of the main `Drive` table for both sides:
+In the simulation template, we used `TelemetryTable.getTable` to create _subtables_ of the main `Drivetrain` table for both sides:
 
 ```java {drivetrainSim}#subtables
 
@@ -75,9 +73,9 @@ In the simulation template, we used `TelemetryTable.getTable` to create _subtabl
 
 This builds a tree:
 
-- `/Telemetry/Drive` holds general drivetrain state like wheel distances, velocities, and heading.
-- `/Telemetry/Drive/LeftMotor` holds the voltage and current data from just the left motor.
-- `/Telemetry/Drive/LeftMotor` holds the voltage and current data from just the right motor.
+- `/Telemetry/Drivetrain` will hold general drivetrain state like wheel distances, velocities, and heading.
+- `/Telemetry/Drivetrain/LeftMotor` will hold the voltage and current data from just the left motor.
+- `/Telemetry/Drivetrain/RightMotor` will hold the voltage and current data from just the right motor.
 
 When you open AdvantageScope later, you can expand just the table you care about instead of scrolling past dozens of unrelated values.
 You already saw this in Stage 1A and Stage 1B, where `DrivetrainSim` created `LeftMotor` and `RightMotor` subtables inside `/Telemetry/Drivetrain` to keep each side's velocity, voltage, and current separate from the chassis data.
@@ -104,7 +102,18 @@ Struct-serializable types have **schemas** that WPILib uses to encode (serialize
 Many WPILib types have struct schemas to make logging them easier.
 
 Third, you can log plain values like `double`, `int`, `boolean`, and `String`, as well as arrays of those primitives and structs.
-The last line above logs an array of the names of every command currently running on the drivetrain, which makes it much easier to tell why a mechanism moved when you're debugging.
+The last line above logs an array of the names of every command currently running on the drivetrain, which makes it easier to tell why a mechanism moved when you debug:
+
+- `getRunningCommands()` returns the collection of `Command` objects currently running on the drivetrain.
+- `.stream()` opens a Java stream so you can transform each item in that collection.
+- `.map(Command::name)` replaces each `Command` object with its `String` name by calling `name()` on it.
+- `.toArray()` collects those names into an array so `table.log(...)` can record them.
+
+<Aside type="tip">
+    The simulation classes in the Stage 1A, 1B, and 1C templates used the
+    Telemetry API to log and display all of the simulated data! You can look at
+    those classes if you ever need a refresher on how to use it.
+</Aside>
 
 ## Viewing Telemetry in AdvantageScope
 

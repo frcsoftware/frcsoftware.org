@@ -42,9 +42,9 @@ public class SingleFlywheelSim {
 
   private SingleFlywheelSim(SparkMax motor, String name) {
     this.motor = motor;
-    var gearbox = DCMotor.getNEO(1);
+    var gearbox = DCMotor.getNeo(1);
     this.m_flywheelSim =
-        new FlywheelSim(Models.flywheelFromPhysicalConstants(gearbox, 0.001, 1.0), gearbox);
+        new FlywheelSim(Models.angularVelocityFromPhysicalConstants(gearbox, 0.001, 1.0), gearbox);
 
     var table = NetworkTableInstance.getDefault().getTable(name);
     this.motorVoltagePub = table.getDoubleTopic("MotorVoltage").publish();
@@ -68,7 +68,7 @@ public class SingleFlywheelSim {
 
     motorVoltagePub.set(motorVoltage);
     motorVelocityPub.set(radPerSec);
-    currentPub.set(m_flywheelSim.getCurrentDraw());
+    currentPub.set(m_flywheelSim.getMotorCurrent());
     motorPositionPub.set(rotorPositionRad);
   }
 }

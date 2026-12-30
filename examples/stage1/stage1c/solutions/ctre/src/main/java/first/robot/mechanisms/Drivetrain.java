@@ -103,14 +103,6 @@ public class Drivetrain implements Mechanism {
 
   // [/checkinHalf]
 
-  public PIDController getHeadingController() {
-    return headingController;
-  }
-
-  public PIDController getDriveDistanceController() {
-    return driveDistanceController;
-  }
-
   public Command idle() {
     return run(coroutine -> {
           while (true) {
@@ -189,6 +181,14 @@ public class Drivetrain implements Mechanism {
   }
 
   // [/checkinTurnInPlace2]
+
+  public PIDController getHeadingController() {
+    return headingController;
+  }
+
+  public PIDController getDriveDistanceController() {
+    return driveDistanceController;
+  }
 
   // [periodic]
   public void periodic() {

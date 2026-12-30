@@ -101,6 +101,10 @@ public class Drivetrain implements Mechanism {
     // [/pidController2]
   }
 
+  public PIDController getHeadingController() {
+    return headingController;
+  }
+
   // [/checkinHalf]
 
   public Command idle() {

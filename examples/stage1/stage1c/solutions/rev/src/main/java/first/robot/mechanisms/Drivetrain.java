@@ -173,6 +173,14 @@ public class Drivetrain implements Mechanism {
 
   // [/checkinTurnInPlace2]
 
+  public PIDController getHeadingController() {
+    return headingController;
+  }
+
+  public PIDController getDriveDistanceController() {
+    return driveDistanceController;
+  }
+
   // [periodic]
   public void periodic() {
     if (RobotBase.isSimulation()) {

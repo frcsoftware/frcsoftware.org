@@ -3,7 +3,6 @@
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
-// [FullDrivetrain]
 package first.robot.opmode;
 
 import first.robot.Robot;
@@ -25,7 +24,6 @@ public class MyTeleop extends PeriodicOpMode {
   public void periodic() {
     /* Called periodically (set time interval) while the robot is enabled. */
     robot.drivetrain.arcadeDrive(-xboxController.getLeftY(), xboxController.getRightX());
-
   }
 }
 // [/FullDrivetrain]

@@ -6,6 +6,7 @@ codeRegionSources:
     revRobot: stage1/stage1a/solutions/rev/src/main/java/first/robot/Robot.java
     ctreTeleop: stage1/stage1a/solutions/ctre/src/main/java/first/robot/opmode/MyTeleop.java
     revTeleop: stage1/stage1a/solutions/rev/src/main/java/first/robot/opmode/MyTeleop.java
+    checkUp: stage1/stage1a/snippets/src/main/java/sources/checkupOne.java
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
@@ -419,13 +420,13 @@ At this point `MyTeleop.java` should look like this
     <Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
         <TabItem label="CTRE">
 
-            ```java {ctreTeleop}#FullDrivetrain
+            ```java {checkUp}#FullDrivetrain
             ```
 
         </TabItem>
         <TabItem label="REV">
 
-            ```java {revTeleop}#FullDrivetrain
+            ```java {checkUp}#FullDrivetrain
             ```
 
         </TabItem>

@@ -24,8 +24,8 @@ import ContentRowCaption from '@components/ContentRow.astro';
 
 The kitbot uses a four motor tank drive.
 A tank drive is a type of drive train where left and right sides are driven independently by motors on each side.
-This allows the robot to drive similar to a tank by driving forward, backwards, turn left, and right sides at different speeds.
-Similar to a tank, it cant move sideways.
+This allows the robot to drive similar to a tank by driving forward or backward and turning left or right by driving the two sides at different speeds.
+Similar to a tank, it can't move sideways.
 For this stage, the four drivetrain motors will be referred to as `leftLeader`, `leftFollower`, `rightLeader`, `rightFollower`.
 
 # Systemcore
@@ -46,7 +46,7 @@ Motor controllers connect to the Systemcore through the CAN ports and the Smart 
 
 Motors can not be controlled directly.
 Instead, Systemcore talks to a motor controller and the motor controller then drives the motors.
-This stages uses two types of motor controllers: REV's SparkMAX and CTRE's TalonFX
+This stage uses two types of motor controllers: REV's SparkMAX and CTRE's TalonFX
 
 <ContentRow>
     <ContentFigure
@@ -173,7 +173,7 @@ However, it is recommended to configure devices through code to ensure that all 
 This is especially useful because it can be easy to forget all of the configurations that need to be added and their proper values.
 
 <Aside type="note">
-    Motor controllers should usually only configured once and should never be
+    Motor controllers should usually only be configured once and should never be
     configured periodically during the main robot loop. This is because
     configuring motor controllers is usually a blocking command meaning the
     robot code will pause and wait for the motor controller to confirm that it
@@ -213,7 +213,7 @@ This object stores the configuration so it can be changed and shared across diff
 Next, settings can be changed from their default by calling various functions on the configuration object with their new values.
 For the left motors, the invert setting will be `true` for REV code and `InvertedValue.Clockwise_Positive` for CTRE code.
 This will cause the motors to spin in a direction that would drive the robot forward when a positive input is given.
-Since the motors on the right side of the drivetrain are facing the opposite direction they would cause the wheels try and drive the robot backwards when given a positive input if they were configured the same way.
+Since the motors on the right side of the drivetrain are facing the opposite direction they would cause the wheels try to drive the robot backwards when given a positive input if they were configured the same way.
 Instead they should be configured with an invert setting of `false` or `InvertedValue.CounterClockwise_Positive` so they also drive the robot forward when given a positive input.
 
 <Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
@@ -313,7 +313,7 @@ An instance of `DifferentialDrive` should be created under where the motor contr
 Notice how the `DifferentialDrive` constructor takes the form `DifferentialDrive(DoubleConsumer leftMotor, DoubleConsumer rightMotor)`.
 When created the `DifferentialDrive` is asking for a `DoubleConsumer` that it can use to drive the left and right motors.
 A `Consumer` is simply a function that takes something as an input so a `DoubleConsumer` is a function that takes a double as an input when called.
-The `motorController::setThrottle` syntax is used to provide the `DifferentialDrive` instance with the motor controllers `setThrottle()` function.
+The `motorController::setThrottle` syntax is used to provide the `DifferentialDrive` instance with the motor controllers' `setThrottle()` function.
 This function commands the motor to run a percentage of its maximum speed, also known as duty cycle, with an input from -1.0 to 1.0.
 This allows the `DifferentialDrive` instance to call the provided motors controller's `setThrottle()` functions with the correct duty cycle when provided with input from the joysticks.
 

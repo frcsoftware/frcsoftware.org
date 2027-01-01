@@ -16,11 +16,13 @@ import org.wpilib.command3.Scheduler;
 import org.wpilib.drive.DifferentialDrive;
 import org.wpilib.hardware.imu.OnboardIMU;
 import org.wpilib.hardware.imu.OnboardIMU.MountOrientation;
+import org.wpilib.opmode.Autonomous;
 import org.wpilib.opmode.PeriodicOpMode;
 
 class CommandBasedKitbotPt2 {
   // [opModeSkeleton]
-  class MyOpModeName extends PeriodicOpMode {
+  @Autonomous(name = "My Auto", group = "Group 1")
+  public class MyOpModeName extends PeriodicOpMode {
     private final Robot robot;
 
     public MyOpModeName(Robot robot) {
@@ -30,6 +32,7 @@ class CommandBasedKitbotPt2 {
     @Override
     public void start() {}
   }
+
   // [/opModeSkeleton]
 
   class AutoModeExampleCode extends PeriodicOpMode {
@@ -40,6 +43,7 @@ class CommandBasedKitbotPt2 {
     public void start() {
       Scheduler.getDefault().schedule(myAutoCommand);
     }
+
     // [/startMethod]
 
     public AutoModeExampleCode(Robot robot) {
@@ -52,7 +56,8 @@ class CommandBasedKitbotPt2 {
 
       var driveCmdWithTimeout =
           // [4SecDriveCommand]
-          robot.drivetrain
+          robot
+              .drivetrain
               .arcadeDrive(forwardThrottle, rotationThrottle)
               .withTimeout(Seconds.of(4));
       // [/4SecDriveCommand]
@@ -65,7 +70,8 @@ class CommandBasedKitbotPt2 {
 
   class DriveCommandExamples implements Mechanism {
     private final OnboardIMU imu = new OnboardIMU(MountOrientation.FLAT);
-    private final DifferentialDrive differentialDrive = new DifferentialDrive(throttle -> {}, throttle -> {});
+    private final DifferentialDrive differentialDrive =
+        new DifferentialDrive(throttle -> {}, throttle -> {});
 
     Command arcadeDrive(DoubleSupplier forwardThrottle, DoubleSupplier rotationThrottle) {
       return run(coroutine -> {

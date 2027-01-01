@@ -1,14 +1,19 @@
 ---
 title: The Concepts of Command-Based Programming
 description: The what, how, and why of commands
-prev: learning-course/stage1/stage1b/stage-overview
-next: learning-course/stage1/stage1b/the-command-body
 ---
 
 import Aside from '@components/Aside.astro';
 import ContentImage from '@components/ContentImage.astro';
 
 ### What is Command-Based Programming?
+
+<Aside type="caution">
+    WPILib offers two command-based frameworks: Commands v2 and Commands v3. The
+    FRCSoftware curriculum uses Commands v3, which is new for the 2027 season,
+    and is not compatible with Commands v2. If you are unsure which version your
+    team uses, ask a team member!
+</Aside>
 
 Up until now, most of the code you've written has been akin to a
 set of instructions (execute this task, then this, and finally this).
@@ -27,7 +32,7 @@ certain kinds of stimuli.
 
 Command-based programming models robot behavior in a similar way.
 
-1. It defines behaviors/actions(tumbling out of bed, getting a snack, etc.) as `Command`s.
+1. It defines behaviors/actions (tumbling out of bed, getting a snack, etc.) as `Command`s.
 2. It defines the stimuli that trigger these behaviors (a ringing alarm clock, a rumbling belly, etc.) as `Trigger`s.
 
 For instance, a command-based robot might have the following structure:

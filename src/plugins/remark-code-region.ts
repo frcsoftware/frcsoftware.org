@@ -46,7 +46,7 @@ export default function remarkCodeRegion() {
 
             const excludeMatch = meta.match(/(?:^|\s)exclude=(\S+)/);
             const excludedRegions =
-                excludeMatch?.[1].split(',').filter(Boolean) ?? [];
+                excludeMatch?.[1]?.split(',').filter(Boolean) ?? [];
 
             node.meta = meta
                 .slice(raw.length)
@@ -88,7 +88,8 @@ export default function remarkCodeRegion() {
                     const end = line.match(endRE);
 
                     if (start) {
-                        excluded.add(start[1]);
+                        const name = start[1];
+                        if (name) excluded.add(name);
                         depth++;
                         return false;
                     }

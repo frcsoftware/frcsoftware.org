@@ -44,7 +44,14 @@ export default function remarkCodeRegion() {
             }
             const regionName = hashIdx !== -1 ? raw.slice(hashIdx + 1) : null;
 
-            node.meta = meta.slice(raw.length).trim();
+            const excludeMatch = meta.match(/(?:^|\s)exclude=(\S+)/);
+            const excludedRegions =
+                excludeMatch?.[1].split(',').filter(Boolean) ?? [];
+
+            node.meta = meta
+                .slice(raw.length)
+                .replace(/(?:^|\s)exclude=\S+/, '')
+                .trim();
 
             const candidates = localeDir
                 ? [
@@ -61,7 +68,51 @@ export default function remarkCodeRegion() {
             }
 
             const content = readFileSync(srcPath, 'utf-8');
-            const lines = content.split('\n');
+            let lines = content.split('\n');
+
+            // Remove excluded regions before processing the selected region.
+            if (excludedRegions.length > 0) {
+                const excludedRE = excludedRegions.map(escapeRegex).join('|');
+                const startRE = new RegExp(
+                    `^\\s*(?:\\/\\/|#|--|<!--|-->)?\\s*\\[(${excludedRE})\\]\\s*$`,
+                );
+                const endRE = new RegExp(
+                    `^\\s*(?:\\/\\/|#|--|<!--|-->)?\\s*\\[\\/(${excludedRE})\\]\\s*$`,
+                );
+
+                const excluded = new Set<string>();
+                let depth = 0;
+
+                lines = lines.filter((line) => {
+                    const start = line.match(startRE);
+                    const end = line.match(endRE);
+
+                    if (start) {
+                        excluded.add(start[1]);
+                        depth++;
+                        return false;
+                    }
+
+                    if (end) {
+                        depth--;
+                        return false;
+                    }
+
+                    return depth === 0;
+                });
+
+                for (const name of excludedRegions) {
+                    if (!excluded.has(name)) {
+                        throw Error(
+                            `Excluded region "${name}" not found in ${srcPath}`,
+                        );
+                    }
+                }
+
+                if (depth !== 0) {
+                    throw Error(`Unclosed excluded region in ${srcPath}`);
+                }
+            }
 
             const markerRE = /^\s*(?:\/\/|#|--|<!--|-->)?\s*\[\/?\w+\]\s*$/;
 

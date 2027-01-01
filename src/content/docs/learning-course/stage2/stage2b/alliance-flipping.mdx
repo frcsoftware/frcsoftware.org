@@ -1,0 +1,189 @@
+---
+title: Alliance Flipping
+desc: Introduces the concept of alliance flipping and writes code for it
+codeRegionSources:
+    fieldConstants: stage2/solutions/ctre/src/main/java/first/robot/FieldConstants.java
+    poses: stage2/solutions/ctre/src/main/java/first/robot/Poses.java
+---
+
+Now that you have an understanding of the field coordinate system, it's time to start thinking about one of the practical realities of FRC: alliance flipping.
+In FRC, you'll have to compete on both the red and blue alliance, so your code needs to be able to deal with that.
+While the underlying coordinate system doesn't change based on which alliance you're on (positive x will always point towards the blue driver station wall), the points of interest on it will.
+For example, in the 2026 game, many robots automatically aimed at a point to pass from the neutral zone.
+That means that, depending on the alliance the robot was on in a given match, the point to aim at would change.
+The solution to this is to define your poses, translations, and rotations of interest for one alliance and to conditionally flip them to work for the opposing alliance, if necessary.
+Your robot code has access to the alliance it's on, allowing this to all be accomplished automatically.
+
+We'll build this utility inside a FieldConstants class, which will also host information about the field that may be useful in the calculation of points of interest around the field.
+The intent is that this class will only hold information about the field itself, and nothing specific to any given robot.
+This is distinct from the eventual Poses class, which will hold poses or other information that may be specific to a given robot, such as poses to align to.
+
+You will need to choose which alliance to make the default alliance, which all of your poses will be defined for, and which alliance will be the one that needs to be flipped to, if necessary.
+For this course, the blue alliance will be treated as the default, with red alliance poses being flipped to if necessary.
+
+## FieldConstants Class
+
+Inside the `robot` package, create FieldConstants.java.
+
+### Handling Translation2ds
+
+First, we'll focus on creating the various methods that will be used to mirror and flip Translation2ds.
+This will be built up by starting from methods that just mirror about the x- or y-axis and combining them into a method that does the 180 degree rotation that is the symmetry commonly found on FRC fields (and in this case, is the symmetry used in the 2025 game), and finally culminating in a method that will flip if necessary, otherwise returning the original translation.
+Creating the individual methods is useful because there may be cases where flipping along only one axis is helpful.
+In the case of the 2025 game, the reef and loading stations have mirror symmetry across the x-axis and y-axis, so it's helpful to be able to flip across those individually.
+
+1. Create the mirrorX method, which will accept and return a Translation2d, mirroring it across the x-axis of the field coordinate system.
+   Mirroring a translation across an axis is simple, as it means inverting the other value of the translation.
+
+<Aside type="answer">
+```java {fieldConstants}#TranslationMirrorX
+```
+
+</Aside>
+
+2. Create the mirrorY method, which will mirror a Translation2d across the y-axis of the field.
+
+<Aside type="answer">
+```java {fieldConstants}#TranslationMirrorY
+```
+
+</Aside>
+
+3. Create the rotateAboutCenter method, which will rotate a Translation2d about the origin of the coordinate system by 180 degrees.
+   This is equivalent to mirroring across both the x- and y-axis, in either order, so use those methods to make this new method.
+
+<Aside type="answer">
+```java {fieldConstants}#TranslationRotate
+```
+
+</Aside>
+
+### Handling Pose2ds
+
+We'll create the same set of methods for Pose2ds, which will utilize the Translation2d methods we just created along with additional logic for the Rotation2d component.
+
+1. Create the mirrorX method, which will accept and return a Pose2d.
+   Use the Translation2d mirrorX method to mirror that component of the Pose2d.
+   To mirror a Rotation2d across the x-axis use the `unaryMinus()` method of Rotation2d, which will flip the sign of the angle inside the Rotation2d.
+   To understand this, consider that since 0 rotation is along the positive x-axis.
+   Now, imagine making the same positive and negative rotation at the same time to create two new angles, and see how they will appear to be mirrored about the x-axis.
+
+<Aside type="answer">
+```java {fieldConstants}#PoseMirrorX
+```
+
+</Aside>
+
+2. Create the mirrorY method for Pose2d.
+   This can again use the Translation2d mirrorY method for the Translation2d component.
+   However, for the Rotation2d component, this can be accomplished by subtracting the original Rotation2d component from a Rotation2d representing 0.5 rotations (or, 180 degrees or pi radians).
+   To do this, utilize one of the constant Rotation2ds that are static members of the Rotation2d class and use the Rotation2d `minus()` method.
+
+<Aside type="answer">
+```java {fieldConstants}#PoseMirrorY
+```
+
+</Aside>
+
+3. Create the rotateAboutCenter method for Pose2d.
+   As with the Translation2d equivalent, this may be built by using the mirrorX and mirrorY methods in succession.
+
+<Aside type="answer">
+```java {fieldConstants}#PoseRotate
+```
+
+</Aside>
+
+### Conditional Flipping
+
+Now that the tools to accomplish the flips in place, the "user experience" portion of the alliance flipping has to be considered.
+Depending on the robot functionality, alliance flipping can be an extremely common function in a codebase.
+As such, making it easy and succinct to flip is important to promote clean and readable code.
+The easiest way to accomplish this is to create a simple method which can accept a Pose2d or Translation2d and will flip if necessary, otherwise returning the original value.
+
+First, we'll create a common method to detect whether flipping is necessary or not.
+Recall that we're treating the blue alliance as the "default" which doesn't require flipping, while when the robot is on the red alliance, flipping is necessary.
+To detect the current alliance, the MatchState class in WPILib provides the current alliance via `MatchState.getAlliance()`.
+However, this is provided as an Optional value, meaning that it may be the red alliance or blue alliance, or there may be no value at all.
+Before comparing the value to see if it's on the red alliance, we must first verify the alliance is present.
+Then, we may evaluate the value to see if flipping is necessary.
+
+```java {fieldConstants}#ShouldFlip
+
+```
+
+Next, we'll create methods to flip Translation2ds and Pose2ds if flipping is necessary, otherwise returning the original value.
+To do this, a ternary operator will be used, which provides a simple way of using a boolean condition to return one of two possible values.
+The structure is `condition ? trueValue : falseValue`.
+The condition is evaluated, and then the value corresponding to the value of the condition is used in place.
+This may be placed inside other code in place of any value, however one of the most common uses is with a return statement.
+
+```java {fieldConstants}#TranslationFlip
+
+```
+
+```java {fieldConstants}#PoseFlip
+
+```
+
+One useful method for the code we're going to write later is the ability to conditionally flip a list of Pose2ds.
+The utility of this will become evident later but for now, we'll want to have this setup.
+The best way to do this is to use Java's streams API, as follows:
+
+```java {fieldConstants}#PoseFlipList
+
+```
+
+## Building Reef Poses
+
+To align to the reef, we need to know the actual pose on the field that we want to go to.
+While it would be possible to manually determine the alignment point for each of the 12 faces of the reef, this would be time-consuming and have a number of downsides.
+Adjusting the positions would require manually changing all twelve and determining all twelve manually would result in inconsistencies between the positions.
+Instead, a much better approach is to determine the positions programmatically, deriving a pose from information such as the reef center and transforming that point into the various reef positions.
+
+First, in the field constants file, add the two reef centers as Translation2ds.
+The blue reef center will be defined directly, while the red reef center will be the mirrored version of the blue reef center.
+
+```java {fieldConstants}#ReefCenters
+
+```
+
+By defining only one of the centers directly and utilizing the symmetry of the field to find the other, the amount of hardcoded values is minimized, which makes it easier to change the reef center later on if we found an error in the values.
+In this case, the reef center was determined from the field CAD.
+The game manual, field drawings, and CAD are the primary places to find important field constants.
+
+### Reef Scoring Poses
+
+Before building the reef poses, let's take a look at the naming scheme.
+This naming scheme is the official naming scheme from the 2025 game manual and was used for official scorers tracking scored coral.
+
+<ContentFigure
+    alt="Reef Positions"
+    src="/learning-course/stage2/stage2b/reef_positions.webp"
+/>
+
+We'll use this scheme to stay consistent and have a good way to label the reef positions.
+
+To construct the reef poses, we'll start by finding one of the reef poses, position A on the blue side, based on the position of the center of the reef.
+Then, we'll mirror this pose across the x-axis to find the B position on the blue side.
+Finally, we'll rotate these two poses around the center of the reef to find the remaining positions.
+
+First, create the blue reef position A pose by adding a translation to the reef center and then adding an orientation.
+
+```java {poses}#BlueReefA
+
+```
+
+This constructs the pose with the intake (the front face of the robot) facing away from the reef so the arm can score out the back of the robot.
+
+Next, create the position B pose by mirroring it over the x-axis.
+
+```java {poses}#BlueReefB
+
+```
+
+Create the remaining poses by using Pose2d's rotateAround method to rotate the A and B positions around the reef center.
+
+```java {poses}#RemainingBlue
+
+```

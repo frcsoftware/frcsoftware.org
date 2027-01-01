@@ -1,0 +1,93 @@
+---
+title: Superstructure Pose Tuning
+desc: Builds an opmode and an enum for finding and storing superstructure poses
+codeRegionSources:
+    superstructure: stage2/solutions/ctre/src/main/java/first/robot/mechanisms/Superstructure.java
+    opmode: stage2/solutions/ctre/src/main/java/first/robot/opmode/ElevatorArmPoseTuning.java
+---
+
+When we get to working with the full robot, we'll want to be able to treat the Superstructure as a single unit with a meaningful name.
+To do this, we'll create a command that will set the positions of the arm and elevator together and an enum to allow for named positions.
+To aid in finding these setpoints, we'll also create a tuning opmode which will allow easy adjustment of the arm and elevator positions to make finding these setpoints easy.
+
+## setPosition Command
+
+When we get to working with the full robot to automate it, we'll want to be able to set the elevator and arm positions at the same time.
+To do this, in the Superstructure, we'll create a general setPosition method which will accept the elevator and arm positions and will call into each of those components to set their setpoints.
+While this doesn't account for possible collision cases, we will ignore this for the moment.
+
+// TODO add the basic setPosition code here, needs the stage 2a snippet
+
+## Positions Enum
+
+Next, we'll create a named enum, called Positions, which will contain the setpoints for the elevator and arm for a given superstructure position.
+Create this enum inside the Superstructure class.
+The constructor can consist solely of assigning the parameters in the constructor to the enum member variables.
+Make sure to use the WPILib units library's types for the variable and parameter types.
+
+<Aside type="answer">
+// TODO add the blank Positions enum here, stage 2a snippet
+</Aside>
+
+For now, you can leave a placeholder position in the enum to verify that it compiles and is created as expected.
+
+### setPosition Overload
+
+Next, we can add an overload to the setPosition method which accepts a Positions.
+This method can simply call the existing setPosition method and return its result.
+
+<Aside type="answer">
+    ```java {superstructure}#SetPositionOverload
+    ```
+
+</Aside>
+
+## Tuning Opmode
+
+Now, we can create a tuning opmode to make it easy to find setpoints for the superstructure.
+This will work in a similar way to the elevator and arm tuning opmodes, where a Tunable will allow for input of the setpoint, and then a button on the controller will be used to run the command to set their positions.
+
+1. Create a file ElevatorArmPoseTuning have it extend PeriodicOpMode, tagging it as a Utility opmode.
+2. In the class constructor, create a CommandXboxController on port 0.
+
+<Aside type="answer">
+    ```java {opmode}#Controller
+    ```
+
+</Aside>
+
+3. Set the default command for the drivetrain to the drive command, created with the controller.
+
+```java {opmode}#DriveCommand
+```
+
+4. Create two TunableDoubles, elevatorPositionTunable and armPositionTunable, for the elevator and arm position.
+
+<Aside type="answer">
+    ```java {opmode}#Tunables
+    ```
+
+</Aside>
+
+5. Create the command to run the superstructure's setPosition command based on the value of the tunables when run.
+This command will also check that the values of the tunables are within the bounds of the mechanisms' travels.
+Bind this command to the left bumper.
+
+```java {opmode}#SetPosition
+```
+
+6. Create a command to automatically align the robot to the blue reef A scoring position while held.
+This utilize the autoalign command provided in the Stage 2 templates.
+
+```java {opmode}#AutoAlign
+```
+
+7. Add the following line to place a coral into the claw of the robot, using the provided CoralSim.
+If working on a real robot, this would not be necessary, however for the purposes of working in simulation, this is helpful for visualizing the coral in the robot's claw.
+
+```java {opmode}#CoralSim
+```
+
+## Finding Poses
+
+Using the tuning opmode you just created

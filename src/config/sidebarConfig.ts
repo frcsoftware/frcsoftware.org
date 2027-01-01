@@ -293,6 +293,10 @@ const learningCourse: SidebarTopic = {
                             slug: 'learning-course/stage1/stage1c/telemetry-intro',
                         },
                         {
+                            label: 'Tunable Values Intro',
+                            slug: 'learning-course/stage1/stage1c/tunables-intro',
+                        },
+                        {
                             label: 'Exercise - Sensors and Telemetry',
                             slug: 'learning-course/stage1/stage1c/sensors-exercise',
                         },

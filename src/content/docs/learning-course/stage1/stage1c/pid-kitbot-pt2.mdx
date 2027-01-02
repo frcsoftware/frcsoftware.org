@@ -195,7 +195,10 @@ Next, we have to add logging to `driveDistance`.
 As mentioned in a previous lesson, `log(key, value)` is used to record an entry.
 The first argument is the name that shows up in AdvantageScope, and the second is the value that is logged.
 
-Let's log `targetDistance`.
+The information needs to be logged continuously while the command runs.
+Therefore, the logging goes in the `while` loop, after the `effort` is applied to the `differentialDrive`.
+
+Now let's log `targetDistance`.
 The label will be `"Target"` and the value is `Meters.of(targetDistance)`.
 The `targetDistance` is wrapped with `Meters.of(...)` so we always know what the unit is.
 Together, it should look like `driveDistanceTable.log("Target", Meters.of(targetDistance));`

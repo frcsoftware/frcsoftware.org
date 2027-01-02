@@ -26,7 +26,7 @@ import org.wpilib.hardware.imu.OnboardIMU.MountOrientation;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.units.measure.Angle;
@@ -49,7 +49,7 @@ public class Drivetrain implements Mechanism {
 
   private final DrivetrainSim drivetrainSim = new DrivetrainSim(leftLeader, rightLeader);
   // [wheel]
-  private static final double WHEEL_RADIUS = Units.inchesToMeters(3.0);
+  private static final double WHEEL_RADIUS = UnitConversions.inchesToMeters(3.0);
   // [/wheel]
 
   // [gearRatio]
@@ -69,6 +69,7 @@ public class Drivetrain implements Mechanism {
   // [/sensorsTwo]
 
   // [/checkin]
+  // [telemetryTable]
   private final TelemetryTable table = Telemetry.getTable("Drive");
   // [turnTable]
   private final TelemetryTable turnTable = table.getTable("Turn in Place");
@@ -182,21 +183,36 @@ public class Drivetrain implements Mechanism {
         .named("Drive Distance " + distanceMeters + "m");
   }
 
+  public PIDController getHeadingController() {
+    return headingController;
+  }
+
+  public PIDController getDriveDistanceController() {
+    return driveDistanceController;
+  }
+
+  // [periodic]
   public void periodic() {
     if (RobotBase.isSimulation()) {
       drivetrainSim.periodic();
     }
 
+    // [refreshSignals]
     StatusSignal.refreshAll(
         leftDistanceSignal, rightDistanceSignal, leftVelocitySignal, rightVelocitySignal);
+    // [/refreshSignals]
 
+    // [telemetryLog]
     table.log("Left Distance", Meters.of(getLeftDistance()));
     table.log("Left Velocity", MetersPerSecond.of(getLeftVelocity()));
     table.log("Right Distance", Meters.of(getRightDistance()));
     table.log("Right Velocity", MetersPerSecond.of(getRightVelocity()));
     table.log("Heading", getHeading());
     table.log("Active Commands", getRunningCommands().stream().map(Command::name).toArray());
+    // [/telemetryLog]
   }
+
+  // [/periodic]
 
   // [checkinEncoders]
   // [getDistance]

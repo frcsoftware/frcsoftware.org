@@ -71,6 +71,7 @@ public class Drivetrain implements Mechanism {
   // [/checkin]
   // [telemetryTable]
   private final TelemetryTable table = Telemetry.getTable("Drive");
+  // [/telemetryTable]
   // [turnTable]
   private final TelemetryTable turnTable = table.getTable("Turn in Place");
   // [/turnTable]

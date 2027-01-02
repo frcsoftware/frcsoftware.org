@@ -289,7 +289,10 @@ Next, we use `turnTable` to log data in the `turnInPlace` command.
 As mentioned in a previous lesson, `log(key, value)` is used to record an entry.
 The first argument is the name that shows up in AdvantageScope, and the second is the value that is logged.
 
-To start, let's log `target`.
+The information needs to be logged continuously while the command runs.
+Therefore, the logging goes in the `while` loop, after the `effort` is applied to the `differentialDrive`.
+
+Now let's log `target`.
 The label will be `"Target"` and the value is `target`.
 Together, it should look like `turnTable.log("Target", target);`.
 

@@ -304,6 +304,10 @@ const learningCourse: SidebarTopic = {
                             label: 'Exercise - PID & Turn In Place',
                             slug: 'learning-course/stage1/stage1c/pid-kitbot-pt1',
                         },
+                        {
+                            label: 'Exercise - Drive Straight',
+                            slug: 'learning-course/stage1/stage1c/pid-kitbot-pt2',
+                        },
                     ],
                 },
             ],

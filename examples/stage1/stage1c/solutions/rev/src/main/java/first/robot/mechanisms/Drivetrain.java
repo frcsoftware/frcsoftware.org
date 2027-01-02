@@ -66,8 +66,10 @@ public class Drivetrain implements Mechanism {
   // [turnTable]
   private final TelemetryTable turnTable = table.getTable("Turn in Place");
   // [/turnTable]
+  // [driveDistTable]
   private final TelemetryTable driveDistanceTable = table.getTable("Drive Distance");
 
+  // [/driveDistTable]
   // [checkinHalf]
   public Drivetrain() {
     var leftConfig = new SparkMaxConfig().inverted(true);
@@ -150,30 +152,47 @@ public class Drivetrain implements Mechanism {
 
   // [/checkinTurnInPlace2]
   // [/checkinTurnInPlaceFull]
+
+  // [checkupDriveDistanceFull]
+  // [checkupDriveDistance1]
   public Command driveDistance(double distanceMeters) {
     return run(coroutine -> {
+          // [startingDistDrive]
           double startingDistance = (getLeftDistance() + getRightDistance()) / 2;
           double targetDistance = startingDistance + distanceMeters;
+          // [/startingDistDrive]
 
+          // [setPointResetDisDrive]
           driveDistanceController.setSetpoint(targetDistance);
           driveDistanceController.reset();
+          // [/setPointResetDisDrive]
 
           while (!driveDistanceController.atSetpoint()) {
+            // [currentDis]
             double currentDistance = (getLeftDistance() + getRightDistance()) / 2;
+            // [/currentDis]
 
+            // [effort]
             double effort = driveDistanceController.calculate(currentDistance);
             differentialDrive.arcadeDrive(effort, 0);
+            // [/effort]
+            // [/checkupDriveDistance1]
 
+            // [driveDistTableAll]
             driveDistanceTable.log("Target", Meters.of(targetDistance));
             driveDistanceTable.log("Current", Meters.of(currentDistance));
             driveDistanceTable.log("Error", Meters.of(driveDistanceController.getError()));
             driveDistanceTable.log("Effort", effort);
-
+            // [/driveDistTableAll]
+            // [checkupDriveDistance2]
             coroutine.yield();
           }
         })
         .named("Drive Distance " + distanceMeters + "m");
   }
+
+  // [/checkupDriveDistance2]
+  // [/checkupDriveDistanceFull]
 
   public PIDController getHeadingController() {
     return headingController;

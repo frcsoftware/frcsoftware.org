@@ -86,11 +86,9 @@ public class Drivetrain implements Mechanism {
 
     setDefaultCommand(idle());
 
-    // [pidController2]
     driveDistanceController.setTolerance(0.05, 0.05);
     headingController.setTolerance(0.05, 0.2);
     headingController.enableContinuousInput(-Math.PI, Math.PI);
-    // [/pidController2]
   }
 
   // [/checkinHalf]
@@ -143,20 +141,13 @@ public class Drivetrain implements Mechanism {
   // [checkinTurnInPlace1]
   public Command turnInPlace(Rotation2d target) {
     return run(coroutine -> {
-          // [headingController]
           headingController.setSetpoint(target.getRadians());
           headingController.reset();
-          // [/headingController]
 
-          // [whileloop]
           while (!headingController.atSetpoint()) {
-            // [/whileloop]
-
-            // [calculate]
             double effort = headingController.calculate(getHeading().getRadians());
 
             differentialDrive.arcadeDrive(0, effort);
-            // [/calculate]
 
             // [/checkinTurnInPlace1]
             turnTable.log("Target", target);

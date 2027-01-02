@@ -31,26 +31,12 @@ Under `GEAR_RATIO`, add the two objects.
 For now, the parameters can be all set to 0.
 These will be tuned later.
 
-<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
-    <TabItem label="CTRE">
-    {/* rli:ignore */}
-        ```java 
-        private final PIDController driveDistanceController = new PIDController(0, 0, 0);
-        private final PIDController headingController = new PIDController(0, 0, 0);
+{/* rli:ignore */}
 
-        ```
-    </TabItem>
-
-    <TabItem label="REV">
-    {/* rli:ignore */}
-        ```java
-        private final PIDController driveDistanceController = new PIDController(0, 0, 0);
-        private final PIDController headingController = new PIDController(0, 0, 0);
-
-        ```
-    </TabItem>
-
-</Tabs>
+```java
+private final PIDController driveDistanceController = new PIDController(0, 0, 0);
+private final PIDController headingController = new PIDController(0, 0, 0);
+```
 
 To make the `PIDControllers` work, we have to add tolerance and enable continuous input.
 
@@ -63,19 +49,9 @@ This prevents the robot from taking the longer way around to turn towards the ta
 
 In the `Drivetrain()` constructor, under `setDefaultCommand(idle())` add the tolerance and continuous input settings.
 
-<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
-    <TabItem label="CTRE">
-        ```java {ctreRobot}#pidController2
+```java {ctreRobot}#pidController2
 
-        ```
-    </TabItem>
-    <TabItem label="REV">
-        ```java {revRobot}#pidController2
-
-        ```
-    </TabItem>
-
-</Tabs>
+```
 
 ## Check Up
 
@@ -140,21 +116,9 @@ When turning to a certain angle, we want to make sure that `headingController` s
 If there is old data, the new turns will not be accurate.
 To avoid this, `headingController.reset()` is used to clear out any old data.
 
-<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
-    <TabItem label="CTRE">
+```java {ctreRobot}#headingController
 
-        ```java {ctreRobot}#headingController
-        ```
-
-    </TabItem>
-    <TabItem label="REV">
-
-        ```java {revRobot}#headingController
-        ```
-
-    </TabItem>
-
-</Tabs>
+```
 
 The command knows what the setpoint is.
 Now it's time to tell the kitbot how to get there.
@@ -170,22 +134,9 @@ Adding the not operator `!` to `headingController.atSetpoint()` will be `!headin
 which means if the kitbot is _not_ at the setpoint, keep adjusting.
 Therefore, the while loop will look like:
 
-<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
-  <TabItem label="CTRE">
+```java {ctreRobot}#whileloop
 
-    ```java {ctreRobot}#whileloop
-
-    ```
-
-  </TabItem>
-  <TabItem label="REV">
-
-    ```java {revRobot}#whileloop
-
-    ```
-
-  </TabItem>
-</Tabs>
+```
 
 When the kitbot is not at the setpoint, it needs to move to reach it.
 Now we can add the code inside the `while` loop.
@@ -208,22 +159,9 @@ Together, `effort` calculates the PID output by using the robot's current angle.
 This gets applied to the kitbot's drivetrain by adding `effort` into the `arcadeDrive`'s zRotation parameter.
 Since the kitbot is turning and not driving forward or backwards, the y-axis parameter is at 0.
 
-<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
-    <TabItem label="CTRE">
+```java {ctreRobot}#calculate
 
-        ```java {ctreRobot}#calculate
-        ```
-
-    </TabItem>
-    <TabItem label="REV">
-
-        ```java {revRobot}#calculate
-
-        ```
-
-    </TabItem>
-
-</Tabs>
+```
 
 ## Check Up
 

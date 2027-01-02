@@ -1,0 +1,269 @@
+---
+title: Tunables and Drive Straight Command
+description: Creating the driveDistance command and logging
+codeRegionSources:
+    ctreRobot: stage1/stage1c/solutions/ctre/src/main/java/first/robot/mechanisms/Drivetrain.java
+    revRobot: stage1/stage1c/solutions/rev/src/main/java/first/robot/mechanisms/Drivetrain.java
+---
+
+import Aside from '@components/Aside.astro';
+import { REV_CTRE_CHOOSER_KEY } from '@data/tabsSyncKeys.ts';
+import { TabItem, Tabs } from '@astrojs/starlight/components';
+
+## What You'll Accomplish
+
+You will add a command that moves the kitbot forward for a desired distance.
+Then you will add tunables to log information and to tune the command.
+
+## Drive Straight Command
+
+In the last section, we added the `turnInPlace` command.
+Now we'll add a new command to help the kitbot drive closer to the goal by driving a desired distance.
+
+First, create a new command called `driveDistance`.
+This command will have a parameter that takes a `double` called `distanceMeters`, which is the distance that the kitbot will drive.
+The `named` call will print out `Drive Distance` and the distanceMeters parameter, then `m` which specifies that the unit is in meters.
+
+<Aside type="hint" title="Command hint">
+    {/* rli:ignore */}
+    ``` java
+    public Command driveDistance(double distanceMeters) {
+        return run(coroutine -> {
+   
+        coroutine.yield();
+        })
+        .named("Drive Distance " + distanceMeters + "m");
+    }
+    ```
+</Aside>
+
+Before the kitbot starts moving, we need to record its current position so we know where it started.
+We can find this by averaging the left and right encoder distances.
+Create a `double` called `startingDistance` and set it equal to the average of `getLeftDistance()` and `getRightDistance()`.
+This can be done by adding them together and dividing the total by 2.
+
+Now we need a variable that keeps track of the target distance.
+Create a variable called `targetDistance`.
+This variable will hold the sum of `startingDistance` and `distanceMeters` to calculate the target distance that the kitbot needs to drive to.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+    
+    ```java {ctreRobot}#startingDistDrive
+    ```
+    
+    </TabItem>
+    <TabItem label="REV">
+            ```java {revRobot}#startingDistDrive
+    ```
+
+    </TabItem>
+
+</Tabs>
+Similar to `turnInPlace`, we need to pass in a setpoint.
+This is done by calling `.setSetpoint()` on the PID controller `driveDistanceController`.
+The setpoint that is being passed in is `targetDistance`.
+To ensure that `driveDistanceController` starts with new data, `driveDistanceController.reset()` is used to clear out any old data.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+    
+     ```java {ctreRobot}#setPointResetDisDrive
+    ```
+    
+    </TabItem>
+    <TabItem label="REV">
+             ```java {revRobot}#setPointResetDisDrive
+    ```
+
+    </TabItem>
+
+</Tabs>
+The command knows what the setpoint is.
+Now it's time to tell the kitbot how to get there.
+
+Like `turnInPlace`, this can be accomplished using a `while` loop.
+
+We want the kitbot to keep driving until it reaches the setpoint.
+`.atSetpoint()` returns a boolean based on whether the setpoint has been reached or not.
+
+- If reached, it returns true.
+- If the setpoint hasn't been reached, it returns false.
+
+Adding the not operator `!` to `driveDistanceController.atSetpoint()` will be `!driveDistanceController.atSetpoint()`
+which means if the kitbot is _not_ at the setpoint, keep adjusting.
+Therefore, the while loop will look like:
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        {/* rli:ignore */}
+        ```java 
+         while (!driveDistanceController.atSetpoint()) {
+         
+         }
+        ```
+
+    </TabItem>
+    <TabItem label="REV">
+           {/* rli:ignore */}
+        ```java
+         while (!driveDistanceController.atSetpoint()) {
+
+         }
+        ```
+    </TabItem>
+
+</Tabs>
+
+When the kitbot is not at the setpoint, it needs to move to reach it.
+Now we can add the code inside the `while` loop.
+
+To find the current distance, create a `double` called `currentDistance` and set it equal to the average of `getLeftDistance()` and `getRightDistance()`.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        
+    ```java {ctreRobot}#currentDis
+    ```
+
+    </TabItem>
+    <TabItem label="REV">
+      ```java {revRobot}#currentDis
+    ```
+
+    </TabItem>
+
+</Tabs>
+
+Now we need to create the `effort` variable that will calculate how much power is needed to get the kitbot to the target distance.
+This is very similar to `turnInPlace`.
+
+1. Create a `double` variable called `effort`.
+2. Set it equal to `driveDistanceController.calculate(currentDistance)` to compute the needed output from the current distance.
+3. Pass `effort` into `arcadeDrive`'s first parameter.
+4. Pass `0` into the second parameter.
+
+In `turnInPlace`, `effort` was passed into `arcadeDrive`'s second parameter (`zRotation`), which turns the kitbot.
+For `driveDistance`, the kitbot needs to move straight.
+Therefore, `effort` is passed into the first parameter (`xSpeed`), which controls forward and backward speed.
+The `zRotation` parameter is set to `0` because the kitbot should not rotate.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        
+    ```java {ctreRobot}#effort
+    ```
+
+    </TabItem>
+    <TabItem label="REV">
+
+    ```java {revRobot}#effort
+    ```
+
+    </TabItem>
+
+</Tabs>
+
+## Check Up
+
+The `driveDistance` command should look like this:
+
+<Aside type="answer" title="Solution">
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        ```java {ctreRobot}#checkupDriveDistance1
+
+        ```
+        ```java {ctreRobot}#checkupDriveDistance2
+
+        ```
+    </TabItem>
+    <TabItem label="REV">
+        ```java {revRobot}#checkupDriveDistance1
+
+        ```
+        ```java {revRobot}#checkupDriveDistance2
+
+        ```
+    </TabItem>
+
+</Tabs>
+</Aside>
+
+## Adding Logging
+
+When tuning the `driveDistance` command, we want to log the kitbot's:
+
+- target distance
+- current distance
+- the error (how far off the kitbot is from the target distance)
+- the effort (how much power is needed to get to the target distance)
+
+First, create a `TelemetryTable` in the `Drivetrain` class.
+Since this table will be used for the `driveDistance` command,
+name the object `driveDistanceTable` and set the table's name to `"Drive Distance"`.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        ```java {ctreRobot}#driveDistTable
+
+        ```
+    </TabItem>
+    <TabItem label="REV">
+        ```java {revRobot}#driveDistTable
+
+        ```
+    </TabItem>
+
+</Tabs>
+
+Next, we have to add logging to `driveDistance`.
+As mentioned in a previous lesson, `log(key, value)` is used to record an entry.
+The first argument is the name that shows up in AdvantageScope, and the second is the value that is logged.
+
+The information needs to be logged continuously while the command runs.
+Therefore, the logging goes in the `while` loop, after the `effort` is applied to the `differentialDrive`.
+
+Now let's log `targetDistance`.
+The label will be `"Target"` and the value is `Meters.of(targetDistance)`.
+The `targetDistance` is wrapped with `Meters.of(...)` so we always know what the unit is.
+Together, it should look like `driveDistanceTable.log("Target", Meters.of(targetDistance));`
+
+`currentDistance` is logged similarly.
+For logging `error`, `driveDistanceController.getError()` is used because `.getError(..)` returns the difference between the setpoint and the current distance.
+
+Unlike the other values, when logging `effort`, it does not need to be converted to meters.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        ```java {ctreRobot}#driveDistTableAll
+
+        ```
+    </TabItem>
+    <TabItem label="REV">
+        ```java {revRobot}#driveDistTableAll
+
+        ```
+    </TabItem>
+
+</Tabs>
+
+## Check Up
+
+The `driveDistance` command should look like this:
+
+<Aside type="answer" title="Solution">
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        ```java {ctreRobot}#checkupDriveDistanceFull
+
+        ```
+    </TabItem>
+    <TabItem label="REV">
+        ```java {revRobot}#checkupDriveDistanceFull
+
+        ```
+    </TabItem>
+
+</Tabs>
+</Aside>

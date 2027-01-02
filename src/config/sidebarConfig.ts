@@ -284,6 +284,30 @@ const learningCourse: SidebarTopic = {
                             translations: { 'zh-CN': '阶段 1C 介绍' },
                             slug: 'learning-course/stage1/stage1c/stage-overview',
                         },
+                        {
+                            label: 'Sensors Intro',
+                            slug: 'learning-course/stage1/stage1c/sensors-intro',
+                        },
+                        {
+                            label: 'Telemetry Intro',
+                            slug: 'learning-course/stage1/stage1c/telemetry-intro',
+                        },
+                        {
+                            label: 'Exercise - Sensors and Telemetry',
+                            slug: 'learning-course/stage1/stage1c/sensors-exercise',
+                        },
+                        {
+                            label: 'PID Intro',
+                            slug: 'learning-course/stage1/stage1c/pid-intro',
+                        },
+                        {
+                            label: 'Exercise - PID & Turn In Place',
+                            slug: 'learning-course/stage1/stage1c/pid-kitbot-pt1',
+                        },
+                        {
+                            label: 'Exercise - Drive Straight',
+                            slug: 'learning-course/stage1/stage1c/pid-kitbot-pt2',
+                        },
                     ],
                 },
             ],

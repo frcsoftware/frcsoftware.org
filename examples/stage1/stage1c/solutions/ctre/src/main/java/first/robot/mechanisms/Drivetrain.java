@@ -72,8 +72,10 @@ public class Drivetrain implements Mechanism {
   // [telemetryTable]
   private final TelemetryTable table = Telemetry.getTable("Drive");
   // [/telemetryTable]
-  private final TelemetryTable driveDistanceTable = table.getTable("Drive Distance");
+  // [turnTable]
   private final TelemetryTable turnTable = table.getTable("Turn in Place");
+  // [/turnTable]
+  private final TelemetryTable driveDistanceTable = table.getTable("Drive Distance");
 
   // [checkinHalf]
   public Drivetrain() {
@@ -124,6 +126,39 @@ public class Drivetrain implements Mechanism {
         .named("Drive");
   }
 
+  // [checkinTurnInPlaceFull]
+  // [checkinTurnInPlace1]
+  public Command turnInPlace(Rotation2d target) {
+    return run(coroutine -> {
+          // [headingController]
+          headingController.setSetpoint(target.getRadians());
+          headingController.reset();
+          // [/headingController]
+
+          while (!headingController.atSetpoint()) {
+            // [calculate]
+            double effort = headingController.calculate(getHeading().getRadians());
+
+            differentialDrive.arcadeDrive(0, effort);
+            // [/calculate]
+
+            // [/checkinTurnInPlace1]
+            // [turnTableLogs]
+            turnTable.log("Target", target);
+            turnTable.log("Current", getHeading());
+            turnTable.log("Error", Radians.of(headingController.getError()));
+            turnTable.log("Effort", effort);
+            // [/turnTableLogs]
+            // [checkinTurnInPlace2]
+            coroutine.yield();
+          }
+        })
+        .named("Turn in Place to angle " + target.getDegrees() + "deg");
+  }
+
+  // [/checkinTurnInPlace2]
+  // [/checkinTurnInPlaceFull]
+
   public Command driveDistance(double distanceMeters) {
     return run(coroutine -> {
           double startingDistance = (getLeftDistance() + getRightDistance()) / 2;
@@ -148,39 +183,6 @@ public class Drivetrain implements Mechanism {
         })
         .named("Drive Distance " + distanceMeters + "m");
   }
-
-  // [checkinTurnInPlace1]
-  public Command turnInPlace(Rotation2d target) {
-    return run(coroutine -> {
-          // [headingController]
-          headingController.setSetpoint(target.getRadians());
-          headingController.reset();
-          // [/headingController]
-
-          // [whileloop]
-          while (!headingController.atSetpoint()) {
-            // [/whileloop]
-
-            // [calculate]
-            double effort = headingController.calculate(getHeading().getRadians());
-
-            differentialDrive.arcadeDrive(0, effort);
-            // [/calculate]
-
-            // [/checkinTurnInPlace1]
-            turnTable.log("Target", target);
-            turnTable.log("Current", getHeading());
-            turnTable.log("Error", Radians.of(headingController.getError()));
-            turnTable.log("Effort", effort);
-
-            // [checkinTurnInPlace2]
-            coroutine.yield();
-          }
-        })
-        .named("Turn in Place to angle " + target.getDegrees() + "deg");
-  }
-
-  // [/checkinTurnInPlace2]
 
   public PIDController getHeadingController() {
     return headingController;

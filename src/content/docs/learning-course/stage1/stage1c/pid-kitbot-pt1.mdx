@@ -13,7 +13,7 @@ import { TabItem, Tabs } from '@astrojs/starlight/components';
 ## What You'll Accomplish
 
 You will add code that steps up PID in Kitbot's drivetrain.
-Then you will add a driveDistance command that makes kitbot drive forward a desired distance.
+Then you will add a turnInPlace command that makes kitbot turn a desired angle.
 
 ## Setting Up PID
 
@@ -109,8 +109,7 @@ With PID set up, it's time to add a command that lets the kitbot turn in place.
 This will be used to help the kitbot point towards the goal so it can score fuel.
 
 First, create a new `Command` called `turnInPlace`.
-This command will have a parameter that takes a `Rotation2d` called `target`.
-`target` is the number of degrees that the kitbot will turn.
+This command will have a parameter that takes a `Rotation2d` called `target` which is the number of degrees that the kitbot will turn.
 
 The `named` call will print out `Turn in place to angle` and the target in degrees, then `deg`.
 The target's degrees can be found by using `.getDegrees()`.
@@ -131,9 +130,9 @@ The target's degrees can be found by using `.getDegrees()`.
 Inside the command, we first need to tell the KitBot what its target angle is.
 
 This is done by using `.setSetpoint()` on the PID controller `headingController`.
-The setpoint that is being passed in is `target`.
-`.setSetpoint()` accepts `double`s, however, `target` is a Rotation2d.
-To convert `target` into a `double`, we can use `.getRadians()`
+The setpoint that is being passed in is `target` and `.setSetpoint()` accepts a `double`.
+However, `target` is a Rotation2d.
+It can be converted into a `double` using `.getRadians()`
 Together, this sets `headingController`'s setpoint to a target.
 
 When turning to a certain angle, we want to make sure that `headingController` starts at zero.
@@ -173,14 +172,22 @@ Therefore, the while loop will look like:
 <Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
   <TabItem label="CTRE">
 
-    ```java {ctreRobot}#whileloop
+    {/* rli:ignore */}
+    ```java
+    while (!headingController.atSetpoint()) {
+
+    }
 
     ```
 
   </TabItem>
   <TabItem label="REV">
 
-    ```java {revRobot}#whileloop
+    {/* rli:ignore */}
+    ```java
+    while (!headingController.atSetpoint()) {
+
+    }
 
     ```
 
@@ -246,6 +253,92 @@ The `turnInPlace` command should look like this:
         ```java {revRobot}#checkinTurnInPlace2
 
         ```
+    </TabItem>
+
+</Tabs>
+</Aside>
+
+## Adding Logging
+
+When logging and tuning the `turnInPlace` command, we want to log the kitbot's:
+
+- target angle
+- current angle
+- error (how far off the kitbot is from the target angle)
+- effort (how much power is needed to get to the target angle)
+
+First, create a `TelemetryTable` in the `Drivetrain` class.
+Since this table will be used for the `turnInPlace` command,
+name the object `turnTable` and set the table's name to `"Turn in Place"`.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        ```java {ctreRobot}#turnTable
+
+        ```
+    </TabItem>
+    <TabItem label="REV">
+        ```java {revRobot}#turnTable
+
+        ```
+    </TabItem>
+
+</Tabs>
+
+Next, we use `turnTable` to log data in the `turnInPlace` command.
+As mentioned in a previous lesson, `log(key, value)` is used to record an entry.
+The first argument is the name that shows up in AdvantageScope, and the second is the value that is logged.
+
+The information needs to be logged continuously while the command runs.
+Therefore, the logging goes in the `while` loop, after the `effort` is applied to the `differentialDrive`.
+
+Now let's log `target`.
+The label will be `"Target"` and the value is `target`.
+Together, it should look like `turnTable.log("Target", target);`.
+
+For logging the current angle, use the label `"Current Angle"` and `getHeading()`, which gets the yaw angle of the kitbot using the IMU.
+
+When logging error, `headingController.getError()` is used because it returns the difference between the target angle (setpoint) and the robot's current angle.
+This will be wrapped in `Radians.of(...)` so we always know what the unit is.
+
+Similar to logging `Target`, `effort` is logged with the label `"Effort"`.
+
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+    
+        ```java {ctreRobot}#turnTableLogs
+
+        ```
+
+    </TabItem>
+    <TabItem label="REV">
+
+        ```java {revRobot}#turnTableLogs
+
+        ```
+    </TabItem>
+
+</Tabs>
+
+## Check Up
+
+With logging, the `turnInPlace` command should look like this:
+
+<Aside type="answer" title="Solution">
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+
+        ```java {ctreRobot}#checkinTurnInPlaceFull
+
+        ```
+
+    </TabItem>
+    <TabItem label="REV">
+
+        ```java {revRobot}#checkinTurnInPlaceFull
+
+        ```
+
     </TabItem>
 
 </Tabs>

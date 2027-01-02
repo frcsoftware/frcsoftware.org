@@ -164,6 +164,32 @@ The `zRotation` parameter is set to `0` because the kitbot should not rotate.
 
 </Tabs>
 
+## Check Up
+
+The `driveDistance` command should look like this:
+
+<Aside type="answer" title="Solution">
+<Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
+    <TabItem label="CTRE">
+        ```java {ctreRobot}#checkupDriveDistance1
+
+        ```
+        ```java {ctreRobot}#checkupDriveDistance2
+
+        ```
+    </TabItem>
+    <TabItem label="REV">
+        ```java {revRobot}#checkupDriveDistance1
+
+        ```
+        ```java {revRobot}#checkupDriveDistance2
+
+        ```
+    </TabItem>
+
+</Tabs>
+</Aside>
+
 ## Adding Logging
 
 When tuning the `driveDistance` command, we want to log the kitbot's:
@@ -229,12 +255,12 @@ The `driveDistance` command should look like this:
 <Aside type="answer" title="Solution">
 <Tabs syncKey={REV_CTRE_CHOOSER_KEY}>
     <TabItem label="CTRE">
-        ```java {ctreRobot}#driveDistanceCheckup
+        ```java {ctreRobot}#checkupDriveDistanceFull
 
         ```
     </TabItem>
     <TabItem label="REV">
-        ```java {revRobot}#driveDistanceCheckup
+        ```java {revRobot}#checkupDriveDistanceFull
 
         ```
     </TabItem>

@@ -40,9 +40,12 @@ public class DrivetrainSim {
           Inches.of(21.5).in(Meters), // Distance between the left and right wheels
           null);
 
+  // [subtables]
   private final TelemetryTable table = Telemetry.getTable("Drivetrain");
   private final TelemetryTable leftMotorTable = table.getTable("LeftMotor");
   private final TelemetryTable rightMotorTable = table.getTable("RightMotor");
+
+  // [/subtables]
 
   /**
    * @param leftTalon the left-side TalonFX motor controller

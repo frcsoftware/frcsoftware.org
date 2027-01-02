@@ -285,15 +285,23 @@ const learningCourse: SidebarTopic = {
                             slug: 'learning-course/stage1/stage1c/stage-overview',
                         },
                         {
-                            label: 'Exercise - Adding Sensors',
-                            slug: 'learning-course/stage1/stage1c/sensors',
+                            label: 'Sensors Intro',
+                            slug: 'learning-course/stage1/stage1c/sensors-intro',
+                        },
+                        {
+                            label: 'Telemetry Intro',
+                            slug: 'learning-course/stage1/stage1c/telemetry-intro',
+                        },
+                        {
+                            label: 'Exercise - Sensors and Telemetry',
+                            slug: 'learning-course/stage1/stage1c/sensors-exercise',
                         },
                         {
                             label: 'PID Intro',
                             slug: 'learning-course/stage1/stage1c/pid-intro',
                         },
                         {
-                            label: 'Exercise - Adding PID to Kibot',
+                            label: 'Exercise - PID & Turn In Place',
                             slug: 'learning-course/stage1/stage1c/pid-kitbot-pt1',
                         },
                         {

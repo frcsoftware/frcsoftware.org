@@ -1,0 +1,81 @@
+---
+title: Sensors Intro
+description: An overview of encoders, gearboxes, and IMUs used in robot control
+---
+
+Sensors take measurements of the robot's state, such as how many rotations a wheel has moved or what angle the chassis is pointing.
+A feedback controller like PID uses these measurements to guide the robot toward its goal.
+
+This page introduces the two sensor types you will use on the kitbot in Stage 1C: encoders and an IMU.
+For a broader overview of FRC sensors, including beam breaks, limit switches, and the difference between relative and absolute encoders, see [Hardware Intro](/resources/hardware-intro/).
+
+## Encoders
+
+Encoders measure rotational motion and can report both position and velocity.
+The drivetrain motors on the kitbot have built-in encoders that measure the rotation of the motor's shaft.
+
+On their own, those readings are only rotations of the motor shaft.
+To figure out how far the robot has actually driven or how fast it is moving, you need two pieces of information about the drivetrain: the wheel radius and the gear ratio.
+
+### Wheel Radius
+
+Knowing the wheel radius lets you convert wheel rotations into linear distance traveled.
+One full rotation of a wheel moves the robot forward by the wheel's circumference, which is `2 * Math.PI * radius`.
+
+A kitbot wheel has a radius of 3.0 inches.
+WPILib uses metric units throughout its math and control libraries, so you convert inches to meters with `UnitConversions.inchesToMeters()`.
+
+### Gearboxes and Gear Ratios
+
+The kitbot's drivetrain uses gearboxes on the left and right sides.
+Each motor's shaft connects to a set of gears, and the wheels are attached to the gearbox output shaft on the other side.
+
+<ContentFigure
+    width="450px"
+    alt="Drivetrain"
+    src="/learning-course/stage1/stage1c/gearboxes.webp"
+/>
+
+Gearboxes convert rotational speed into torque, and vice versa.
+The drivetrain needs more torque, or rotational force, to move the entire robot, so the gearbox output spins slower than the motors driving it while giving the wheels more torque.
+
+The kitbot's gearbox has a 10.71:1 ratio.
+There are two ways to interpret this number:
+
+1. For every 10.71 rotations the motor makes, the gearbox's output shaft spins once.
+2. The output shaft spins 10.71x slower than the motor, with 10.71x the torque of the motor.
+
+<Aside type="note">
+    This ratio only applies because the encoder measures the motor shaft. If the
+    encoder were mounted on the gearbox output or an intermediate shaft, the
+    ratio would be different.
+</Aside>
+
+When you program the drivetrain in the exercise, you will account for this gear ratio so that your distance and velocity calculations describe the wheels rather than the motor shafts.
+
+## Inertial Measurement Unit (IMU)
+
+An IMU, or Inertial Measurement Unit, is a sensor that lets the robot track its 3D rotation (roll, pitch, and yaw) as it moves around the field.
+While several vendors sell standalone IMUs, Stage 1C uses Systemcore's built-in IMU.
+
+<ContentFigure
+    width="450px"
+    alt="The roll, pitch, and yaw of a kitbot"
+    src="/learning-course/stage1/stage1c/kitbot-axis.webp"
+/>
+
+<Aside type="note">
+    IMUs only measure rotation relative to the robot's orientation when it was
+    powered on. To use an IMU effectively, the robot must start in a known
+    orientation or reset its orientation using another source such as a vision
+    system.
+</Aside>
+
+## Representing Angles and Poses
+
+WPILib provides two geometry classes you will use alongside the drivetrain sensors:
+
+- `Rotation2d` represents an angle on a 2-dimensional coordinate system, such as the robot's heading (yaw) from the IMU.
+- `Pose2d` combines a 2D translation (x and y position) with a `Rotation2d` to represent the robot's position and orientation on the field.
+
+In the next page, you will learn how to log these sensor readings with telemetry so you can inspect them as your robot drives.

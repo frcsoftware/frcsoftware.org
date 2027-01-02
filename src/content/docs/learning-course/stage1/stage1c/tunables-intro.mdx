@@ -1,0 +1,140 @@
+---
+title: An Introduction to Tunables
+description: An overview of using tunable values in your code
+---
+
+import Aside from '@components/Aside.astro';
+
+It's often useful to modify constants, such as PID gains or mechanism setpoints (e.g., an arm's target angle), from
+a dashboard or AdvantageScope without redeploying your code.
+This lets you quickly iterate through values before settling on one.
+These constants are often called "tunable values", and WPILib has native support for them through the `Tunables` class.
+
+### The Concepts
+
+A tunable constant is defined with 2 values: a `String` key, and an initial value.
+The key defines the "location" of the tunable in NetworkTables, and uses the same syntax
+as the keys used in `Telemetry.log`.
+
+### Defining Primitive Tunable Constants
+
+`double`s, `boolean`s, and `int`s have tunable variants, defined like so:
+
+{/* rli:ignore */}
+
+```java
+private TunableDouble maxSpeed = Tunables.addDouble("Shooter/maxSpeed", 5.0);
+private TunableInt currentLimit = Tunables.addInt("Intake/currentLimit", 60);
+private TunableBoolean debugMode = Tunables.addBoolean("debugMode", false);
+```
+
+Tunable constants are defined with 2 values: a `String` key, and an initial value.
+The key defines the "location" of the tunable in NetworkTables, and uses the same syntax
+as the keys used in `Telemetry.log`.
+
+### Tunable Constants in AdvantageScope
+
+When this code is deployed, these tunables will show up in AdvantageScope under the "Tunables"
+table, like so:
+
+<ContentFigure
+    width="300px"
+    alt="A visual of how the telemetry table appears in AdvantageScope"
+    src="/learning-course/stage1/stage1c/tunable-table.webp"
+/>
+
+To change the values of these tunable constants, click the settings icon to the right of the search bar.
+
+`double` and `int` values can be changed by clicking on their respective textboxes, and `boolean` values
+can be changed by clicking on their respective red/green dot (red=false, green=true).
+
+<ContentFigure
+    width="300px"
+    alt="A visual of how the telemetry table appears in AdvantageScope"
+    src="/learning-course/stage1/stage1c/tunable-table-enabled.webp"
+/>
+
+<Aside type="note">
+    When you re-deploy or restart your robot code, tunable values will reset to the initial value
+    set in your code.
+
+    In the example above, if you toggle `debugMode` to true in AdvantageScope, and restart the robot code,
+    the value of `debugMode` will go back to false again.
+
+</Aside>
+
+### Using Primitive Tunable Constants
+
+To fetch the current value of a tunable constant, use the `.get()` method.
+
+{/* rli:ignore */}
+
+```java
+double maxSpeedValue = maxSpeed.get();
+int currentLimitValue = currentLimit.get();
+boolean isDebugMode = debugMode.get();
+```
+
+A common mistake with `.get()` is caching the resulting value, like so:
+
+{/* rli:ignore */}
+
+```java
+class Shooter {
+    private final TunableDouble maxSpeed = Tunables.addDouble("Shooter/maxSpeed", 5.0);
+    private double maxSpeedValue = maxSpeed.get();
+
+    void periodic() {
+        motor.setVelocity(maxSpeedValue);
+    }
+}
+```
+
+`maxSpeedValue` holds the internal value of the `maxSpeed` tunable when `Shooter` was initialized.
+So if you change the value of `Shooter/maxSpeed` in AdvantageScope after initializing the shooter,
+`maxSpeedValue` won't update.
+
+Rather, you should call `.get()` everywhere you need the tunable constant.
+{/* rli:ignore */}
+
+```java
+class Shooter {
+    private final TunableDouble maxSpeed = Tunables.addDouble("Shooter/maxSpeed", 5.0);
+
+    void periodic() {
+        motor.setVelocity(maxSpeed.get());
+    }
+}
+```
+
+<Aside type="note">
+    Tunable constants (like `TunableDouble`) can be made `static` as well.
+</Aside>
+
+### 'Complex' Tunable Values
+
+There are some WPILib classes, like `PIDController`, that support tuning out of the box.
+To make instances of these classes tunable, simply call `Tunables.publish(key, value)`.
+{/* rli:ignore */}
+
+```java
+class Shooter {
+    private PIDController velocityPID = new PIDController(2.0, 0.0, 0.1);
+
+    void periodic() {
+        Tunables.publish("Shooter/velocityPID", velocityPID);
+    }
+}
+```
+
+In the example above, `velocityPID` can be used like a normal PID controller.
+The class will simply update its
+internal state when the P, I, or D constants are changed from the dashboard.
+
+Furthermore, in AdvantageScope, the controller can be tuned under the "Shooter/velocityPID" table.
+
+<ContentFigure
+    width="300px"
+    alt="A visual of how the telemetry table for a complex tunable appears in AdvantageScope"
+    src="/learning-course/stage1/stage1c/complex-tunable-table.webp"
+/>

@@ -96,10 +96,9 @@ The target's degrees can be found by using `.getDegrees()`.
     ``` java
     public Command turnInPlace(Rotation2d target) {
         return run(coroutine -> {
-   
-        coroutine.yield();
+            coroutine.yield();
         })
-        .named("Turn in Place to angle " + target.getDegrees() + "deg");
+            .named("Turn in Place to angle " + target.getDegrees() + "deg");
     }
     ```
 </Aside>
